@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\Customer;
 use App\Models\Demand;
+use App\Models\FollowUp;
 use App\Models\User;
 use App\Support\CustomerFilters;
 use App\Support\Digits;
@@ -208,10 +209,20 @@ class CustomerController extends Controller
             ->latest()
             ->get();
 
+        // تب پیگیری‌ها فقط پیگیری‌های همین مشتری را نشان می‌دهد که کاربر مجاز به دیدنشان است.
+        $followUps = FollowUp::query()
+            ->visibleTo($request->user())
+            ->with(['assignedUser:id,name'])
+            ->where('customer_id', $customer->id)
+            ->orderByDesc('due_at')
+            ->limit(30)
+            ->get();
+
         return view('customers.show', [
             'customer' => $customer,
             'types' => Customer::types(),
             'demands' => $demands,
+            'followUps' => $followUps,
         ]);
     }
 

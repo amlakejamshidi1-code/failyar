@@ -63,7 +63,7 @@
                     <button class="tabs__tab" id="tab-info" type="button" role="tab" aria-selected="true" aria-controls="panel-info" tabindex="0">اطلاعات</button>
                     <button class="tabs__tab" id="tab-properties" type="button" role="tab" aria-selected="false" aria-controls="panel-properties" tabindex="-1">ملک‌ها</button>
                     <button class="tabs__tab" id="tab-demands" type="button" role="tab" aria-selected="false" aria-controls="panel-demands" tabindex="-1">تقاضاها</button>
-                    <span class="tabs__disabled" aria-disabled="true" title="پس از فعال‌شدن ماژول پیگیری">پیگیری‌ها</span>
+                    <button class="tabs__tab" id="tab-followups" type="button" role="tab" aria-selected="false" aria-controls="panel-followups" tabindex="-1">پیگیری‌ها</button>
                     <button class="tabs__tab" id="tab-notes" type="button" role="tab" aria-selected="false" aria-controls="panel-notes" tabindex="-1">یادداشت‌ها</button>
                 </div>
 
@@ -151,6 +151,60 @@
                                 @include('demands.partials._card', ['demand' => $demand])
                             @endforeach
                         </div>
+                    @endif
+                </div>
+
+                <div class="tab-panel" id="panel-followups" role="tabpanel" aria-labelledby="tab-followups" hidden>
+                    @if ($followUps->isEmpty())
+                        <div class="empty-panel">
+                            <span class="empty-panel__icon" aria-hidden="true"><x-icon name="calendar" :size="28" /></span>
+                            <p class="empty-panel__title">پیگیری‌ای برای این مشتری ثبت نشده است.</p>
+                            <p class="empty-panel__text">تماس یا جلسهٔ بعدی را ثبت کنید تا در تقویم دیده شود.</p>
+                            @can('create', \App\Models\FollowUp::class)
+                                <a class="btn btn--primary" href="{{ route('follow-ups.create', ['customer_id' => $customer->id]) }}">
+                                    <x-icon name="plus" />
+                                    افزودن پیگیری
+                                </a>
+                            @endcan
+                        </div>
+                    @else
+                        <div class="tab-panel__head">
+                            <p class="results-count">{{ \App\Support\Digits::toPersian($followUps->count()) }} پیگیری برای این مشتری.</p>
+                            @can('create', \App\Models\FollowUp::class)
+                                <a class="btn btn--secondary btn--sm" href="{{ route('follow-ups.create', ['customer_id' => $customer->id]) }}">
+                                    <x-icon name="plus" :size="16" />
+                                    افزودن پیگیری
+                                </a>
+                            @endcan
+                        </div>
+
+                        <ul class="follow-list">
+                            @foreach ($followUps as $followUp)
+                                <li class="follow-list__item">
+                                    <a class="follow-item" href="{{ route('follow-ups.edit', $followUp) }}">
+                                        <span class="follow-item__icon" aria-hidden="true">
+                                            <x-icon :name="\App\Support\FollowUpOptions::typeIcon($followUp->type)" :size="18" />
+                                        </span>
+
+                                        <span class="follow-item__main">
+                                            <span class="follow-item__title">{{ $followUp->typeLabel() }}</span>
+                                            <span class="follow-item__meta">
+                                                {{ \App\Support\Jalali::dateTime($followUp->due_at) }}
+                                                @if ($followUp->result)
+                                                    <span aria-hidden="true">·</span>
+                                                    {{ \Illuminate\Support\Str::limit($followUp->result, 60) }}
+                                                @endif
+                                            </span>
+                                        </span>
+
+                                        <span class="badge {{ $followUp->isCompleted() ? 'badge--muted' : 'badge--success' }}">
+                                            <span class="badge__dot"></span>
+                                            {{ $followUp->isCompleted() ? 'انجام‌شده' : 'فعال' }}
+                                        </span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
                 </div>
 

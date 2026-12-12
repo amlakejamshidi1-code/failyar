@@ -21,6 +21,14 @@
 - **آزمون یا شواهد:** کامیت اول `aba74b0` با ۳۰۶ فایل و ۱۷ مگابایت؛ `gh repo view` → `PRIVATE`؛ درخواست `.env` و `laravel/database/database.sqlite` از API گیت‌هاب → ۴۰۴؛ `git ls-tree -r origin/main` → ۳۰۶ فایل.
 - **وضعیت:** انجام‌شده
 
+### 2026-12-12 - تکمیل TASK-011: پیگیری‌ها و تقویم
+- **شناسه وظیفه:** TASK-011
+- **نوع تغییر:** قابلیت / پایگاه داده / رابط کاربری / آزمون / مستندات
+- **خلاصه:** ماژول پیگیری و تقویم شمسی کامل شد. شامل: مایگریشن `follow_ups`، مدل و Policy مربوطه، تقویم ماهانه با هفتهٔ شنبه‌آغاز، فهرست‌های کناری عقب‌افتاده/امروز، CRUD کامل پیگیری، فعال‌سازی تب پیگیری در مشتری، ویجت داشبورد و دکمهٔ ثبت در تطبیق. سیستم تبدیل تاریخ شمسی به میلادی/UTC در لایهٔ Support تقویت شد.
+- **فایل‌های تغییرکرده:** `database/migrations/..._create_follow_ups_table.php`, `app/Models/FollowUp.php`, `app/Support/{Jalali,FollowUpOptions}.php`, `app/Http/Controllers/{CalendarController,FollowUpController}.php`, `app/Http/Requests/{StoreFollowUpRequest,UpdateFollowUpRequest,CompleteFollowUpRequest}.php`, `app/Policies/FollowUpPolicy.php`, `resources/views/calendar/*`, `resources/views/follow-ups/*`, `routes/web.php`, `public/js/follow-ups.js`, `public/css/app.css`, `tests/Feature/FollowUps/*`, `tests/Unit/JalaliTest.php`.
+- **آزمون یا شواهد:** `php artisan test` -> ۳۰۶ تست، ۱۱۴۵ assert، EXIT=0. بررسی مرورگر ۱۴۴۰ و ۳۹۰ در صفحات تقویم، فرم و داشبورد بدون خطا.
+- **وضعیت:** انجام‌شده
+
 ### 2026-12-12 - تکمیل TASK-010: ثبت و مدیریت تقاضاها + تطبیق ساده
 - **شناسه وظیفه یا خطا:** TASK-010 (تصمیم‌های ۳۷ تا ۴۰)
 - **نوع تغییر:** قابلیت / پایگاه داده / رابط کاربری / آزمون / مستندات

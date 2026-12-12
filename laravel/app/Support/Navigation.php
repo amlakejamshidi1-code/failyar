@@ -49,7 +49,7 @@ final class Navigation
             self::item('properties', 'فایل‌ها', 'home', route: 'properties.index', activePattern: 'properties.*'),
             self::item('customers', 'مشتریان', 'users', route: 'customers.index', activePattern: 'customers.*'),
             self::item('demands', 'درخواست‌ها', 'list', route: 'demands.index', activePattern: 'demands.*'),
-            self::item('calendar', 'تقویم و پیگیری', 'calendar'),
+            self::item('calendar', 'تقویم و پیگیری', 'calendar', route: 'calendar.index', activePattern: 'calendar.*'),
             self::item('matching', 'تطبیق', 'matching', route: 'matching.index', activePattern: 'matching.*'),
         ];
     }

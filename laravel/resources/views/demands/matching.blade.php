@@ -20,6 +20,13 @@
                     ویرایش تقاضا
                 </a>
             @endcan
+
+            @can('create', \App\Models\FollowUp::class)
+                <a class="btn btn--secondary btn--sm" href="{{ route('follow-ups.create', ['demand_id' => $demand->id, 'customer_id' => $demand->customer_id]) }}">
+                    <x-icon name="calendar" :size="16" />
+                    ثبت پیگیری
+                </a>
+            @endcan
         </div>
     </div>
 

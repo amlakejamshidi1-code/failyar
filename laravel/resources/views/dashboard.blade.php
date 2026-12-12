@@ -30,12 +30,18 @@
             <p class="stat-card__note">{{ auth()->user()->hasAgencyWideAccess() ? 'در آژانس شما' : 'تخصیص‌یافته به شما' }}</p>
         </article>
 
-        <article class="stat-card">
+        <a class="stat-card stat-card--link" href="{{ route('calendar.index') }}">
             <span class="stat-card__icon stat-card__icon--amber" aria-hidden="true"><x-icon name="clock" /></span>
             <p class="stat-card__label">پیگیری امروز</p>
-            <p class="stat-card__value"><span aria-hidden="true">—</span><span class="sr-only">در دسترس نیست</span></p>
-            <p class="stat-card__note">پس از فعال‌شدن ماژول</p>
-        </article>
+            <p class="stat-card__value">{{ \App\Support\Digits::formatted($followUpTodayCount) }}</p>
+            <p class="stat-card__note">
+                @if ($overdueFollowUpCount > 0)
+                    {{ \App\Support\Digits::toPersian($overdueFollowUpCount) }} عقب‌افتاده
+                @else
+                    برای امروز
+                @endif
+            </p>
+        </a>
 
         <article class="stat-card">
             <span class="stat-card__icon stat-card__icon--slate" aria-hidden="true"><x-icon name="wallet" /></span>
@@ -125,6 +131,32 @@
                             </span>
                             <x-money class="mini-list__amount" :amount="$property->headlineAmount()" />
                         </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="panel panel--followups" aria-labelledby="followups-title">
+            <div class="panel__head">
+                <h2 class="panel__title" id="followups-title">پیگیری‌های امروز</h2>
+
+                @if ($overdueFollowUpCount > 0)
+                    <a class="badge badge--warning" href="{{ route('calendar.index') }}">
+                        {{ \App\Support\Digits::toPersian($overdueFollowUpCount) }} عقب‌افتاده
+                    </a>
+                @endif
+            </div>
+
+            @if ($todayFollowUps->isEmpty())
+                <p class="empty-state">برای امروز پیگیری‌ای ثبت نشده است.</p>
+            @else
+                <ul class="follow-list">
+                    @foreach ($todayFollowUps as $followUp)
+                        @include('calendar.partials._entry', [
+                            'followUp' => $followUp,
+                            'badge' => $followUp->isCompleted() ? 'muted' : 'success',
+                            'badgeLabel' => $followUp->isCompleted() ? 'انجام‌شده' : 'فعال',
+                        ])
                     @endforeach
                 </ul>
             @endif

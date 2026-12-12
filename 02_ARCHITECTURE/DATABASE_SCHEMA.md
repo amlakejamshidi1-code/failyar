@@ -229,6 +229,7 @@
 - کلید یکتای ترکیبی (property_id, amenity_id) و ایندکس amenity_id.
 
 ## جدول demand_property_match
+
 | ستون | نوع پیشنهادی | توضیح |
 |---|---|---|
 | id | BIGINT UNSIGNED | کلید اصلی |
@@ -240,6 +241,27 @@
 
 قید یکتایی روی ترکیب `(demand_id, property_id)` تا یک اتصال تکراری ثبت نشود؛ ایندکس `(agency_id, property_id)`. حذف تقاضا یا ملک، ردیف اتصال را آبشاری پاک می‌کند و `connected_by_user_id` با `restrictOnDelete` محافظت می‌شود. `updated_at` ندارد (فقط `created_at`).
 
-هر جدول بالا باید agency_id مستقیم داشته باشد تا بررسی مالکیت آژانس بدون نیاز به JOIN زنجیرهای ممکن باشد.
+## جدول follow_ups (TASK-011)
+
+| ستون | نوع | توضیح |
+|---|---|---|
+| id | BIGINT UNSIGNED | کلید اصلی |
+| agency_id | BIGINT UNSIGNED | کلید خارجی به agencies.id؛ restrictiveOnDelete |
+| customer_id | BIGINT UNSIGNED, nullable | کلید خارجی به customers.id؛ nullOnDelete |
+| demand_id | BIGINT UNSIGNED, nullable | کلید خارجی به demands.id؛ nullOnDelete |
+| property_id | BIGINT UNSIGNED, nullable | کلید خارجی به properties.id؛ nullOnDelete |
+| assigned_user_id | BIGINT UNSIGNED, nullable | کلید خارجی به users.id (مشاور مسئول)؛ nullOnDelete |
+| type | VARCHAR(20) | نوع پیگیری: call / message / meeting / note |
+| due_at | TIMESTAMP | زمان پیگیری بعدی در UTC؛ نمایش در卷圆 تهران به شمسی |
+| result | TEXT, nullable | نتیجه یا یادداشت تکمیل |
+| completed_at | TIMESTAMP, nullable | زمان تکمیل واقعی (UTC) |
+| created_at | TIMESTAMP | زمان ایجاد (UTC) |
+| updated_at | TIMESTAMP | زمان آخرین تغییر (UTC) |
+
+- ایندکس‌ها: `(agency_id, due_at)`، `(agency_id, completed_at)`، `(agency_id, assigned_user_id)`، `(agency_id, customer_id)`، `(agency_id, demand_id)`، `(agency_id, property_id)`.
+- حذف نرم ندارد؛ حذف سخت با تأیید در رابط انجام می‌شود.
+- هر رکورد متعلق به یک آژانس است و پرس‌وجوها حتماً `agency_id` کاربر احراز‌شده را scattered می‌کنند.
+
+هر جدول باید agency_id مستقیم داشته باشد تا بررسی مالکیت آژانس بدون نیاز به JOIN زنجیرهای ممکن باشد.
 - پیش از پیاده‌سازی این قابلیت‌ها، ساختار داده مربوط باید در همین سند یا سند معماری جداگانه تعریف و تأیید شود.
-- نقش مشاور در دسترسی به رکوردهای مشاوران دیگر در همان آژانس هنوز تصمیم‌گیری نشده است.
+- نقش مشاور در دسترسی به رکوردهای مشاوران دیگر در همان آژانس هنوز تصمیم گرفته نشده است.- نقش مشاور در دسترسی به رکوردهای مشاوران دیگر در همان آژانس هنوز تصمیم‌گیری نشده است.

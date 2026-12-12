@@ -16,11 +16,11 @@ class NavigationTest extends TestCase
         ));
 
         $this->assertSame(
-            ['dashboard', 'properties', 'customers', 'demands', 'matching'],
+            ['dashboard', 'properties', 'customers', 'demands', 'calendar', 'matching'],
             array_column($enabled, 'key')
         );
         $this->assertSame(
-            ['dashboard', 'properties.index', 'customers.index', 'demands.index', 'matching.index'],
+            ['dashboard', 'properties.index', 'customers.index', 'demands.index', 'calendar.index', 'matching.index'],
             array_column($enabled, 'route')
         );
     }
@@ -40,15 +40,11 @@ class NavigationTest extends TestCase
         $this->fail('آیتم properties در ناوبری وجود ندارد.');
     }
 
-    public function test_unbuilt_sections_have_no_route(): void
+    public function test_every_main_section_now_has_a_route(): void
     {
         foreach (Navigation::mainItems() as $item) {
-            if (in_array($item['key'], ['dashboard', 'properties', 'customers', 'demands', 'matching'], true)) {
-                continue;
-            }
-
-            $this->assertNull($item['route'], "آیتم {$item['key']} نباید مسیر داشته باشد.");
-            $this->assertFalse($item['enabled']);
+            $this->assertNotNull($item['route'], "آیتم {$item['key']} باید مسیر داشته باشد.");
+            $this->assertTrue($item['enabled']);
         }
     }
 

@@ -52,6 +52,11 @@ class Customer extends Model
     /**
      * @return HasMany<Demand, $this>
      */
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(FollowUp::class, 'customer_id')->latest('due_at');
+    }
+
     public function demands(): HasMany
     {
         return $this->hasMany(Demand::class, 'customer_id');

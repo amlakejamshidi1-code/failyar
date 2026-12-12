@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandController;
 use App\Http\Controllers\DemandMatchingController;
+use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\MatchingOverviewController;
 use App\Http\Controllers\PropertyArchiveController;
 use App\Http\Controllers\PropertyController;
@@ -89,6 +91,19 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
             ->name('matching.connect');
         Route::delete('/{demand}/matching/{property}', [DemandMatchingController::class, 'disconnect'])
             ->name('matching.disconnect');
+    });
+
+    // تقویم و پیگیری‌ها
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+
+    Route::prefix('follow-ups')->name('follow-ups.')->group(function (): void {
+        Route::get('/create', [FollowUpController::class, 'create'])->name('create');
+        Route::post('/', [FollowUpController::class, 'store'])->name('store');
+        Route::get('/{follow_up}/edit', [FollowUpController::class, 'edit'])->name('edit');
+        Route::put('/{follow_up}', [FollowUpController::class, 'update'])->name('update');
+        Route::patch('/{follow_up}/complete', [FollowUpController::class, 'complete'])->name('complete');
+        Route::patch('/{follow_up}/reopen', [FollowUpController::class, 'reopen'])->name('reopen');
+        Route::delete('/{follow_up}', [FollowUpController::class, 'destroy'])->name('destroy');
     });
 
     Route::get('/matching', MatchingOverviewController::class)->name('matching.index');

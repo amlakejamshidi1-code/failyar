@@ -63,6 +63,11 @@ class Demand extends Model
     /**
      * @return HasMany<DemandPropertyMatch, $this>
      */
+    public function followUps(): HasMany
+    {
+        return $this->hasMany(FollowUp::class, 'demand_id')->latest('due_at');
+    }
+
     public function matches(): HasMany
     {
         return $this->hasMany(DemandPropertyMatch::class, 'demand_id');
