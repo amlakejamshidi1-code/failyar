@@ -100,3 +100,21 @@ mysqldump -u DBUSER -p'PASS' DBNAME | gzip > ~/backups/failyar-$(date +%F).sql.g
 - `database/database.sqlite` (دادهٔ آزمایشی محلی)
 - `vendor/` و `node_modules/` (روی هاست ساخته یا اصلاً لازم نیست)
 - فایل‌های `(1)`، `_backup_2026-12-08`، `vendor.incomplete-*`
+
+## وضعیت واقعی نصب (۲۰۲۶-۱۲-۱۳)
+
+- نصب روی `server60.serverha.net` انجام شد؛ برنامه در `/home/failyar/failyar`، مخزن کلون‌شده در `~/failyar-src`.
+- دیتابیس: `failyar_failyar` روی MySQL محلی؛ کاربر اپ `failyar_app` (نه `failyar`). رمزها فقط در `~/failyar/.env` روی سرور هستند و در مستندات/حافظه ثبت نمی‌شوند.
+- `php artisan migrate --force` کامل اجرا شد (۱۸ جدول، `EXIT=0`)؛ سپس `config:cache`، `route:cache`، `view:cache` (`EXIT=0`).
+- Document Root از پنل Domains قابل تغییر نبود؛ به‌جایش `~/public_html` به `~/failyar/failyar/public` سیم‌لینک شد و نسخهٔ قبلی در `~/public_html.orig` است. `.htaccess`/ `.user.ini`/ `php.ini` قبلی (PHP 8.4 alt-php84 و error_log) به `public` اپ منتقل شدند.
+- آژانس ساخته شد: «املاک جمشیدی» (id 1)، مدیر «محمد جمشیدی» (user id 1، موبایل `09928384029`). دستور `agency:create` اول با نام‌های لاتین اجرا شد و نام‌های فارسی با phpMyAdmin اصلاح شدند.
+- رمز مدیر اول در `/home/failyar/agency-password.txt` روی سرور است (chmod 600)؛ بعد از اولین ورود از داخل اپ عوض شود.
+- کرون cPanel هر دقیقه: `cd /home/failyar/failyar && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1`.
+- تست سمت سرور: `curl -H 'Host: failyar.ir' http://server60.serverha.net/login` → `HTTP=200`، عنوان «ورود | فایلیار».
+- هنوز مانده: ثبت نام‌سرورهای `ns61/ns62.serverha.net` در ایرنیک؛ وایپ‌لیست IP خانه (تیکت `#NXG-125973`)؛ AutoSSL بعد از انتشار DNS.
+
+### روش کار در پنل (چون SSH نداریم)
+- ترمینال cPanel خروجی را روی canvas می‌کشد و خوانا نیست؛ دستور را کلیدبه‌کلید تایپ کن و خروجی را به فایل بریز (`cmd > ~/log.txt 2>&1`)، بعد فایل را از File Manager → Edit بخوان.
+- ویرایشگر File Manager روی ace است: `window.ace.edit(document.querySelector('.ace_editor')).setValue(...)` و ذخیره با `#sform_submit`؛ ولی در تجربهٔ ما ذخیره‌شدن محتوا قابل اتکا نبود (بعد از بازخوانی خالی بود) — برای ساخت فایل از «+ File» و بعد خواندنش تأیید بگیر.
+- SQL را از phpMyAdmin (`route=/database/sql&db=...`) اجرا کن.
+- کرون از ترمینال ثبت نشد؛ از صفحهٔ Cron Jobs پنل ثبت شد.
