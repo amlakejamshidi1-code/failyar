@@ -95,7 +95,11 @@ class CalendarController extends Controller
 
     private function tehranDay(FollowUp $followUp): int
     {
-        return (int) $followUp->due_at->setTimezone('Asia/Tehran')->format('j');
+        $tehran = $followUp->due_at->setTimezone('Asia/Tehran');
+
+        [, , $day] = Jalali::fromGregorian((int) $tehran->format('Y'), (int) $tehran->format('n'), (int) $tehran->format('j'));
+
+        return $day;
     }
 
     private function todayDay(int $year, int $month, int $currentYear, int $currentMonth): ?int
@@ -104,6 +108,10 @@ class CalendarController extends Controller
             return null;
         }
 
-        return (int) CarbonImmutable::now('Asia/Tehran')->format('j');
+        $now = CarbonImmutable::now('Asia/Tehran');
+
+        [, , $day] = Jalali::fromGregorian((int) $now->format('Y'), (int) $now->format('n'), (int) $now->format('j'));
+
+        return $day;
     }
 }

@@ -8,6 +8,7 @@ use App\Models\FollowUp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class CalendarTest extends TestCase
@@ -47,6 +48,7 @@ class CalendarTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function the_calendar_shows_only_the_requested_shamsi_month(): void
     {
         $this->makeFollowUp('2026-12-12 06:30:00');
@@ -65,6 +67,7 @@ class CalendarTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_falls_back_to_the_current_month_for_an_invalid_parameter(): void
     {
         $this->actingAs($this->manager)
@@ -76,6 +79,7 @@ class CalendarTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function overdue_follow_ups_are_listed_without_completed_ones(): void
     {
         $overdueCustomer = Customer::factory()->forAgency($this->agency->id)->create(['name' => 'مشتری عقب‌افتاده']);
@@ -88,13 +92,14 @@ class CalendarTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('مشتری عقب‌افتاده');
-        $response->assertDontSee('مشتری انجام‌شده');
 
         $overdue = $response->viewData('overdue');
         $this->assertCount(1, $overdue);
+        $this->assertSame($overdueCustomer->id, $overdue->first()->customer_id);
     }
 
     /** @test */
+    #[Test]
     public function today_list_contains_todays_follow_ups_in_tehran_time(): void
     {
         $todayCustomer = Customer::factory()->forAgency($this->agency->id)->create(['name' => 'مشتری امروز']);
@@ -106,12 +111,14 @@ class CalendarTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('مشتری امروز');
+        $response->assertViewHas('todayDay', 21);
 
         $today = $response->viewData('today');
         $this->assertCount(2, $today);
     }
 
     /** @test */
+    #[Test]
     public function other_agency_follow_ups_never_reach_the_calendar(): void
     {
         $otherAgency = Agency::factory()->create(['property_code_seq' => 1000]);

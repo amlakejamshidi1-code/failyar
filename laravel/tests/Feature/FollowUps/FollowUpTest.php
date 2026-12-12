@@ -9,6 +9,7 @@ use App\Models\FollowUp;
 use App\Models\User;
 use App\Support\FollowUpOptions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class FollowUpTest extends TestCase
@@ -68,6 +69,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_creates_a_follow_up_and_redirects_to_its_month(): void
     {
         $response = $this->actingAs($this->manager)->post(route('follow-ups.store'), [
@@ -91,6 +93,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function an_agent_owns_the_follow_up_he_creates(): void
     {
         $this->actingAs($this->agent1)->post(route('follow-ups.store'), [
@@ -107,6 +110,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_rejects_an_invalid_shamsi_date(): void
     {
         $this->actingAs($this->manager)
@@ -122,6 +126,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_rejects_an_unknown_type(): void
     {
         $this->actingAs($this->manager)
@@ -136,6 +141,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_rejects_a_demand_of_another_customer(): void
     {
         $otherCustomer = Customer::factory()
@@ -159,6 +165,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_updates_a_follow_up(): void
     {
         $followUp = $this->makeFollowUp();
@@ -177,6 +184,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function completing_requires_a_result_and_sets_the_completion_time(): void
     {
         $followUp = $this->makeFollowUp();
@@ -201,6 +209,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function reopening_clears_the_completion_time_and_keeps_the_result(): void
     {
         $followUp = $this->makeFollowUp(['completed_at' => now(), 'result' => 'نتیجهٔ قبلی']);
@@ -216,6 +225,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_deletes_a_follow_up(): void
     {
         $followUp = $this->makeFollowUp();
@@ -228,6 +238,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function another_agency_follow_up_is_not_found(): void
     {
         $otherCustomer = Customer::factory()->forAgency($this->otherAgency->id)->create();
@@ -249,6 +260,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function an_agent_cannot_open_a_colleagues_follow_up(): void
     {
         $followUp = $this->makeFollowUp(['assigned_user_id' => $this->agent2->id]);
@@ -259,6 +271,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function an_agency_scoped_agent_can_view_but_not_edit_a_colleagues_follow_up(): void
     {
         $followUp = $this->makeFollowUp(['assigned_user_id' => $this->agent1->id]);
@@ -273,6 +286,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function the_create_form_preselects_the_query_customer(): void
     {
         $this->actingAs($this->manager)
@@ -283,6 +297,7 @@ class FollowUpTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function the_types_match_the_supported_options(): void
     {
         $this->assertSame(['call', 'message', 'meeting', 'note'], FollowUpOptions::typeKeys());
