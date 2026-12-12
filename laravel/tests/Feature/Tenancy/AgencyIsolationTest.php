@@ -11,6 +11,7 @@ use App\Models\PropertyImage;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
@@ -200,12 +201,16 @@ class AgencyIsolationTest extends TestCase
             'due_at' => now()->addDay(),
         ]);
 
+        $originalDueAt = $followUp->due_at;
+
         $this->actingAs($actor)
             ->put(route('follow-ups.update', $followUp), [
                 'type' => $followUp->type,
                 'due_at' => now()->addDays(2)->format('Y-m-d H:i'),
             ])
             ->assertNotFound();
+
+        $this->assertEquals($originalDueAt, $followUp->refresh()->due_at);
     }
 
     public function test_cannot_complete_other_agency_followup(): void
@@ -260,6 +265,8 @@ class AgencyIsolationTest extends TestCase
         $this->actingAs($actor)
             ->post(route('settings.tags.reorder'), ['id' => $tag->id, 'direction' => 'down'])
             ->assertNotFound(); // global scope filters record before policy runs
+
+        $this->assertSame(0, $tag->refresh()->sort_order);
     }
 
     // ─── Settings: Amenity ─────────────────────────────────────
@@ -284,6 +291,8 @@ class AgencyIsolationTest extends TestCase
         $this->actingAs($actor)
             ->post(route('settings.amenities.reorder'), ['id' => $amenity->id, 'direction' => 'down'])
             ->assertNotFound(); // global scope filters record before policy runs
+
+        $this->assertSame(0, $amenity->refresh()->sort_order);
     }
 
     // ─── Settings: User ────────────────────────────────────────
@@ -340,19 +349,36 @@ class AgencyIsolationTest extends TestCase
         $userA = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
         $userB = $this->createUser($agency, ['role' => User::ROLE_AGENT]);
 
-        // user A uploads a pending image (simulated via session)
-        $token = 'test-token-abc';
-        $this->actingAs($userA)
-            ->withSession([
-                'property_image_pending' => [
-                    $token => ['directory' => 'pending/1/test-token-abc', 'width' => 100, 'height' => 100, 'size' => 500],
-                ],
-            ]);
+        // کاربر A یک تصویر موقت واقعی آپلود می‌کند تا آزمون به نبود فایل تکیه نکند.
+        $token = $this->actingAs($userA)->post(route('properties.images.pending.store'), [
+            'image' => UploadedFile::fake()->image('photo.jpg', 320, 240),
+        ])->json('token');
 
-        // user B cannot access it
+        $pending = $this->app['session']->get('property_image_pending');
+        $this->assertIsString($token);
+        $this->assertArrayHasKey($token, $pending);
+
+        // نشست دیگر (کاربر دیگر همان آژانس) نه می‌بیند و نه حذف می‌کند.
+        $this->flushSession();
+
         $this->actingAs($userB)
             ->get(route('properties.images.pending.show', $token))
             ->assertNotFound();
+
+        $this->actingAs($userB)
+            ->delete(route('properties.images.pending.destroy', $token))
+            ->assertNotFound();
+
+        // توکن هنوز در نشست صاحبش کار می‌کند.
+        $this->actingAs($userA)
+            ->withSession(['property_image_pending' => $pending])
+            ->get(route('properties.images.pending.show', $token))
+            ->assertOk();
+
+        $this->actingAs($userA)
+            ->withSession(['property_image_pending' => $pending])
+            ->delete(route('properties.images.pending.destroy', $token))
+            ->assertOk();
     }
 
     // ─── Count / list leak checks ──────────────────────────────

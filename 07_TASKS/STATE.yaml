@@ -1,13 +1,14 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
 current_task: TASK-013
-task_status: in_progress
-current_stage: develop
-iteration: 1
+task_status: done             # not_started | in_progress | awaiting_human | blocked | done
+current_stage: done            # plan | approve | develop | review | log | done
+iteration: 3
 max_iterations: 3
-last_review_result: null
+last_review_result: PASS
 last_ui_review_result: null
 open_errors: []
-awaiting_human: false
+awaiting_human: true           # نام‌سرورهای ایرنیک برای فعال شدن سایت زنده
+human_question: "نام‌سرورهای ns61/ns62.serverha.net را در ایرنیک ثبت کنید"
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
@@ -15,6 +16,6 @@ roles:
 plan_file: 07_TASKS/PLAN-TASK-013.md
 ui_file: 03_DESIGN/SCREENS.md
 review_file: 07_TASKS/REVIEW-TASK-013.md
-acceptance_criteria: [0/11]
-test_evidence: "baseline: 313 passed, 1189 assertions, EXIT=0"
-updated_at: 2026-12-12
+acceptance_criteria: [11/11] # REVIEW-TASK-013.md
+test_evidence: "2026-12-13 local: 340 passed, 1242 assertions, EXIT=0; production server60: migrate+caches EXIT=0, login page HTTP 200 — DNS/SSL pending"
+updated_at: 2026-12-13

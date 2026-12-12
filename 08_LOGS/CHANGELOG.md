@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-13 - تکمیل TASK-013: آزمون جداسازی دادهٔ آژانس‌ها
+- **شناسه وظیفه یا خطا:** TASK-013 (تصمیم‌های ۱، ۲، ۱۲، ۱۵)
+- **نوع تغییر:** آزمون / مستندات (بدون تغییر رفتار تولیدی)
+- **خلاصه:** مجموعهٔ `AgencyIsolationTest` با ۲۷ آزمون چندآژانسی برای Property، Customer، Demand، DemandPropertyMatch، FollowUp، Tag، Amenity، User، PropertyImage و نشت شمارش داشبورد/تطبیق/تقویم؛ کمکی ساخت آژانس دوم در `CreatesAccounts`؛ ماتریس پوشش در `TEST_PLAN.md`. در بازبینی: اثبات تغییرنکردن داده برای سه آزمون نوشتنی، بازنویسی آزمون توکن تصویر موقت (آپلود واقعی + نشست جدا + show/destroy) و پانویس دلیل خانه‌های ماتریس افزوده شد.
+- **فایل‌های تغییرکرده:** `laravel/tests/Feature/Tenancy/AgencyIsolationTest.php`، `laravel/tests/Concerns/CreatesAccounts.php`، `laravel/app/Models/DemandPropertyMatch.php` (`$fillable`؛ کنترلر همچنان `agency_id` را از نشست می‌گذارد)، `06_QUALITY/TEST_PLAN.md`، `07_TASKS/{PLAN-TASK-013,REVIEW-TASK-013,STATE.yaml,CURRENT_TASK,BACKLOG}.md`
+- **آزمون یا شواهد:** `php artisan test` → ۳۴۰ تست، ۱۲۴۲ assert، EXIT=0. هیچ آزمونی حذف، skip یا تضعیف نشده است (بررسی diff کامیت `f53193b`).
+- **وضعیت:** انجام‌شده — PASS (`07_TASKS/REVIEW-TASK-013.md`)
+
 ### 2026-12-12 - تکمیل TASK-011 در بک‌لاگ و فعال‌سازی آزمون‌های تقویم
 - **شناسه وظیفه یا خطا:** TASK-011 (پیگیری‌ها و تقویم)
 - **نوع تغییر:** آزمون / رفع باگ / مستندات

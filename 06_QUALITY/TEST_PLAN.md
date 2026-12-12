@@ -66,8 +66,10 @@
 | PropertyImage | ✅ | — | — | — | — | — | — | ✅ | — |
 | DemandPropertyMatch | — | ✅ | — | ✅ | — | — | — | — | ✅ |
 
+> «—» یعنی آن مدل برای آن عملیات مسیر عمومی ندارد یا عملیاتش در ستون دیگری پوشش داده شده است: `PropertyImage` فقط از مسیر تصویر ملک (show/thumb/pending) خوانده یا حذف می‌شود؛ `DemandPropertyMatch` مسیر خواندن مستقل ندارد و فقط connect/disconnect دارد؛ `Tag`/`Amenity`/`User` ستون Archive/Restore و Image ندارند؛ Toggle/Reorder برای مدل‌های بدون تنظیمات معنا ندارد.
+
 ### Cross-cutting checks
-- **Pending image session isolation**: token scoped to user session ✅
+- **Pending image session isolation**: token scoped to user session ✅ (upload واقعی، سپس flushSession؛ کاربر دیگر همان آژانس show و destroy را ۴۰۴ می‌گیرد)
 - **Dashboard count leak**: only own agency counts ✅
 - **Matching overview leak**: only own agency demands ✅
 - **Calendar leak**: only own agency follow-ups ✅
