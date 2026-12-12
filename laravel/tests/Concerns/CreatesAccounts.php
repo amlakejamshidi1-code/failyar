@@ -26,4 +26,18 @@ trait CreatesAccounts
             ->for($agency)
             ->create(array_merge(['password' => $this->plainPassword], $attributes));
     }
+
+    /**
+     * Create a second agency with its own manager for cross-agency isolation tests.
+     *
+     * @return array{agency: Agency, user: User}
+     */
+    protected function createOtherAgencyWithUser(array $userAttributes = []): array
+    {
+        $agency = $this->createAgency();
+        $user = $this->createUser($agency, array_merge(['role' => User::ROLE_MANAGER], $userAttributes));
+
+        return ['agency' => $agency, 'user' => $user];
+    }
+
 }

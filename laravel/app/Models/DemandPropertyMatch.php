@@ -16,6 +16,13 @@ class DemandPropertyMatch extends Model
 {
     use BelongsToAgency;
 
+    protected $fillable = [
+        'property_id',
+        'demand_id',
+        'agency_id',
+        'connected_by_user_id',
+    ];
+
     protected $table = 'demand_property_match';
 
     /** فقط created_at ثبت می‌شود. */

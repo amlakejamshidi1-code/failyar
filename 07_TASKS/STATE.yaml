@@ -1,21 +1,20 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-012
-task_status: done                # not_started | in_progress | awaiting_human | blocked | done
-current_stage: done              # plan | approve | develop | review | log | done
+current_task: TASK-013
+task_status: in_progress
+current_stage: develop
 iteration: 1
 max_iterations: 3
-last_review_result: PASS
-last_ui_review_result: PASS
+last_review_result: null
+last_ui_review_result: null
 open_errors: []
 awaiting_human: false
-human_question: null
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-012.md
+plan_file: 07_TASKS/PLAN-TASK-013.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-012.md
-acceptance_criteria: [11/11]
-test_evidence: "294 passed, 1132 assertions, EXIT=0; browser CDP 1440/390: 8 states, overflowX=false, consoleErrors=[]"
+review_file: 07_TASKS/REVIEW-TASK-013.md
+acceptance_criteria: [0/11]
+test_evidence: "baseline: 313 passed, 1189 assertions, EXIT=0"
 updated_at: 2026-12-12

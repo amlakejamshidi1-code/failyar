@@ -51,3 +51,24 @@
 - فهرست آزمون‌های اجراشده و خروجی واقعی
 - وضعیت مسیرهای حیاتی: پاس / رد / اجرا نشده
 - فهرست خطاهای باز با شدت و شناسه
+
+## TASK-013: Agency Isolation Coverage Matrix
+
+| Model | Read | Create | Update | Delete | Toggle | Reorder | Archive/Restore | Image | Match |
+|-------|------|--------|--------|--------|--------|---------|-----------------|-------|-------|
+| Property | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
+| Customer | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | — |
+| Demand | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | ✅ |
+| FollowUp | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | — |
+| Tag | ✅ | ✅ (existing) | ✅ (existing) | ✅ (existing) | ✅ | ✅ | — | — | — |
+| Amenity | ✅ | ✅ (existing) | ✅ (existing) | ✅ (existing) | ✅ | ✅ | — | — | — |
+| User | ✅ | ✅ (existing) | ✅ (existing) | — | ✅ | — | — | — | — |
+| PropertyImage | ✅ | — | — | — | — | — | — | ✅ | — |
+| DemandPropertyMatch | — | ✅ | — | ✅ | — | — | — | — | ✅ |
+
+### Cross-cutting checks
+- **Pending image session isolation**: token scoped to user session ✅
+- **Dashboard count leak**: only own agency counts ✅
+- **Matching overview leak**: only own agency demands ✅
+- **Calendar leak**: only own agency follow-ups ✅
+- **Non-disclosure**: all cross-agency attempts return 404, never 403 with data ✅
