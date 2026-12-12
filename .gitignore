@@ -1,0 +1,62 @@
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+.phpunit.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+/.fleet
+/.nova
+.DS_Store
+Thumbs.db
+
+# فونت‌ها: فایل‌های اصلی فونت نباید نسخه‌بندی شوند اگر مجوز توزیع ندارند
+# /public/fonts/*.woff2
+
+# داده واقعی مشتریان و آپلودها هرگز وارد مخزن نشوند
+/storage/app/private
+/storage/app/public\n# ===== فایلیار: چیزهایی که هرگز نباید در مخزن بروند =====\n# داده و وابستگی‌های محلی\nlaravel/vendor/\nlaravel/vendor.incomplete-*/\nlaravel/node_modules/\nlaravel/database/*.sqlite\nlaravel/database/*.sqlite-*\nlaravel/storage/logs/*.log\nlaravel/storage/serve.log\nlaravel/storage/serve.pid\nlaravel/storage/framework/cache/data/*\nlaravel/storage/framework/sessions/*\nlaravel/storage/framework/views/*\nlaravel/storage/app/private/\n\n# بسته‌های استقرار و پشتیبان‌های محلی\n06_DEPLOY/out/\n_backup_*/\ninstall.log\n\n# فایل‌های تکراری و موقت\n*(1)*\n*.orig\n*.rej\n
+# ===== فایلیار: چیزهایی که هرگز نباید در مخزن بروند =====
+# وابستگی‌ها و ابزار محلی
+laravel/vendor/
+laravel/vendor.incomplete-*/
+laravel/node_modules/
+
+# داده و لاگ محلی — هرگز نسخه‌بندی نشود
+laravel/.env
+laravel/.env.*
+!laravel/.env.example
+.env
+.env.*
+!.env.example
+laravel/database/*.sqlite
+laravel/database/*.sqlite-*
+laravel/storage/logs/
+laravel/storage/serve.log
+laravel/storage/serve.pid
+laravel/storage/framework/cache/data/
+laravel/storage/framework/sessions/
+laravel/storage/framework/views/
+laravel/storage/app/private/
+
+# بسته‌های استقرار و پشتیبان‌های محلی
+06_DEPLOY/out/
+_backup_*/
+install.log
+
+# فایل‌های تکراری و موقت
+*(1)*
+*.orig
+*.rej

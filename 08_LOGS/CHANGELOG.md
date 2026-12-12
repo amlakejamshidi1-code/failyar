@@ -1,0 +1,163 @@
+# Change Log: تاریخچه تغییرات
+
+## هدف
+ثبت تغییرات انجام‌شده در پروژه، همراه با شناسه وظیفه، فایل‌های تغییرکرده و شواهد مرتبط.
+
+## قواعد ثبت
+- فقط تغییرات واقعاً انجام‌شده را ثبت کنید.
+- برای هر مورد، شناسه وظیفه یا خطای مرتبط را ذکر کنید.
+- تفاوت میان تغییر پیشنهادی، تغییر انجام‌شده و تغییر تأییدشده را روشن نگه دارید.
+- اطلاعات محرمانه، رمزها، کلیدها و داده‌های واقعی کاربران را در این فایل ننویسید.
+- تغییرات را از جدیدترین مورد به قدیمی‌ترین مورد مرتب کنید.
+- پس از تکمیل وظیفه، این فایل را به‌روزرسانی کنید.
+
+## قالب ثبت تغییر
+
+### 2026-12-12 - تکمیل TASK-010: ثبت و مدیریت تقاضاها + تطبیق ساده
+- **شناسه وظیفه یا خطا:** TASK-010 (تصمیم‌های ۳۷ تا ۴۰)
+- **نوع تغییر:** قابلیت / پایگاه داده / رابط کاربری / آزمون / مستندات
+- **خلاصه:** ماژول تقاضاها کامل شد: فهرست کارتی با جست‌وجو/فیلتر/صفحه‌بندی، فرم ثبت و ویرایش با بازهٔ بودجه یا ودیعه و اجارهٔ ماهانه، بستن/باز کردن، حذف نرم، صفحهٔ تطبیق با سه وضعیت مطابق/نامشخص/ناسازگار و اتصال دستی ملک، نمای کلی `/matching`، تب تقاضاهای مشتری و شمارندهٔ داشبورد. در بازبینی همین دور: قاعدهٔ سراسری `[hidden]`، کلاس `form-input` برای textarea یادداشت، فعال‌شدن آیتم «مشتریان»، اصلاح قالب خلاصهٔ قیمت/متراژ، بازطراحی کارت تطبیق مطابق مرجع و دو آزمون منفی Policy.
+- **فایل‌های تغییرکرده:** `laravel/database/migrations/2026_12_12_000006_create_demands_table.php`، `..._000007_create_demand_property_match_table.php`، `app/Models/{Demand,DemandPropertyMatch}.php`، `database/factories/DemandFactory.php`، `app/Policies/DemandPolicy.php`، `app/Http/Controllers/{DemandController,DemandMatchingController,MatchingOverviewController,CustomerController,DashboardController}.php`، `app/Http/Requests/{StoreDemandRequest,UpdateDemandRequest}.php`، `app/Support/{DemandOptions,DemandMatching,DemandFilters,Navigation}.php`، `routes/web.php`، `resources/views/{demands/*,matching/index.blade.php,customers/show.blade.php,partials/app-sidebar.blade.php}`، `public/css/app.css`، `public/js/demands.js` (جدید)، `tests/Unit/{DemandOptionsTest,DemandFiltersTest,DemandMatchingTest,NavigationTest}.php`، `tests/Feature/Demands/{DemandTest,DemandMatchingTest}.php`، `02_ARCHITECTURE/{DATABASE_SCHEMA,DECISIONS}.md`، `03_DESIGN/SCREENS.md`، `07_TASKS/{REVIEW-TASK-010,STATE.yaml,CURRENT_TASK,BACKLOG}.md`
+- **آزمون یا شواهد:** `php artisan test` → ۲۶۳ تست، ۹۸۶ assert، EXIT=0 (۴۷ تست جدید). بررسی Chrome headless (CDP) روی ۹ صفحه‌حالت در ۱۴۴۰ و ۳۹۰: سرریز افقی صفر، `consoleErrors=[]`، اتصال/قطع اتصال با فلش واقعی.
+- **وضعیت:** انجام‌شده — PASS (`07_TASKS/REVIEW-TASK-010.md`)
+
+### 2026-12-12 - نشاندن نام محصول «فایلیار» در رابط کاربری
+- **شناسه وظیفه یا خطا:** TASK-010 (تصمیم ۳۶)
+- **نوع تغییر:** رابط کاربری / برند
+- **خلاصه:** «سامانه مدیریت املاک» با «فایلیار» جایگزین شد و نوشتار لاتین `Failyar` کنار آن نشست. حرف نشان برند از «م» به «ف» تغییر کرد.
+- **فایل‌های تغییرکرده:** `laravel/resources/views/auth/login.blade.php`، `laravel/resources/views/layouts/app.blade.php`، `laravel/resources/views/partials/app-sidebar.blade.php`، `laravel/public/css/app.css`، `02_ARCHITECTURE/DECISIONS.md` (تصمیم ۳۶)
+- **آزمون یا شواهد:** `php artisan test` → ۲۱۶ تست / ۸۵۶ assert PASS؛ رندر `/login` در ۱۴۴۰ بدون سرریز افقی، پنل برند با «فایلیار Failyar» و بدون متن قدیمی
+- **وضعیت:** انجام شد — `APP_NAME=Failyar` هم با تأیید کاربر تنظیم شد
+
+### 2026-12-12 - اصلاح امنیتی TASK-009 در بازبینی دور ۲
+- **شناسه وظیفه یا خطا:** TASK-009
+- **نوع تغییر:** امنیت / اصلاح خطا / آزمون / رابط کاربری
+- **خلاصه:** مشاهده از ویرایش در Policy جدا شد؛ مشاور `access_scope=agency` دیگر نمی‌تواند مشتری یا ملک سایر مشاوران را ویرایش/حذف/آرشیو کند (تصمیم ۱۵). هشدار شمارهٔ تکراری هویت مشتری همکار را برای مشاور `own` افشا نمی‌کند و فقط پیام راهنما می‌دهد؛ شمارهٔ مشتری آرشیوشده با پیام صادقانه گزارش می‌شود و ادغام با آن رد می‌شود؛ ادغام با شمارهٔ ناهم‌خوان نیز رد می‌شود. قاعدهٔ CSS برای غلبهٔ `hidden` بر `display:flex` اضافه شد.
+- **فایل‌های تغییرکرده:** `laravel/app/Policies/{CustomerPolicy,PropertyPolicy}.php`، `laravel/app/Http/Controllers/CustomerController.php`، `laravel/resources/views/customers/partials/_form.blade.php`، `laravel/public/js/customers.js`، `laravel/public/css/app.css`، `laravel/tests/Feature/Customers/CustomerTest.php`، `laravel/tests/Feature/Properties/PropertyCrudTest.php`، `02_ARCHITECTURE/DECISIONS.md` (تبصرهٔ تصمیم ۱۵)، `07_TASKS/REVIEW-TASK-009.md` (جدید)، `07_TASKS/STATE.yaml`، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/BACKLOG.md`
+- **آزمون یا شواهد:** `php artisan test` → ۲۱۶ تست، ۸۵۶ assert، EXIT=0 (پنج تست جدید). بررسی Chrome headless (CDP) روی کپی دیتابیس در ۱۴۴۰ و ۳۹۰: سه حالت پنجرهٔ تکرار (مشتری همکار، آرشیوشده، مدیر) و نبود پنجره برای شمارهٔ آزاد؛ بدون سرریز افقی.
+- **وضعیت:** انجام‌شده — PASS
+
+### 2026-12-12 - تکمیل TASK-009: ماژول مشتریان
+- **شناسه وظیفه یا خطا:** TASK-009
+- **نوع تغییر:** قابلیت / رابط کاربری / آزمون / مستندات
+- **خلاصه:** جدول `customers` و مدل/Policy/فرم‌های درخواست/کنترلر/فیلتر ساخته شد. فهرست با جست‌وجوی نام و شماره، فیلتر نوع و مشاور، چیپ فیلتر فعال، جدول دسکتاپ و کارت موبایل (تغییر چیدمان با CSS، نه تشخیص User-Agent)، صفحه‌بندی ۲۰ و حالت خالی. فرم ثبت/ویرایش با radio نوع، مشاور مسئول فقط برای مدیر، نرمال‌سازی و ماسک شماره. جزئیات با پنج تب (اطلاعات، ملک‌ها، تقاضاها، پیگیری‌ها، یادداشت) و جای‌گیرندهٔ «به‌زودی». هشدار شمارهٔ تکراری به‌صورت پنجرهٔ محاوره‌ای با نام مشتری موجود و دکمهٔ «ادغام با مشتری موجود» (تصمیم ۳۵). حذف نرم با مجوز نقش/مالکیت.
+- **فایل‌های تغییرکرده:** `laravel/database/migrations/2026_12_11_000005_create_customers_table.php` (جدید)، `app/Models/Customer.php`، `app/Policies/CustomerPolicy.php`، `app/Http/Controllers/CustomerController.php`، `app/Http/Requests/{StoreCustomerRequest,UpdateCustomerRequest}.php`، `app/Support/CustomerFilters.php`، `database/factories/CustomerFactory.php`، `resources/views/customers/{index,create,edit,show}.blade.php`، `resources/views/customers/partials/_form.blade.php`، `public/js/customers.js` (جدید)، `public/css/app.css`، `routes/web.php`، `tests/Feature/Customers/CustomerTest.php` (جدید)، `02_ARCHITECTURE/DECISIONS.md` (تصمیم ۳۵)، `02_ARCHITECTURE/DATABASE_SCHEMA.md`، `03_DESIGN/COMPONENTS.md`، `03_DESIGN/SCREENS.md`، `07_TASKS/PLAN-TASK-009.md`، `08_LOGS/DECISIONS_LOG.md`
+- **آزمون یا شواهد:** `php artisan test` → ۲۱۱ تست، ۸۲۹ assert، EXIT=0؛ `CustomerTest` → ۴۰ تست، ۱۳۱ assert. بررسی مرورگر با Chrome بی‌سر در ۱۴۴۰ و ۳۹۰: فهرست، فرم، جزئیات و پنجرهٔ تکرار؛ ادغام واقعی اجرا شد و نوع «هر دو» و پیوند یادداشت در جزئیات تأیید شد.
+- **وضعیت:** انجام‌شده — آمادهٔ بازبینی
+### YYYY-MM-DD - عنوان کوتاه تغییر
+- **شناسه وظیفه یا خطا:**
+- **نوع تغییر:** مستندات / قابلیت / اصلاح خطا / امنیت / آزمون / پیکربندی
+- **خلاصه:**
+- **فایل‌های تغییرکرده:**
+- **آزمون یا شواهد:**
+- **وضعیت:** انجام‌شده / نیازمند بررسی / برگشت‌داده‌شده
+
+## تغییرات
+
+### 2026-12-11 - تکمیل TASK-008: امکانات و برچسب‌های ملک
+
+- **شناسه وظیفه یا خطا:** TASK-008
+- **نوع تغییر:** قابلیت / آزمون / مستندات
+- **خلاصه:** چهار مایگریشن و مدل‌های Amenity/Tag با اسکوپ آژانس و جداول میانی اضافه شد؛ صفحه‌های تنظیمات امکانات و برچسب‌ها (فقط مدیر) با افزودن، ویرایش، فعال/غیرفعال، جابه‌جایی بالا/پایین و حذف سخت با تأیید و شمارش ملک‌های متصل ساخته شد؛ فرم ملک چک‌باکس گروهی امکانات و ورودی برچسب با پیشنهاد گرفت؛ فیلتر «فیلتر بیشتر» امکانات را با AND و برچسب‌ها را با OR اعمال می‌کند و چیپ حذف هر فیلتر دارد؛ زبانهٔ امکانات در جزئیات، امکانات را گروه‌بندی‌شده و برچسب‌ها را در یک ردیف نشان می‌دهد؛ کارت فهرست حداکثر ۳ برچسب و نشان «+N» دارد.
+- **فایل‌های تغییرکرده:** `laravel/app/Models/{Amenity,Tag,Property}.php`، `laravel/app/Policies/{AmenityPolicy,TagPolicy}.php`، `laravel/app/Http/Controllers/{PropertyController.php,Settings/AmenityController.php,Settings/TagController.php}`، `laravel/app/Http/Requests/{AmenityRequest,TagRequest,StorePropertyRequest}.php`، `laravel/app/Support/{AmenityGroups.php,PropertyFilters.php,Navigation.php}`، `laravel/routes/web.php`، `laravel/resources/views/settings/**`، `laravel/resources/views/partials/confirm-dialog.blade.php`، `laravel/resources/views/properties/{_form,_card,index,show,create,edit}.blade.php`، `laravel/resources/views/properties/partials/{_amenities-form,_tags-form}.blade.php`، `laravel/resources/views/components/icon.blade.php`، `laravel/public/js/amenities-tags.js` (جدید)، `laravel/public/css/app.css`، مایگریشن‌های `2026_12_11_*`، `laravel/database/factories/{AmenityFactory,TagFactory}.php`، `laravel/tests/Feature/{Settings/AmenitySettingsTest.php,Settings/TagSettingsTest.php,Properties/PropertyAmenitiesTagsTest.php}`، `laravel/tests/Unit/AmenityGroupsTest.php`، `02_ARCHITECTURE/DATABASE_SCHEMA.md`، `02_ARCHITECTURE/DECISIONS.md`، `03_DESIGN/SCREENS.md`، `07_TASKS/{BACKLOG.md,STATE.yaml,CURRENT_TASK.md,REVIEW-TASK-008.md}`
+- **آزمون یا شواهد:** `php artisan test` → ۱۶۲ تست، ۶۷۹ assert، PASS؛ بررسی Chromium (CDP) در ۱۴۴۰ و ۳۹۰: تنظیمات امکانات/برچسب‌ها، فرم ملک با چیپ‌های برچسب پس از Enter، فیلتر باز با چیپ‌های فعال، زبانهٔ امکانات در جزئیات، و کارت‌های دارای برچسب؛ بدون خطای کنسول و بدون سرریز افقی.
+- **وضعیت:** انجام‌شده — PASS
+
+### 2026-12-10 - تکمیل TASK-007: تصاویر ملک (بارگذاری، پردازش و گالری)
+
+- **شناسه وظیفه یا خطا:** TASK-007
+- **نوع تغییر:** قابلیت / آزمون / مستندات
+- **خلاصه:** جدول `property_images` و مدل آن اضافه شد؛ پردازش GD با اعمال Orientation، تغییر اندازه به ۱۶۰۰px و ۴۰۰px و کدگذاری WebP بدون EXIF/GPS؛ آپلود موقت محدود به نشست با توکن، سقف ۱۰ تصویر و اعتبارسنجی ۳MB/نوع/ابعاد؛ الحاق، حذف و ترتیب تصاویر فقط هنگام ذخیرهٔ موفق فرم با حذف فایل پس از commit؛ گالری موزاییک جزئیات با کاشی «+N» و پنجرهٔ نمایش تصویر (Esc، کلیدهای جهت، بازگشت فوکوس)؛ کاور در کارت فهرست؛ سرو محافظت‌شده با ۴۰۴ برای آژانس دیگر و ۴۰۳ برای مشاور بی‌دسترسی؛ فرمان روزانهٔ هرس تصاویر موقت.
+- **فایل‌های تغییرکرده:** `laravel/database/migrations/2026_12_10_000004_create_property_images_table.php`، `app/Models/PropertyImage.php`، `app/Models/Property.php`، `app/Support/PropertyImagePaths.php`، `app/Services/PropertyImageProcessor.php`، `app/Exceptions/InvalidPropertyImageException.php`، `app/Http/Requests/{UploadPropertyImageRequest,StorePropertyRequest}.php`، `app/Http/Controllers/{PropertyImagePendingController,PropertyImageController,PropertyController}.php`، `app/Console/Commands/PrunePendingPropertyImages.php`، `routes/{web,console}.php`، `resources/views/properties/{show,_card,_form,create,edit}.blade.php`، `resources/views/properties/partials/_images-form.blade.php`، `public/js/property-images.js`، `public/css/app.css`، `database/factories/PropertyImageFactory.php`، `tests/Unit/PropertyImageProcessorTest.php`، `tests/Feature/Properties/{PropertyImageUploadTest,PropertyImagePersistTest}.php`
+- **آزمون یا شواهد:** `php artisan test` → ۱۲۹ تست / ۵۱۹ assert PASS؛ `php -l` روی همهٔ فایل‌های PHP تغییرکرده بدون خطا؛ بررسی مرورگر در ۱۴۴۰ و ۳۹۰: آپلود، پیش‌نمایش، ذخیره و گالری، افزودن تصویر دوم، جابه‌جایی ترتیب، حذف با تأیید، پنجرهٔ تصویر با Esc و کلید جهت، کاور در فهرست، بدون اسکرول افقی و بدون خطای کنسول/درخواست ناموفق.
+- **وضعیت:** انجام‌شده — گزارش بازبینی: `07_TASKS/REVIEW-TASK-007.md`
+
+### 2026-12-10 - آماده‌سازی پلن TASK-007: تصاویر ملک
+
+- **شناسه وظیفه یا خطا:** TASK-007
+- **نوع تغییر:** برنامه‌ریزی / مستندات
+- **خلاصه:** پلن بارگذاری، پردازش و گالری تصاویر ملک نوشته شد: جدول `property_images`، پردازش WebP با GD بومی (بدون پکیج)، دو اندازه (۱۶۰۰px اصلی و ۴۰۰px بندانگشتی)، آپلود موقت در فرم با پیش‌نمایش و اعمال هنگام ذخیره، گالری موزاییک جزئیات مطابق تصویر ۴، پنجرهٔ نمایش تصویر (صفحه ۱۱) و ذخیره‌سازی خصوصی محدود به آژانس با سرو محافظت‌شده. هشت تصمیم نیازمند تأیید شناسایی شد: محل ذخیره، موتور پردازش، اندازه‌ها، زمان اعمال تغییر، کاور و ترتیب، حذف بدون حذف نرم، فرمت‌ها و روش سرو.
+- **فایل‌های تغییرکرده:** `07_TASKS/PLAN-TASK-007.md` (جدید)، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/STATE.yaml`، `07_TASKS/BACKLOG.md`
+- **آزمون یا شواهد:** هنوز کدی نوشته نشده؛ `php -r` تأیید کرد GD با WebP فعال است و Imagick نیست. پایهٔ آزمون: ۱۰۵ تست / ۳۹۷ assert از TASK-006.
+- **وضعیت:** Awaiting approval — مرحلهٔ approve
+
+### 2026-12-10 - تکمیل TASK-006: ماژول فایل‌ها (فهرست، جزئیات، فرم)
+- **شناسه وظیفه یا خطا:** TASK-006
+- **نوع تغییر:** قابلیت / رابط کاربری / پایگاه داده / آزمون / مستندات
+- **خلاصه:** سه صفحهٔ فایل‌ها ساخته شد: فهرست با جست‌وجو، فیلتر نوع معامله/نوع ملک/وضعیت/منطقه و فیلتر پیشرفته، چیپ‌های فیلتر فعال، شبکهٔ کارت و صفحه‌بندی؛ جزئیات با سرصفحه، قیمت، مشخصات و مالک، زبانه‌های اطلاعات/امکانات/توضیحات و کارت‌های کناری؛ و فرم ثبت/ویرایش با بخش‌های اطلاعات، مشخصات، مالک، قیمت و توضیحات. کد فایل خودکار `P-1001` به بعد با شمارندهٔ تراکنشی هر آژانس صادر می‌شود. مالک فعلاً به‌صورت متن نگه‌داری می‌شود و ستون اتصال به مشتری رزرو است. دامنهٔ دسترسی مشاور با `users.access_scope` (`own`/`agency`) اعمال می‌شود؛ مدیر همیشه آژانس‌گستر است و رکورد خارج از دسترس ۴۰۴ می‌گیرد. امکانات، برچسب‌ها، پیگیری‌ها و تصاویر با برچسب «به‌زودی» و حالت خالی/جای‌گیرنده نمایش داده می‌شوند و دادهٔ ساختگی ندارند. داشبورد به دادهٔ واقعی فایل‌ها متصل شد.
+- **فایل‌های تغییرکرده:** migrations `2026_12_10_000001_add_access_scope_to_users_table`، `..._000002_add_property_code_seq_to_agencies_table`، `..._000003_create_properties_table`؛ `app/Models/{Property,User,Agency}.php`؛ `app/Policies/PropertyPolicy.php`؛ `app/Http/Requests/{StorePropertyRequest,UpdatePropertyRequest}.php`؛ `app/Http/Controllers/{PropertyController,PropertyArchiveController,DashboardController}.php`؛ `app/Support/{PropertyFilters,PropertyCode,PropertyOptions,Digits,Jalali}.php`؛ `app/Support/Navigation.php`؛ `routes/web.php`؛ ویوهای `properties/{index,_card,show,_form,create,edit}` و کامپوننت‌های `money`/`status-badge`/`jalali-date`/`icon`؛ `layouts/app.blade.php`؛ `dashboard.blade.php`؛ `public/css/app.css`؛ `public/js/properties.js`؛ factory و آزمون‌های `tests/{Unit,Feature,Concerns}`؛ اسناد `DECISIONS.md`، `DATABASE_SCHEMA.md`، `SCREENS.md`، `BACKLOG.md`، `STATE.yaml`، `CURRENT_TASK.md`
+- **آزمون یا شواهد:** `php artisan test` → ۱۰۵ تست / ۳۹۷ assert PASS. بررسی مرورگر (Chrome headless، پایگاه دادهٔ کپی در `/tmp/opencode/verify-006.sqlite`): فهرست خالی، ثبت فایل فروش (کد `P-1001`)، جزئیات با تاریخ شمسی، زبانه‌ها با کلیک و کلید جهت، ویرایش و ذخیره (مبلغ ۱۷٬۰۰۰٬۰۰۰٬۰۰۰ تومان با ماسک)، خطاهای اعتبارسنجی با ۶ پیام و `aria-invalid`، آرشیو و بازگردانی با پنجرهٔ تأیید، جست‌وجوی کد با ارقام فارسی، حالت جست‌وجوی بی‌نتیجه، ثبت فایل رهن و اجاره (ودیعه/اجارهٔ ماهانه)، فهرست دوکارتی، فهرست/فرم/جزئیات/داشبورد در ۱۴۴۰ و ۳۹۰ بدون اسکرول افقی.
+- **انحراف‌های آگاهانه:** گالری تصاویر جای‌گیرنده دارد (TASK-007)؛ امکانات و برچسب‌ها غیرفعال‌اند؛ زبانهٔ پیگیری‌ها غیرفعال است؛ در صفحهٔ جزئیات، مشخصات و مالک در یک کارت سفید دوستونی چیده شدند تا با تصویر مرجع هماهنگ بمانند.
+- **وضعیت:** انجام‌شده — گزارش: `07_TASKS/REVIEW-TASK-006.md`
+
+### 2026-12-10 - آماده‌سازی پلن TASK-006: ماژول فایل‌ها (املاک)
+- **شناسه وظیفه یا خطا:** TASK-006
+- **نوع تغییر:** برنامه‌ریزی / مستندات
+- **خلاصه:** پلن سه‌صفحه‌ای ماژول ملک (فهرست، جزئیات، فرم) با مدل داده، مسیرها، قواعد اعتبارسنجی، مجوز نقش، طرح آزمون و معیارهای پذیرش نوشته شد. شش تصمیم نیازمند تأیید شناسایی شد: مدل مالک، دامنهٔ دسترسی مشاور، قالب کد فایل، دامنهٔ تصاویر، ستون‌های تکمیلی و حالت‌های بدون ماژول.
+- **فایل‌های تغییرکرده:** `07_TASKS/PLAN-TASK-006.md`، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/STATE.yaml`، `07_TASKS/BACKLOG.md`
+- **آزمون یا شواهد:** هنوز کدی نوشته نشده؛ `php artisan test` در پایان TASK-005 برابر ۴۸ تست / ۱۷۷ assert PASS بود.
+- **وضعیت:** Awaiting approval — مرحلهٔ approve
+
+### 2026-12-10 - تکمیل TASK-005: پوستهٔ برنامه و داشبورد
+- **شناسه وظیفه یا خطا:** TASK-005 / ERR-2026-002
+- **نوع تغییر:** قابلیت / رابط کاربری / آزمون / مستندات
+- **خلاصه:** لایهٔ مشترک برنامه با نوار کناری راست، سرصفحه و ناحیهٔ محتوا ساخته شد و صفحهٔ داشبورد جایگزین نسخهٔ موقت شد. حالت جمع‌شدهٔ سایدبار با ماندگاری در `localStorage`، کشوی موبایل با پوشش/Esc/بازگشت فوکوس، ناوبری نقش‌محور، آیکون‌های SVG درون‌خطی و حالت‌های دادهٔ صادقانه (بدون دادهٔ ساختگی) اضافه شد. قاعدهٔ گزینه‌های مستند artisan در `AGENTS.md` ثبت و خطای باز بسته شد.
+- **فایل‌های تغییرکرده:** `app/Support/Navigation.php`، `app/Http/Controllers/DashboardController.php`، `resources/views/layouts/app.blade.php`، `resources/views/partials/{app-sidebar,app-topbar}.blade.php`، `resources/views/components/icon.blade.php`، `resources/views/dashboard.blade.php`، `public/css/app.css`، `public/js/app-shell.js`، `tests/Feature/DashboardTest.php`، `tests/Unit/NavigationTest.php`، `03_DESIGN/SCREENS.md`، `AGENTS.md`، `08_LOGS/ERRORS.md`
+- **آزمون یا شواهد:** `php artisan test` → ۴۸ تست / ۱۷۷ assert PASS؛ بررسی Chrome در ۱۴۴۰/۱۰۲۴/۷۶۸/۳۹۰ بدون اسکرول افقی، خطای کنسول و درخواست ناموفق؛ کنتراست متن‌های دیده‌شده ۴.۵۵ تا ۱۷.۸۵؛ جمع‌شدن ۲۶۴→۸۰ با ماندگاری؛ کشو با Esc و بازگشت فوکوس
+- **اصلاح دسترس‌پذیری پس از بازآزمون:** کشوی بستهٔ موبایل با `inert` و `aria-hidden` از ترتیب Tab و درخت دسترس‌پذیری خارج شد؛ برچسب دیده‌شده و `aria-label` دکمهٔ جمع/باز/بستن یکسان شد؛ متن ناوبری در حالت جمع‌شده با `clip-path` پنهان می‌شود تا نام دسترس‌پذیر حفظ شود. شواهد: پیمایش Tab، `Accessibility.getFullAXTree` و اسکرین‌شات تازه (بخش ۴-۱ گزارش بازبینی).
+- **وضعیت:** PASS — گزارش: `07_TASKS/REVIEW-TASK-005.md`
+
+### 2026-12-10 - آماده‌سازی پلن TASK-005: پوستهٔ برنامه و داشبورد
+- **شناسه وظیفه یا خطا:** TASK-005
+- **نوع تغییر:** مستندات
+- **خلاصه:** پلن پوستهٔ مشترک برنامه و داشبورد بر پایهٔ تصاویر مرجع ۲/۲ب/۲ج نوشته شد؛ وظیفه به «در انتظار تأیید» منتقل شد و معیارهای پذیرش آن ثبت شد. تصمیم‌های پیشنهادی: آیتم‌های ناوبری ساخته‌نشده غیرفعال، ویجت‌های بدون داده با «—» و حالت خالی صریح، و خارج‌بودن حالت شب/اعلان/جست‌وجو.
+- **فایل‌های تغییرکرده:** `07_TASKS/PLAN-TASK-005.md` (جدید)، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/STATE.yaml`، `07_TASKS/BACKLOG.md`
+- **آزمون یا شواهد:** بازبینی چهار تصویر مرجع و اسناد طراحی؛ اجرای `php artisan test` برای تأیید پایه → ۳۶ تست / ۱۳۱ assert PASS
+- **وضعیت:** انجام‌شده (اجرای کد در انتظار تأیید پلن)
+
+### 2026-12-10 - تکمیل TASK-004: احراز هویت واقعی، آژانس و جداسازی پایه داده
+- **شناسه وظیفه یا خطا:** TASK-004
+- **نوع تغییر:** امنیت و پایگاه داده
+- **خلاصه:** ورود واقعی با شماره موبایل و رمز عبور، جدول `agencies`، ستون‌های `agency_id`/`phone`/`role`/`status`، محدودسازی نرخ تلاش، بازتولید نشست، میدل‌ور فعال‌بودن حساب، تِرِیت جداسازی داده و فرمان ساخت آژانس پیاده شد. صفحهٔ موقت `/dashboard` مقصد پس از ورود است.
+- **فایل‌های تغییرکرده:** migrations `agencies`/`users`، `app/Models/{Agency,User}.php`، `app/Concerns/BelongsToAgency.php`، `app/Support/PhoneNumber.php`، `app/Http/Requests/Auth/LoginRequest.php`، `app/Http/Controllers/{Auth/LoginController,DashboardController}.php`، `app/Http/Middleware/EnsureAccountIsActive.php`، `app/Console/Commands/CreateAgency.php`، `routes/web.php`، `bootstrap/app.php`، ویوهای `auth/login` و `dashboard`، `public/{css/app.css,js/login.js}`، factories و ۴ فایل آزمون جدید، `.env` (`SESSION_DRIVER=database`)
+- **آزمون یا شواهد:** `php artisan test` → ۳۶ تست، ۱۳۱ assert، PASS؛ بررسی مرورگر: ورود با ارقام فارسی، پیام خطای فارسی، ورود موفق، خروج، ریدایرکت مهمان، عدم اسکرول افقی در ۱۴۴۰/۳۹۰، صفر خطای کنسول و صفر درخواست ناموفق
+- **وضعیت:** PASS — گزارش: `07_TASKS/REVIEW-TASK-004.md`
+
+### 2026-12-10 - تکمیل TASK-003: صفحه ورود با پالت Lime Frost
+- **شناسه وظیفه یا خطا:** TASK-003
+- **نوع تغییر:** رابط کاربری
+- **خلاصه:** صفحه ورود با پالت Lime Frost، چیدمان دو ستونی تصویر مرجع و قواعد RTL بازسازی شد؛ پنل برند فقط در دسکتاپ، آیکون قفل و دکمهٔ نمایش رمز، حالت‌های focus/hover/disabled و متن‌های محصولی بدون داده نمونه اضافه شد.
+- **فایل‌های تغییرکرده:** `laravel/public/css/app.css`، `laravel/resources/views/auth/login.blade.php`، `laravel/public/js/login.js` (جدید)، `laravel/tests/Feature/LoginPageTest.php`، `03_DESIGN/DESIGN_SYSTEM.md`، `03_DESIGN/SCREENS.md`، `07_TASKS/REVIEW-TASK-003.md` (جدید)، `07_TASKS/STATE.yaml`، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/BACKLOG.md`
+- **آزمون یا شواهد:** `php artisan test` → ۱۲ تست، ۴۹ assert، PASS؛ بررسی Chromium در ۱۴۴۰/۱۰۲۴/۹۰۰/۳۹۰ پیکسل با اسکرول افقی صفر و بدون خطای کنسول؛ همهٔ نسبت‌های کنتراست ≥ ۴.۵:۱
+- **وضعیت:** PASS؛ ۵ انحراف آگاهانه در گزارش بازبینی ثبت شده است
+
+### 2026-12-10 - آماده‌سازی پلن و مشخصات UI برای TASK-003
+- **شناسه وظیفه یا خطا:** TASK-003
+- **نوع تغییر:** مستندات
+- **خلاصه:** پلن اجرایی و مشخصات UI صفحه ورود با پالت Lime Frost و تصاویر مرجع نوشته شد؛ وضعیت وظیفه به «در انتظار تأیید» منتقل شد.
+- **فایل‌های تغییرکرده:** `07_TASKS/PLAN-TASK-003.md` (بازنویسی)، `07_TASKS/UI-TASK-003.md` (جدید)، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/STATE.yaml`
+- **آزمون یا شواهد:** بررسی تصاویر مرجع دسکتاپ/موبایل و ui-kit؛ استخراج تفاوت‌های صفحه فعلی با مرجع و نگاشت معیارهای پذیرش
+- **وضعیت:** انجام‌شده (اجرای کد در انتظار تأیید)
+
+### 2026-12-08 - تکمیل TASK-002: صفحه ورود فارسی و آزمونها
+- **شناسه وظیفه یا خطا:** TASK-002 / ERR-2026-003
+- **نوع تغییر:** پیکربندی / قابلیت / آزمون
+- **خلاصه:** روشنکردن MySQL و اجرای دوباره مایگریشنهای پایه؛ افزودن صفحه ورود فارسی و راستبهچپ با فونت ایران یکان، بدون احراز هویت؛ افزودن آزمونهای صفحه ورود؛ تکمیل همه معیارهای پذیرش TASK-002.
+- **فایلهای تغییرکرده:** `laravel/routes/web.php`، `laravel/resources/views/auth/login.blade.php` (جدید)، `laravel/tests/Feature/LoginPageTest.php` (جدید)، `07_TASKS/CURRENT_TASK.md`، `07_TASKS/BACKLOG.md`، `07_TASKS/STATE.yaml` (جدید)، `05_WORKFLOWS/ORCHESTRATION.md` (جدید)، `AGENTS.md`، `08_LOGS/ERRORS.md`
+- **آزمون یا شواهد:** `php artisan migrate:status` → سه مایگریشن Ran؛ `php artisan serve` → صفحه در 127.0.0.1:8000 باز شد؛ `/login` بهدرستی دیده شد؛ `php artisan test` → 6 passed (10 assertions)
+- **وضعیت:** انجامشده
+
+### 2026-12-08 - افزودن گردشکار هماهنگی ایجنتها
+- **شناسه وظیفه یا خطا:** —
+- **نوع تغییر:** مستندات
+- **خلاصه:** افزودن `05_WORKFLOWS/ORCHESTRATION.md` (هماهنگکننده واحد، سقف ۳ دور اصلاح، قوانین ضد حلقه) و فایل وضعیت ماشینخوان `07_TASKS/STATE.yaml`؛ افزودن قدم صفر به `AGENTS.md`.
+- **فایلهای تغییرکرده:** `05_WORKFLOWS/ORCHESTRATION.md`، `07_TASKS/STATE.yaml`، `AGENTS.md`
+- **وضعیت:** انجامشده
+
+### 2026-12-07 - رفع پورت دیتابیس و اتصال MySQL به Laravel
+- **شناسه وظیفه یا خطا:** TASK-002 / ERR-2026-001
+- **نوع تغییر:** اصلاح خطا / پیکربندی
+- **خلاصه:** پوشه مفقود `lib` در نصب MySQL از بسته رسمی بازگردانده شد؛ `my.ini` با پورت 3306 ساخته شد؛ دیتابیس `harness_crm` ایجاد شد؛ `.env` لاراول از sqlite به MySQL روی 3306 تغییر کرد و مایگریشن‌ها اجرا شدند.
+- **فایل‌های تغییرکرده:** `C:\laragon\bin\mysql\mysql-8.4.3-winx64\lib\` (بازگردانی)، `C:\laragon\data\mysql\my.ini` (جدید)، `laravel\.env`، `08_LOGS/ERRORS.md`
+- **آزمون یا شواهد:** `SELECT VERSION(), @@port` → `8.4.3 / 3306`؛ `php artisan migrate` → سه مایگریشن Ran؛ `php artisan migrate:status` → Ran
+- **وضعیت:** انجام‌شده

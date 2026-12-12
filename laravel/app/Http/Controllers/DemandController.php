@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreDemandRequest;
+use App\Http\Requests\UpdateDemandRequest;
+use App\Models\Customer;
+use App\Models\Demand;
+use App\Models\User;
+use App\Support\DemandFilters;
+use App\Support\DemandOptions;
+use App\Support\PropertyOptions;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
+
+class DemandController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Demand::class);
+
+        $user = $request->user();
+        $visible = Demand::query()->visibleTo($user);
+        $filters = DemandFilters::fromRequest($request);
+
+        $activeCount = (clone $visible)->active()->count();
+
+        $query = (clone $visible)->with(['customer', 'assignedUser']);
+        $filters->apply($query);
+
+        $demands = $query->latest()->paginate(20)->withQueryString();
+
+        return view('demands.index', [
+            'demands' => $demands,
+            'filters' => $filters,
+            'sections' => PropertyOptions::listingSections(),
+            'statuses' => DemandOptions::statuses(),
+            'activeCount' => $activeCount,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorize('create', Demand::class);
+
+        $user = $request->user();
+        $preselected = $request->query('customer_id');
+
+        return view('demands.create', [
+            'customers' => $this->customerOptions($user),
+            'sections' => PropertyOptions::listingSections(),
+            'dealTypes' => PropertyOptions::dealTypes(),
+            'propertyTypes' => PropertyOptions::propertyTypes(),
+            'agents' => $this->assignableUsers($user),
+            'showAgentSelect' => $user->isManager(),
+            'selectedCustomerId' => is_numeric($preselected) ? (int) $preselected : null,
+        ]);
+    }
+
+    public function store(StoreDemandRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+
+        /** @var Customer $customer */
+        $customer = Customer::query()->findOrFail((int) $validated['customer_id']);
+
+        $data = $this->payload($validated);
+
+        $demand = new Demand($data);
+        $demand->agency_id = $user->agency_id;
+        $demand->assigned_user_id = $this->assignedUserIdForCreate($validated, $customer, $user);
+        $demand->status = Demand::STATUS_ACTIVE;
+        $demand->save();
+
+        return redirect()
+            ->route('demands.index')
+            ->with('status', 'تقاضا با موفقیت ثبت شد.');
+    }
+
+    public function edit(Request $request, Demand $demand): View
+    {
+        $this->authorize('update', $demand);
+
+        $user = $request->user();
+
+        return view('demands.edit', [
+            'demand' => $demand,
+            'customers' => $this->customerOptions($user),
+            'sections' => PropertyOptions::listingSections(),
+            'dealTypes' => PropertyOptions::dealTypes(),
+            'propertyTypes' => PropertyOptions::propertyTypes(),
+            'agents' => $this->assignableUsers($user),
+            'showAgentSelect' => $user->isManager(),
+            'selectedCustomerId' => (int) $demand->customer_id,
+        ]);
+    }
+
+    public function update(UpdateDemandRequest $request, Demand $demand): RedirectResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+        $data = $this->payload($validated);
+
+        $demand->fill($data);
+
+        // مدیر می‌تواند مشاور مسئول را تغییر دهد؛ مشاور هرگز.
+        if ($user->isManager()) {
+            $demand->assigned_user_id = isset($validated['assigned_user_id'])
+                ? (int) $validated['assigned_user_id']
+                : null;
+        }
+
+        $demand->save();
+
+        return redirect()
+            ->route('demands.index')
+            ->with('status', 'تغییرات تقاضا ذخیره شد.');
+    }
+
+    public function close(Demand $demand): RedirectResponse
+    {
+        $this->authorize('close', $demand);
+
+        $demand->status = Demand::STATUS_CLOSED;
+        $demand->save();
+
+        return back()->with('status', 'تقاضا بسته شد.');
+    }
+
+    public function reopen(Demand $demand): RedirectResponse
+    {
+        $this->authorize('reopen', $demand);
+
+        $demand->status = Demand::STATUS_ACTIVE;
+        $demand->save();
+
+        return back()->with('status', 'تقاضا باز شد.');
+    }
+
+    public function destroy(Demand $demand): RedirectResponse
+    {
+        $this->authorize('delete', $demand);
+
+        $demand->delete();
+
+        return redirect()
+            ->route('demands.index')
+            ->with('status', 'تقاضا به آرشیو منتقل شد.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function payload(array $validated): array
+    {
+        // این فیلد فقط کنترل جریان درخواست است و روی مدل نوشته نمی‌شود؛
+        // وضعیت هم فقط از مسیرهای بستن/باز کردن تغییر می‌کند.
+        unset($validated['assigned_user_id']);
+
+        return $validated;
+    }
+
+    /**
+     * مشاور همیشه تقاضا را به خودش تخصیص می‌دهد؛ مدیر می‌تواند مشاور دلخواه بدهد
+     * و در غیر این صورت مشاور مشتری کپی می‌شود.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function assignedUserIdForCreate(array $validated, Customer $customer, User $user): ?int
+    {
+        if (! $user->isManager()) {
+            return (int) $user->id;
+        }
+
+        if (isset($validated['assigned_user_id'])) {
+            return (int) $validated['assigned_user_id'];
+        }
+
+        return $customer->assigned_user_id === null ? null : (int) $customer->assigned_user_id;
+    }
+
+    /**
+     * @return Collection<int, Customer>
+     */
+    private function customerOptions(User $user): Collection
+    {
+        return Customer::query()
+            ->visibleTo($user)
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone', 'type', 'assigned_user_id']);
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function assignableUsers(User $user): Collection
+    {
+        if (! $user->isManager()) {
+            return collect([$user]);
+        }
+
+        return User::query()
+            ->where('agency_id', $user->agency_id)
+            ->where('status', User::STATUS_ACTIVE)
+            ->orderBy('name')
+            ->get();
+    }
+}

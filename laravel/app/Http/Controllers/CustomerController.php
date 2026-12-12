@@ -1,0 +1,316 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreCustomerRequest;
+use App\Http\Requests\UpdateCustomerRequest;
+use App\Models\Customer;
+use App\Models\Demand;
+use App\Models\User;
+use App\Support\CustomerFilters;
+use App\Support\Digits;
+use App\Support\PhoneNumber;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class CustomerController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Customer::class);
+
+        $user = $request->user();
+        $agents = $this->assignableUsers($user);
+        $filters = CustomerFilters::fromRequest($request)
+            ->withAgentNames($agents->pluck('name', 'id')->all());
+
+        $query = Customer::query()
+            ->visibleTo($user)
+            ->with('assignedUser');
+
+        $filters->apply($query);
+
+        $customers = $query->latest()->paginate(20)->withQueryString();
+
+        return view('customers.index', [
+            'customers' => $customers,
+            'filters' => $filters,
+            'types' => Customer::types(),
+            'agents' => $agents,
+            'showAgentFilter' => $user->hasAgencyWideAccess(),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorize('create', Customer::class);
+
+        $user = $request->user();
+
+        return view('customers.create', [
+            'types' => Customer::types(),
+            'agents' => $this->assignableUsers($user),
+            'showAgentSelect' => $user->isManager(),
+        ]);
+    }
+
+    /**
+     * جست‌وجوی سریع مشتری با شماره، برای هشدار «شماره تکراری» در فرم ثبت.
+     */
+    public function checkPhone(Request $request): JsonResponse
+    {
+        $this->authorize('create', Customer::class);
+
+        $phone = PhoneNumber::normalize(
+            is_string($request->query('phone')) ? $request->query('phone') : null
+        );
+
+        if ($phone === null || ! PhoneNumber::isValid($phone)) {
+            return response()->json(['customer' => null]);
+        }
+
+        $user = $request->user();
+
+        // رکورد آرشیوشده هم در یکتایی سخت شماره حساب می‌شود؛ پس باید دیده شود
+        // تا کاربر پیام مبهم اعتبارسنجی نگیرد.
+        /** @var Customer|null $existing */
+        $existing = Customer::withTrashed()
+            ->where('phone', $phone)
+            ->first();
+
+        if ($existing === null) {
+            return response()->json(['customer' => null]);
+        }
+
+        // تصمیم ۱۰ و ۱۵: مشاور بدون دسترسی آژانسی نباید هویت مشتری همکار را ببیند.
+        $archived = $existing->trashed();
+        $canView = ! $archived && $user->can('view', $existing);
+        $canMerge = $canView && $user->can('update', $existing);
+
+        return response()->json([
+            'customer' => [
+                'id' => $canView ? $existing->id : null,
+                'name' => $canView ? $existing->name : null,
+                'phone' => Digits::toPersian($existing->phone),
+                'type_label' => $canView ? $existing->typeLabel() : null,
+                'url' => $canView ? route('customers.show', $existing) : null,
+                'can_merge' => $canMerge,
+                'archived' => $archived,
+            ],
+        ]);
+    }
+
+    public function store(StoreCustomerRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+
+        // ادغام با مشتری موجود: شماره قفل است و رکورد دوم «ثبت با همین شماره» نمی‌شود.
+        if (! empty($validated['merge_target_id'])) {
+            return $this->mergeInto($validated, $user);
+        }
+
+        $data = $this->payload($validated, $user);
+        $assignedUserId = $this->assignedUserIdForCreate($validated, $user);
+
+        try {
+            $customer = DB::transaction(function () use ($data, $user, $assignedUserId): Customer {
+                $customer = new Customer($data);
+                $customer->agency_id = $user->agency_id;
+                $customer->assigned_user_id = $assignedUserId;
+                $customer->save();
+
+                return $customer;
+            });
+
+            return redirect()
+                ->route('customers.show', $customer)
+                ->with('status', 'مشتری با موفقیت ثبت شد.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // مدیریت خطای یکتایی phone در سطح دیتابیس (race condition)
+            if ($e->getCode() === '23000') {
+                return back()
+                    ->withInput()
+                    ->withErrors(['phone' => 'مشتری دیگری با این شماره در آژانس شما وجود دارد.']);
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * ادغام ورودی فرم با مشتری موجود (تصمیم ۳۵).
+     *
+     * نوع مشتری با هم جمع می‌شود، یادداشت‌ها به هم می‌پیوندند و بقیهٔ فیلدها
+     * دست نمی‌خورند. رکورد تازه‌ای ساخته نمی‌شود، چون شماره یکتاست.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function mergeInto(array $validated, User $user): RedirectResponse
+    {
+        /** @var Customer $target */
+        $target = Customer::withTrashed()->findOrFail((int) $validated['merge_target_id']);
+
+        if ($target->trashed()) {
+            return back()
+                ->withInput()
+                ->withErrors(['phone' => 'این شماره برای مشتری آرشیوشده ثبت شده است و قابل ادغام نیست.']);
+        }
+
+        // هدف ادغام باید همان شماره‌ای باشد که کاربر وارد کرده؛ وگرنه نوع و
+        // یادداشت فرم روی مشتری دیگری نوشته می‌شود.
+        if ((string) $target->phone !== (string) $validated['phone']) {
+            return back()
+                ->withInput()
+                ->withErrors(['phone' => 'شمارهٔ واردشده با مشتری انتخاب‌شده برای ادغام همخوانی ندارد.']);
+        }
+
+        $this->authorize('update', $target);
+
+        DB::transaction(function () use ($target, $validated): void {
+            $target->type = $this->mergedType($target->type, (string) $validated['type']);
+
+            $incoming = trim((string) ($validated['notes'] ?? ''));
+
+            if ($incoming !== '') {
+                $target->notes = trim(($target->notes ? $target->notes."\n\n" : '').$incoming);
+            }
+
+            $target->save();
+        });
+
+        return redirect()
+            ->route('customers.show', $target)
+            ->with('status', 'اطلاعات با مشتری موجود ادغام شد.');
+    }
+
+    /**
+     * دو نوع مشتری را در یک نوع جمع می‌کند: مالک + متقاضی = هر دو.
+     */
+    private function mergedType(string $current, string $incoming): string
+    {
+        return $current === $incoming ? $current : Customer::TYPE_BOTH;
+    }
+
+    public function show(Request $request, Customer $customer): View
+    {
+        $this->authorize('view', $customer);
+
+        $customer->load(['assignedUser']);
+
+        // تب تقاضاها فقط تقاضاهای همین مشتری را نشان می‌دهد که کاربر مجاز به دیدنشان است.
+        $demands = Demand::query()
+            ->visibleTo($request->user())
+            ->where('customer_id', $customer->id)
+            ->latest()
+            ->get();
+
+        return view('customers.show', [
+            'customer' => $customer,
+            'types' => Customer::types(),
+            'demands' => $demands,
+        ]);
+    }
+
+    public function edit(Request $request, Customer $customer): View
+    {
+        $this->authorize('update', $customer);
+
+        $user = $request->user();
+
+        return view('customers.edit', [
+            'customer' => $customer,
+            'types' => Customer::types(),
+            'agents' => $this->assignableUsers($user),
+            'showAgentSelect' => $user->isManager(),
+        ]);
+    }
+
+    public function update(UpdateCustomerRequest $request, Customer $customer): RedirectResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+        $data = $this->payload($validated, $user);
+
+        try {
+            DB::transaction(function () use ($customer, $data, $validated, $user): void {
+                $customer->fill($data);
+
+                // مدیر می‌تواند مشاور مسئول را تغییر دهد؛ مشاور هرگز.
+                if ($user->isManager()) {
+                    $customer->assigned_user_id = $validated['assigned_user_id'] ?? null;
+                }
+
+                $customer->save();
+            });
+
+            return redirect()
+                ->route('customers.show', $customer)
+                ->with('status', 'تغییرات مشتری ذخیره شد.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return back()
+                    ->withInput()
+                    ->withErrors(['phone' => 'مشتری دیگری با این شماره در آژانس شما وجود دارد.']);
+            }
+
+            throw $e;
+        }
+    }
+
+    public function destroy(Customer $customer): RedirectResponse
+    {
+        $this->authorize('delete', $customer);
+
+        $customer->delete();
+
+        return redirect()
+            ->route('customers.index')
+            ->with('status', 'مشتری به آرشیو منتقل شد.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function payload(array $validated, User $user): array
+    {
+        // این دو فیلد فقط کنترل جریان درخواست‌اند و روی مدل نوشته نمی‌شوند.
+        unset($validated['assigned_user_id'], $validated['merge_target_id']);
+
+        return $validated;
+    }
+
+    /**
+     * مشاور همیشه مشتری را به خودش تخصیص می‌دهد؛ مدیر می‌تواند مشاور دلخواه بدهد.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function assignedUserIdForCreate(array $validated, User $user): ?int
+    {
+        if (! $user->isManager()) {
+            return (int) $user->id;
+        }
+
+        return isset($validated['assigned_user_id']) ? (int) $validated['assigned_user_id'] : null;
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    private function assignableUsers(User $user): \Illuminate\Support\Collection
+    {
+        if (! $user->isManager()) {
+            return collect([$user]);
+        }
+
+        return User::query()
+            ->where('agency_id', $user->agency_id)
+            ->where('status', User::STATUS_ACTIVE)
+            ->orderBy('name')
+            ->get();
+    }
+}

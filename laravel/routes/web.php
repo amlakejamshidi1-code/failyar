@@ -1,0 +1,97 @@
+<?php
+
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemandController;
+use App\Http\Controllers\DemandMatchingController;
+use App\Http\Controllers\MatchingOverviewController;
+use App\Http\Controllers\PropertyArchiveController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyImageController;
+use App\Http\Controllers\PropertyImagePendingController;
+use App\Http\Controllers\Settings\AmenityController;
+use App\Http\Controllers\Settings\TagController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/dashboard');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('login.store');
+});
+
+Route::middleware(['auth', 'account.active'])->group(function (): void {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // آپلود موقت تصاویر پیش از ذخیرهٔ فرم ملک.
+    Route::post('/properties/images/pending', [PropertyImagePendingController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('properties.images.pending.store');
+    Route::get('/properties/images/pending/{token}', [PropertyImagePendingController::class, 'show'])
+        ->name('properties.images.pending.show');
+    Route::delete('/properties/images/pending/{token}', [PropertyImagePendingController::class, 'destroy'])
+        ->name('properties.images.pending.destroy');
+
+    // سرو تصاویر ذخیره‌شده از دیسک خصوصی با بررسی دسترسی.
+    Route::get('/properties/{property}/images/{image}', [PropertyImageController::class, 'show'])
+        ->name('properties.images.show');
+    Route::get('/properties/{property}/images/{image}/thumb', [PropertyImageController::class, 'thumb'])
+        ->name('properties.images.thumb');
+
+    Route::resource('properties', PropertyController::class)
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
+        ->parameters(['properties' => 'property']);
+
+    Route::patch('/properties/{property}/archive', [PropertyArchiveController::class, 'archive'])
+        ->name('properties.archive');
+    Route::patch('/properties/{property}/restore', [PropertyArchiveController::class, 'restore'])
+        ->name('properties.restore');
+
+    // تنظیمات امکانات و برچسب‌ها — فقط مدیر آژانس (Policy در کنترلر).
+    Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::resource('amenities', AmenityController::class)->except(['show']);
+        Route::patch('/amenities/{amenity}/toggle', [AmenityController::class, 'toggle'])
+            ->name('amenities.toggle');
+        Route::post('/amenities/reorder', [AmenityController::class, 'reorder'])
+            ->name('amenities.reorder');
+
+        Route::resource('tags', TagController::class)->except(['show']);
+        Route::patch('/tags/{tag}/toggle', [TagController::class, 'toggle'])
+            ->name('tags.toggle');
+        Route::post('/tags/reorder', [TagController::class, 'reorder'])
+            ->name('tags.reorder');
+    });
+
+    // مشتریان
+    Route::get('/customers/check-phone', [CustomerController::class, 'checkPhone'])
+        ->name('customers.check-phone');
+
+    Route::resource('customers', CustomerController::class)
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
+        ->parameters(['customers' => 'customer']);
+
+    // تقاضاها و تطبیق ساده
+    Route::prefix('demands')->name('demands.')->group(function (): void {
+        Route::get('/', [DemandController::class, 'index'])->name('index');
+        Route::get('/create', [DemandController::class, 'create'])->name('create');
+        Route::post('/', [DemandController::class, 'store'])->name('store');
+        Route::get('/{demand}/edit', [DemandController::class, 'edit'])->name('edit');
+        Route::put('/{demand}', [DemandController::class, 'update'])->name('update');
+        Route::patch('/{demand}/close', [DemandController::class, 'close'])->name('close');
+        Route::patch('/{demand}/reopen', [DemandController::class, 'reopen'])->name('reopen');
+        Route::delete('/{demand}', [DemandController::class, 'destroy'])->name('destroy');
+
+        Route::get('/{demand}/matching', [DemandMatchingController::class, 'show'])->name('matching');
+        Route::post('/{demand}/matching/{property}', [DemandMatchingController::class, 'connect'])
+            ->name('matching.connect');
+        Route::delete('/{demand}/matching/{property}', [DemandMatchingController::class, 'disconnect'])
+            ->name('matching.disconnect');
+    });
+
+    Route::get('/matching', MatchingOverviewController::class)->name('matching.index');
+
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+});
