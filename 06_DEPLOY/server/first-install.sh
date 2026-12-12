@@ -57,9 +57,15 @@ else
   say "ساخت دیتابیس و کاربر دیتابیس"
   command -v uapi >/dev/null 2>&1 || die "دستور uapi پیدا نشد؛ دیتابیس را از MySQL Databases بساز و .env را دستی پر کن"
   DB_PASS="$("$PHP_BIN" -r 'echo bin2hex(random_bytes(12));')"
-  uapi --output=json Mysql create_database name="$DB_SUFFIX" >/dev/null || die "ساخت دیتابیس ناموفق"
-  uapi --output=json Mysql create_user name="app" password="$DB_PASS" >/dev/null || die "ساخت کاربر دیتابیس ناموفق"
-  uapi --output=json Mysql set_privileges_on_database user="$DB_USER" database="$DB_NAME" privileges="ALL PRIVILEGES" >/dev/null || die "دادن دسترسی به دیتابیس ناموفق"
+  # ساخت دیتابیس؛ اگر از قبل هست (یا پنل اجازهٔ ساخت نداد) ادامه می‌دهیم
+  uapi --output=json Mysql create_database name="$DB_SUFFIX" >/dev/null 2>&1 \
+    || echo "توجه: ساخت دیتابیس انجام نشد یا از قبل موجود بود؛ ادامه می‌دهیم."
+  # اگر کاربر از قبل هست، رمزش روی رمز تازه ست می‌شود تا .env معتبر بماند
+  uapi --output=json Mysql create_user name="app" password="$DB_PASS" >/dev/null 2>&1 \
+    || uapi --output=json Mysql set_password user="app" password="$DB_PASS" >/dev/null 2>&1 \
+    || die "ساخت یا تنظیم رمز کاربر دیتابیس ناموفق — رمز را از MySQL Databases دستی بساز و .env را پر کن"
+  uapi --output=json Mysql set_privileges_on_database user="$DB_USER" database="$DB_NAME" privileges="ALL PRIVILEGES" >/dev/null 2>&1 \
+    || echo "توجه: دسترسی دیتابیس تنظیم نشد؛ اگر migrate خطا داد، در MySQL Databases نقش ALL PRIVILEGES را بده."
 
   cat > .env <<ENV
 APP_NAME=Failyar
