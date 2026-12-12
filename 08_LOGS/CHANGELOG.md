@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-12 - تکمیل TASK-012: تنظیمات آژانس و مدیریت اعضا
+- **شناسه وظیفه یا خطا:** TASK-012 (تصمیم ۴۴)
+- **نوع تغییر:** قابلیت / رابط کاربری / آزمون / مستندات (بدون تغییر پایگاه داده)
+- **خلاصه:** صفحهٔ تنظیمات سه‌تبی شد: «آژانس / فهرست‌ها / کاربران و نقش‌ها». فرم ویرایش اطلاعات آژانس (نام/تماس/نشانی)؛ فهرست اعضای آژانس با نشان نقش/دامنه/وضعیت؛ دعوت کاربر با رمز تعیین‌شده توسط مدیر؛ ویرایش نام/شماره/نقش/دامنه/وضعیت و فعال/غیرفعال‌سازی. قفل‌های ایمنی: نقش و وضعیت خود، آخرین مدیر فعال، ۴۰۴ برای کاربر آژانس دیگر و ۴۰۳ برای مشاور. فیلد «کد ملی/شناسه» آژانس که در تصویر مرجع بود، به درخواست کاربر پیاده نشد.
+- **فایل‌های تغییرکرده:** `app/Policies/{AgencyPolicy,UserPolicy}.php`، `app/Http/Requests/Settings/{UpdateAgencyRequest,StoreUserRequest,UpdateUserRequest}.php`، `app/Http/Controllers/Settings/{AgencyController,UserController}.php`، `resources/views/settings/{_tabs,_list-tabs,agency/edit,users/*}`، `app/Support/Navigation.php`، `routes/web.php`، `public/css/app.css`، `tests/Feature/Settings/{AgencySettingsTest,UserSettingsTest}.php`، `02_ARCHITECTURE/{DECISIONS,DATABASE_SCHEMA}.md`، `03_DESIGN/SCREENS.md`، `07_TASKS/{PLAN-TASK-012,REVIEW-TASK-012,STATE.yaml,CURRENT_TASK,BACKLOG}.md`
+- **آزمون یا شواهد:** `php artisan test` → ۲۹۴ تست، ۱۱۳۲ assert، EXIT=0 (۲۲ تست جدید). بررسی Chrome headless (CDP) روی ۸ صفحه‌حالت (تنظیمات آژانس، کاربران، دعوت، امکانات) در ۱۴۴۰ و ۳۹۰: `overflowX=false` و `consoleErrors=[]`؛ تصاویر در `/tmp/opencode/*.png`.
+- **وضعیت:** انجام‌شده — PASS (`07_TASKS/REVIEW-TASK-012.md`)
+
 ### 2026-12-12 - فعال‌شدن گیت و مخزن خصوصی پشتیبان
 - **شناسه وظیفه یا خطا:** زیرساخت (خارج از شماره وظیفه‌ها)
 - **نوع تغییر:** زیرساخت / پشتیبان‌گیری

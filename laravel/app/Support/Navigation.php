@@ -60,7 +60,7 @@ final class Navigation
     public static function accountItems(): array
     {
         return [
-            self::item('settings', 'تنظیمات', 'settings', route: 'settings.amenities.index', activePattern: 'settings.*', role: User::ROLE_MANAGER),
+            self::item('settings', 'تنظیمات', 'settings', route: 'settings.agency.edit', activePattern: 'settings.*', role: User::ROLE_MANAGER),
         ];
     }
 

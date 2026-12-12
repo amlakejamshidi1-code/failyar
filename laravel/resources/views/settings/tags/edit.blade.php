@@ -17,6 +17,8 @@
 
     @include('settings._tabs')
 
+    @include('settings._list-tabs')
+
     @if ($errors->any())
         <div class="form-alert" role="alert">
             <x-icon name="alert-circle" :size="20" />

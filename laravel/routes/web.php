@@ -12,8 +12,10 @@ use App\Http\Controllers\PropertyArchiveController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyImageController;
 use App\Http\Controllers\PropertyImagePendingController;
+use App\Http\Controllers\Settings\AgencyController;
 use App\Http\Controllers\Settings\AmenityController;
 use App\Http\Controllers\Settings\TagController;
+use App\Http\Controllers\Settings\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -54,6 +56,17 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
     // تنظیمات امکانات و برچسب‌ها — فقط مدیر آژانس (Policy در کنترلر).
     Route::prefix('settings')->name('settings.')->group(function (): void {
+        // اطلاعات آژانس و اعضای آن — فقط مدیر آژانس (Policy در کنترلر).
+        Route::get('/agency', [AgencyController::class, 'edit'])->name('agency.edit');
+        Route::put('/agency', [AgencyController::class, 'update'])->name('agency.update');
+
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::patch('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
+
         Route::resource('amenities', AmenityController::class)->except(['show']);
         Route::patch('/amenities/{amenity}/toggle', [AmenityController::class, 'toggle'])
             ->name('amenities.toggle');

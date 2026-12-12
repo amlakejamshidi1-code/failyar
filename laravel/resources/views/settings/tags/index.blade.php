@@ -17,6 +17,8 @@
 
     @include('settings._tabs')
 
+    @include('settings._list-tabs')
+
     @if (session('status'))
         <p class="flash flash--success" role="status">
             <x-icon name="check" :size="18" />
