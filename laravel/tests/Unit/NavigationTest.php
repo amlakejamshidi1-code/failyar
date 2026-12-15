@@ -59,8 +59,18 @@ class NavigationTest extends TestCase
             'درخواست‌ها',
             'تقویم و پیگیری',
             'تطبیق',
+            'تغییر رمز عبور',
             'تنظیمات',
         ], $labels);
+    }
+
+    public function test_agent_sees_password_item_but_not_settings(): void
+    {
+        $labels = $this->labels(Navigation::groups($this->user(User::ROLE_AGENT)));
+
+        $this->assertNotContains('تنظیمات', $labels);
+        $this->assertContains('تغییر رمز عبور', $labels);
+        $this->assertContains('داشبورد', $labels);
     }
 
     public function test_agent_does_not_see_settings_item(): void

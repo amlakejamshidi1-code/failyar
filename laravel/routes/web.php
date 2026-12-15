@@ -121,5 +121,9 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
 
     Route::get('/matching', MatchingOverviewController::class)->name('matching.index');
 
+    // تغییر رمز عبور
+    Route::get('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'update'])->name('account.password.update');
+
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

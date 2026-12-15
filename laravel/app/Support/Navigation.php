@@ -20,7 +20,8 @@ final class Navigation
     {
         $groups = [
             ['label' => null, 'items' => self::mainItems()],
-            ['label' => 'حساب کاربری', 'items' => self::accountItems()],
+            // بخش «حساب کاربری» فقط برای کاربر وارد‌شده معنا دارد؛ مهمان آن را نمی‌بیند.
+            ['label' => 'حساب کاربری', 'items' => $user === null ? [] : self::accountItems()],
         ];
 
         $groups = array_map(function (array $group) use ($user): array {
@@ -60,6 +61,7 @@ final class Navigation
     public static function accountItems(): array
     {
         return [
+            self::item('password', 'تغییر رمز عبور', 'user', route: 'account.password.edit', activePattern: 'account.password.*'),
             self::item('settings', 'تنظیمات', 'settings', route: 'settings.agency.edit', activePattern: 'settings.*', role: User::ROLE_MANAGER),
         ];
     }
