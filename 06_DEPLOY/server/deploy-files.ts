@@ -92,6 +92,8 @@ class Cpanel {
 
         const form = new FormData();
         form.append('dir', dir);
+        // بدون این، آپلود روی فایل موجود با خطا رد می‌شود.
+        form.append('overwrite', '1');
         form.append('file-1', new Blob([bytes]), name);
 
         const response = await fetch(this.base('Fileman', 'upload_files'), {
