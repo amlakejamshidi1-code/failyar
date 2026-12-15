@@ -1,0 +1,34 @@
+# CBM — چیزهایی که ایندکس نمی‌شوند
+# وابستگی‌ها و build (vendor از قبل با .gitignore حذف می‌شود، اینجا صریح)
+laravel/vendor/
+laravel/vendor.incomplete-*/
+laravel/node_modules/
+_backup_*/
+
+# فایل‌های باینری و رسانه
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.woff
+*.woff2
+*.ttf
+*.eot
+*.mp4
+*.zip
+*.tar.gz
+
+# داده و لاگ محلی
+laravel/database/*.sqlite
+laravel/database/*.sqlite-*
+laravel/storage/logs/*
+laravel/storage/framework/cache/data/*
+laravel/storage/framework/sessions/*
+laravel/storage/framework/views/*
+*.log
+
+# آرشیو و پشتیبان
+06_DEPLOY/out/
+08_LOGS/*

@@ -1,4 +1,26 @@
 <IfModule mod_rewrite.c>
+    # ── ریدایرکت HTTP به HTTPS ────────────────────────────────────────────
+    # مسیر چالش تمدید SSL (AutoSSL/ACME) باید روی http بماند، وگرنه تمدید می‌شکند.
+    # GET/HEAD با ۳۰۱ و بقیهٔ متدها با ۳۰۸ می‌روند تا بدنهٔ فرم ورود گم نشود.
+    RewriteEngine On
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{REQUEST_METHOD} =GET [OR]
+    RewriteCond %{REQUEST_METHOD} =HEAD
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=308]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # HSTS فقط روی پاسخ‌های امن فرستاده می‌شود.
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+<IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>

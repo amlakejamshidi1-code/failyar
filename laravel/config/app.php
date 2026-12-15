@@ -123,4 +123,21 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | HTTPS Enforcement
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, every plain HTTP request is redirected to HTTPS and HSTS
+    | is sent on secure responses. Off by default so local development and
+    | the test suite keep working over http://.
+    |
+    */
+
+    'force_https' => (bool) env('FORCE_HTTPS', false),
+
+    'hsts_max_age' => (int) env('HSTS_MAX_AGE', 31536000),
+
+    'hsts_include_subdomains' => (bool) env('HSTS_INCLUDE_SUBDOMAINS', true),
+
 ];

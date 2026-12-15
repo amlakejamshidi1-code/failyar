@@ -1,21 +1,21 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-013
-task_status: done             # not_started | in_progress | awaiting_human | blocked | done
-current_stage: done            # plan | approve | develop | review | log | done
-iteration: 3
+current_task: TASK-014
+task_status: awaiting_human
+current_stage: log
+iteration: 1
 max_iterations: 3
-last_review_result: PASS
+last_review_result: null
 last_ui_review_result: null
 open_errors: []
-awaiting_human: true           # نام‌سرورهای ایرنیک برای فعال شدن سایت زنده
-human_question: "نام‌سرورهای ns61/ns62.serverha.net را در ایرنیک ثبت کنید"
+awaiting_human: true
+human_question: "استقرار TASK-014 روی سرور: bash ~/deploy-https.sh در ترمینال cPanel"
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-013.md
+plan_file: 07_TASKS/TASK-014.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-013.md
-acceptance_criteria: [11/11] # REVIEW-TASK-013.md
-test_evidence: "2026-12-13 local: 340 passed, 1242 assertions, EXIT=0; production server60: migrate+caches EXIT=0, login page HTTP 200 — DNS/SSL pending"
-updated_at: 2026-12-13
+review_file: null
+acceptance_criteria: [8/9] # 9th needs deploy
+test_evidence: "2026-12-15 local: 349 passed, 1261 assertions, EXIT=0; ForceHttpsTest 9 tests pass; deploy NOT run (server unreachable from this network)"
+updated_at: 2026-12-15

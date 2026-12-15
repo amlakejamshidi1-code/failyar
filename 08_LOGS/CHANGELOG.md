@@ -201,3 +201,11 @@
 - **فایل‌های تغییرکرده:** `C:\laragon\bin\mysql\mysql-8.4.3-winx64\lib\` (بازگردانی)، `C:\laragon\data\mysql\my.ini` (جدید)، `laravel\.env`، `08_LOGS/ERRORS.md`
 - **آزمون یا شواهد:** `SELECT VERSION(), @@port` → `8.4.3 / 3306`؛ `php artisan migrate` → سه مایگریشن Ran؛ `php artisan migrate:status` → Ran
 - **وضعیت:** انجام‌شده
+
+### 2026-12-15 - اجبار HTTPS و هدر HSTS (TASK-014)
+- **شناسه وظیفه یا خطا:** TASK-014 / گام ۱ از NEXT-ACTIONS
+- **نوع تغییر:** قابلیت / امنیت / آزمون
+- **خلاصه:** افزودن میدل‌ور `ForceHttps` (global prepend) و قواعد Apache در `public/.htaccess`؛ ریدایرکت ۳۰۱ برای GET/HEAD و ۳۰۸ برای بقیه؛ استثنای `/.well-known/` برای تمدید SSL؛ هدر HSTS با `max-age=31536000; includeSubDomains`؛ کلیدهای `FORCE_HTTPS`/`HSTS_MAX_AGE`/`HSTS_INCLUDE_SUBDOMAINS` در `config/app.php` و الگوی `.env` تولید.
+- **فایل‌های تغییرکرده:** `laravel/app/Http/Middleware/ForceHttps.php` (جدید)، `laravel/bootstrap/app.php`، `laravel/config/app.php`، `laravel/public/.htaccess`، `laravel/tests/Feature/ForceHttpsTest.php` (جدید)، `06_DEPLOY/env.production.example`، `06_DEPLOY/server/first-install.sh`، `06_DEPLOY/server/deploy-https.sh` (جدید)، `06_DEPLOY/DEPLOY.md`، `02_ARCHITECTURE/DECISIONS.md`، `07_TASKS/NEXT-ACTIONS.md` (جدید)
+- **آزمون یا شواهد:** `php artisan test --filter=ForceHttpsTest` → ۹ تست / ۱۹ assert پاس؛ کل مجموعه `349 tests / 1261 assertions / EXIT=0`؛ اسکریپت استقرار در سندباکس دو بار اجرا شد (بار دوم دست نزد).
+- **وضعیت:** کد کامل و تست‌شده — **استقرار روی سرور انجام نشد** (سرور در این لحظه از این شبکه بسته است).
