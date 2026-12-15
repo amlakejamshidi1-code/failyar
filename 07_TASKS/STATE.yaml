@@ -8,7 +8,7 @@ last_review_result: null
 last_ui_review_result: null
 open_errors: []
 awaiting_human: true
-human_question: "استقرار TASK-014 روی سرور: bash ~/deploy-https.sh در ترمینال cPanel"
+human_question: "استقرار TASK-014 روی سرور: خط آمادهٔ 06_DEPLOY/out/onepaste-https.txt را در ترمینال cPanel بچسبان (بدون آپلود فایل)"
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
