@@ -51,9 +51,18 @@ cd ~/failyar && bash first-install.sh 2>&1 | tee install.log
 - **کد وضعیت:** `301` برای GET/HEAD و `308` برای بقیه. با `301` روی POST، بیشتر مرورگرها درخواست را به GET تبدیل می‌کنند و بدنهٔ فرم ورود گم می‌شود.
 - **استثنا:** `/.well-known/*` هرگز ریدایرکت نمی‌شود، وگرنه چالش تمدید خودکار SSL (AutoSSL/ACME) می‌شکند.
 - **کلیدها:** `FORCE_HTTPS` (پیش‌فرض `false` — لوکال و تست روی http کار می‌کنند)، `HSTS_MAX_AGE` (پیش‌فرض `31536000`)، `HSTS_INCLUDE_SUBDOMAINS` (پیش‌فرض `true`).
-- **تست:** `tests/Feature/ForceHttpsTest.php` — ۹ تست. کل مجموعه: **۳۴۹ تست / ۱۲۶۱ assert**.
-- **استقرار:** `bash 06_DEPLOY/server/deploy-https.sh` روی سرور (تست‌شده در سندباکس، idempotent). این اسکریپت `FORCE_HTTPS=true` را به `.env` سرور اضافه می‌کند، فایل‌های تغییرکرده را کپی می‌کند و کش را بازمی‌سازد.
-- **⚠️ وضعیت استقرار: انجام نشد.** در ۲۰۲۶-۱۲-۱۵ سرور از این شبکه دوباره روی همهٔ پورت‌ها (۴۴۳، ۸۰، ۲۰۸۳) بسته شد — همان بلاک IP که تیکت `#NXG-125973` برایش باز است. کد کامیت و پوش شده، ولی روی `failyar.ir` **هنوز فعال نیست**.
+- **تست:** `tests/Feature/ForceHttpsTest.php` — ۹ تست.
+- **استقرار:** ✅ **انجام شد (۲۰۲۶-۱۲-۱۶)** با `06_DEPLOY/server/deploy-https-via-cpanel.ts` از طریق cPanel UAPI، چون SSH روی این هاست بسته است. اسکریپت `idempotent` است، از هر فایل بکاپ می‌گیرد و بلاک `.htaccess` را بین دو نشانهٔ `# BEGIN/END Failyar HTTPS — TASK-014` جایگزین می‌کند.
+- **شاهد زنده:** `http://failyar.ir/login` → `301`؛ `POST` → `308`؛ `https://failyar.ir/login` → `200` + HSTS؛ `/up` → `200`؛ `.well-known` بدون ریدایرکت؛ کوکی `secure; httponly; samesite=lax`.
+
+## ✅ تغییر رمز از داخل اپ (گام ۶ — ۲۰۲۶-۱۲-۱۶)
+
+- **مسیر:** `GET/PUT /account/password` — عمداً بیرون از گروه `settings`، چون تنظیمات آژانس فقط برای مدیر باز است ولی هر نقشی باید رمز خودش را عوض کند.
+- **فایل‌ها:** `app/Http/Controllers/Account/PasswordController.php`، `app/Http/Requests/Account/UpdatePasswordRequest.php`، `resources/views/account/password/edit.blade.php`، و آیتم «تغییر رمز عبور» در `App\Support\Navigation::accountItems()`.
+- **قواعد:** رمز فعلی الزامی (`current_password`)، تکرار رمز (`confirmed`)، `min:8` هم‌سیاست با بقیهٔ برنامه، و رد رمز یکسان با رمز قبلی.
+- **نشست:** بعد از تغییر، `session()->regenerate()` اجرا می‌شود؛ کاربر بیرون نمی‌افتد ولی کوکی نشست قبلی بی‌اثر می‌شود.
+- **تست:** `tests/Feature/Account/PasswordChangeTest.php` — ۱۱ تست. کل مجموعه: **۳۶۰ تست / ۱۳۰۰ assert**، EXIT=0.
+- **⚠️ وضعیت استقرار: انجام نشد.** این تغییر فقط در مخزن است؛ برای رسیدن به سرور باید فایل‌های تغییرکرده منتقل شوند (روش UAPI در `DEPLOY-TASK-014.md` § مسیر D).
 
 ## گام‌های استقرار (با SSH)
 
