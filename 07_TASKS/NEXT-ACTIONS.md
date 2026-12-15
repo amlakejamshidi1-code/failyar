@@ -25,8 +25,9 @@
 
 - [x] میدل‌ور `ForceHttps` + قواعد Apache در `public/.htaccess` — **کد کامل، ۹ تست پاس** (`07_TASKS/TASK-014.md`).
 - [x] هدر `Strict-Transport-Security: max-age=31536000; includeSubDomains` — فرستاده می‌شود.
-- [ ] **استقرار روی سرور — انجام نشده.** سرور در ۲۰۲۶-۱۲-۱۵ از این شبکه بسته شد. دستور: `bash ~/deploy-https.sh`.
-- **شاهد مشکل:** `http://failyar.ir/login` → 200 سرو می‌شود؛ POST ورود روی HTTP → **419 Page Expired**، چون کوکی `Secure` است.
+- [x] **استقرار روی سرور — انجام شد (۲۰۲۶-۱۲-۱۶)** با `06_DEPLOY/server/deploy-https-via-cpanel.ts` از طریق cPanel UAPI (SSH بسته است).**
+- **شاهد مشکل (پیش از استقرار):** `http://failyar.ir/login` → 200 سرو می‌شد؛ POST ورود روی HTTP → **419 Page Expired**، چون کوکی `Secure` است.
+- **شاهد پس از استقرار:** `http://failyar.ir/login` → `301`؛ `POST` → `308`؛ `https://failyar.ir/login` → `200` + HSTS؛ `/up` → `200`؛ `.well-known` بدون ریدایرکت؛ کوکی `secure; httponly; samesite=lax`.
 - **معیار پذیرش:** `curl -I http://failyar.ir/login` → `301` به `https`؛ هدر HSTS روی پاسخ HTTPS حاضر باشد؛ ورود از مرورگر با `http://` بی‌مشکل کار کند.
 
 ## گام ۲ — رمز ادمین

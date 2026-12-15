@@ -1,14 +1,14 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
 current_task: TASK-014
-task_status: awaiting_human
-current_stage: log
+task_status: done
+current_stage: done
 iteration: 1
 max_iterations: 3
 last_review_result: null
 last_ui_review_result: null
 open_errors: []
-awaiting_human: true
-human_question: "استقرار TASK-014 روی سرور: خط آمادهٔ 06_DEPLOY/out/onepaste-https.txt را در ترمینال cPanel بچسبان (بدون آپلود فایل)"
+awaiting_human: false
+human_question: null
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
@@ -16,6 +16,6 @@ roles:
 plan_file: 07_TASKS/TASK-014.md
 ui_file: 03_DESIGN/SCREENS.md
 review_file: null
-acceptance_criteria: [8/9] # 9th needs deploy
-test_evidence: "2026-12-15 local: 349 passed, 1261 assertions, EXIT=0; ForceHttpsTest 9 tests pass; deploy NOT run (server unreachable from this network)"
-updated_at: 2026-12-15
+acceptance_criteria: [9/9]
+test_evidence: "2026-12-15 local: 349 passed, 1261 assertions, EXIT=0; ForceHttpsTest 9 tests pass | 2026-12-16 live: http->301 https, POST->308, HSTS max-age=31536000, /up 200, .well-known no-redirect, session cookie secure"
+updated_at: 2026-12-16

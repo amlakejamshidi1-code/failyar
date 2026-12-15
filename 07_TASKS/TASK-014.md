@@ -1,7 +1,7 @@
 # TASK-014 — اجبار HTTPS و هدر HSTS
 
 ## وضعیت
-**Done (کد)** — استقرار روی سرور انجام نشد (سرور از این شبکه بسته است).
+**Done** — کد کامل و روی `failyar.ir` مستقر و زنده تأیید شد (۲۰۲۶-۱۲-۱۶).
 
 ## هدف
 هر درخواست `http://` به `https://` برود و پاسخ‌های امن هدر HSTS داشته باشند، بدون شکستن تمدید خودکار SSL و بدون تغییر رفتار محیط لوکال و تست.
@@ -30,15 +30,31 @@
 | ۶ | با `FORCE_HTTPS=false` هیچ ریدایرکتی نیست | ✅ تست |
 | ۷ | `/up` سالم می‌ماند | ✅ تست |
 | ۸ | الگوی `.env` تولید کلید را دارد | ✅ تست |
-| ۹ | روی `failyar.ir` واقعاً فعال است | ❌ **استقرار نشد** |
+| ۹ | روی `failyar.ir` واقعاً فعال است | ✅ زنده (۲۰۲۶-۱۲-۱۶) |
 
 ## شواهد
 - `php artisan test --filter=ForceHttpsTest` → **۹ تست / ۱۹ assert** پاس.
 - `php artisan test` → **۳۴۹ تست / ۱۲۶۱ assert**، EXIT=0.
 - `deploy-https.sh` در سندباکس دو بار اجرا شد: بار اول `.env` را کامل کرد، بار دوم تشخیص داد و دست نزد.
+- استقرار واقعی با `06_DEPLOY/server/deploy-https-via-cpanel.ts` از طریق cPanel UAPI (بدون SSH)؛ فایل‌های مستقرشده بایت‌به‌بایت با مخزن مقایسه شدند.
+- پاسخ زندهٔ سرور:
+  - `http://failyar.ir/login` → `301` با `Location: https://failyar.ir/login`
+  - `POST http://failyar.ir/login` → `308`
+  - `http://failyar.ir/` → `301` به `https://failyar.ir/`
+  - `https://failyar.ir/login` → `200` + `strict-transport-security: max-age=31536000; includeSubDomains`
+  - `https://failyar.ir/up` → `200`
+  - `http://failyar.ir/.well-known/acme-challenge/x` → `404` بدون ریدایرکت (تمدید SSL سالم می‌ماند)
+  - کوکی نشست: `secure; httponly; samesite=lax`
+  - `www.failyar.ir` هم ۳۰۱ + HSTS + گواهی معتبر (`*.failyar.ir`)
 
-## مانع استقرار
-در ۲۰۲۶-۱۲-۱۵ سرور `89.144.145.216` از این شبکه روی ۴۴۳، ۸۰ و ۲۰۸۳ تایم‌اوت داد (بلاک IP، تیکت `#NXG-125973`). SSH (۲۲) هم بسته است.
+## استقرار (انجام‌شده)
+SSH روی این هاست بسته است، پس استقرار از راه cPanel UAPI انجام شد:
+
+```bash
+CP_USER=failyar CP_PASS=... bun 06_DEPLOY/server/deploy-https-via-cpanel.ts
+```
+
+اسکریپت idempotent است (اجرای دوم فقط ۰ تغییر می‌دهد)، از هر فایل بکاپ می‌گیرد، و بلاک `.htaccess` را بین دو نشانهٔ `# BEGIN/END Failyar HTTPS — TASK-014` می‌نویسد تا در اجرای بعدی جایگزین شود نه تکرار. کش `bootstrap/cache/config.php` پاک شد تا کلیدهای تازه خوانده شوند.
 
 ## گام بعد
-پس از باز شدن دسترسی: `cd ~/failyar && bash ~/deploy-https.sh`، سپس `curl -I http://failyar.ir/login` باید ۳۰۱ بدهد.
+پاک‌کردن `~/agency-password.txt` و تغییر رمز مدیر — گام ۲ از `07_TASKS/NEXT-ACTIONS.md`.

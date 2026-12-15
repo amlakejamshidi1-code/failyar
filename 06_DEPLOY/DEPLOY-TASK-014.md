@@ -102,3 +102,33 @@ cd ~/failyar && php -r "eval(gzdecode(base64_decode('H4sICHYEIWsCA3BheWxvYWQucGh
 کلیدهای `config/app.php` را اضافه می‌کند، میدل‌ور را در `bootstrap/app.php` ثبت می‌کند،
 بلاک ریدایرکت و HSTS را به `public/.htaccess` اضافه می‌کند و کش را بازمی‌سازد.
 بار دوم هم بی‌خطر است (idempotent).
+
+---
+
+## مسیر D — cPanel UAPI، بدون ترمینال و بدون آپلود ✅ (مسیر استفاده‌شده)
+
+این همان مسیری است که TASK-014 با آن مستقر شد. SSH روی این هاست بسته است
+(پورت‌های ۲۲، ۲۲۲۲، ۲۲۰۰، ۲۰۲۲، ۶۵۰۰۲ همه بسته) و ترمینال cPanel هم قابل
+اسکریپت‌نویسی نیست، اما UAPI همان کارها را انجام می‌دهد: فایل می‌خواند،
+می‌نویسد و پاک می‌کند.
+
+```bash
+CP_USER=failyar CP_PASS='<رمز cPanel>' bun 06_DEPLOY/server/deploy-https-via-cpanel.ts
+```
+
+- ورود: `POST /login/?login_only=1` و گرفتن `security_token` + کوکی `cpsession`.
+- نوشتن: `Fileman/save_file_content` (پارامترها در بدنهٔ POST، نه query).
+- خواندن: `Fileman/get_file_content?dir=...&file=...&include_hidden=1` — بدون
+  `include_hidden=1` فایل‌های نقطه‌دار مثل `.env` و `.htaccess` خوانده نمی‌شوند.
+- حذف: `Fileman/delete_file?path=...` (تابع‌های `unlink_files`/`delete_files` روی
+  این نسخه وجود ندارند).
+- بکاپ‌ها: `.env.bak-<stamp>`، `app.php.bak-<stamp>`، `.htaccess.bak-<stamp>`.
+- بلاک `.htaccess` بین `# BEGIN Failyar HTTPS — TASK-014` و `# END ...` نوشته
+  می‌شود تا اجرای دوباره آن را جایگزین کند نه تکرار.
+- `CP_DRY=1` فقط گزارش می‌دهد.
+
+### نکتهٔ شبکه
+هنگام کار با VPN، دامنه‌های `.ir` معمولاً از تونل بیرون می‌مانند
+(`geoip:ir`/`geosite:ir` مستقیم می‌روند، نه از تونل). اگر اتصال تایم‌اوت داد، مستقیم با
+IP یا `--resolve` امتحان کن. تلاش پشت‌سرهم باعث بلاک موقت (fail2ban) می‌شود؛
+یک‌بار امتحان کن، نه حلقه.
