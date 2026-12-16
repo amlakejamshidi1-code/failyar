@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +26,16 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:20,1')
         ->name('login.store');
+
+    // ورود با کد یکبارمصرف پیامکی. سقف واقعی در OtpService است و روی
+    // ردیف‌های دیتابیس شمرده می‌شود؛ throttle اینجا فقط جلوی سیل درخواست
+    // را می‌گیرد و جای سقف کسب‌وکار را نمی‌گیرد.
+    Route::post('/login/otp', [OtpLoginController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('login.otp.send');
+    Route::post('/login/otp/verify', [OtpLoginController::class, 'verify'])
+        ->middleware('throttle:20,1')
+        ->name('login.otp.verify');
 });
 
 Route::middleware(['auth', 'account.active'])->group(function (): void {

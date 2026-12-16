@@ -500,6 +500,45 @@ body {
   text-align: center;
 }
 
+/* ---------- ورود با کد پیامکی ---------- */
+
+.otp-panel {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.otp-panel form + form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.otp-code-input {
+  letter-spacing: 6px;
+  font-weight: 700;
+}
+
+.otp-code-input::placeholder {
+  letter-spacing: 3px;
+  font-weight: 400;
+}
+
+.otp-resend {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.otp-resend:hover {
+  background: none;
+}
+
 /* ---------- جداکننده ---------- */
 
 .auth-divider {

@@ -125,21 +125,94 @@
                             <path d="M11 18l-6-6 6-6"></path>
                         </svg>
                     </button>
+                </form>
 
-                    <div class="auth-divider">یا</div>
+                <div class="auth-divider">یا</div>
 
-                    <button class="btn btn--secondary" type="button" disabled>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-                            <path d="M9 9h6v6H9z"></path>
-                        </svg>
-                        ورود با رمز یکبار مصرف
-                    </button>
+                <button
+                    class="btn btn--secondary"
+                    type="button"
+                    data-otp-open
+                    aria-expanded="false"
+                    aria-controls="otp-panel"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                        <path d="M9 9h6v6H9z"></path>
+                    </svg>
+                    ورود با رمز یکبار مصرف
+                </button>
+
+                {{-- ورود با کد پیامکی — فاز B. بیرون از فرم رمز، چون فرم تودرتو در HTML مجاز نیست. --}}
+                <section class="otp-panel" id="otp-panel" data-otp-panel hidden aria-label="ورود با کد پیامکی">
+                    <form method="POST" action="{{ route('login.otp.send') }}" novalidate data-otp-send-form>
+                        @csrf
+
+                        <div class="form-group">
+                            <label class="form-label" for="otp-mobile">
+                                شماره موبایل <span class="form-label__required" aria-hidden="true">*</span>
+                            </label>
+                            <div class="field @error('phone') field--invalid @enderror">
+                                <input
+                                    class="form-input ltr"
+                                    id="otp-mobile"
+                                    name="phone"
+                                    type="tel"
+                                    inputmode="numeric"
+                                    autocomplete="tel"
+                                    maxlength="11"
+                                    placeholder="09xxxxxxxxx"
+                                    dir="ltr"
+                                    value="{{ old('phone', session('otp_phone')) }}"
+                                    required
+                                >
+                                <span class="field__prefix">+98 ایران</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--primary" type="submit" data-otp-send-button>
+                            دریافت کد ورود
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('login.otp.verify') }}" novalidate data-otp-verify-form>
+                        @csrf
+
+                        <div class="form-group">
+                            <label class="form-label" for="otp-code">
+                                کد ۶ رقمی پیامک‌شده <span class="form-label__required" aria-hidden="true">*</span>
+                            </label>
+                            <div class="field @error('code') field--invalid @enderror">
+                                <input
+                                    class="form-input ltr otp-code-input"
+                                    id="otp-code"
+                                    name="code"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="one-time-code"
+                                    maxlength="6"
+                                    placeholder="- - - - - -"
+                                    dir="ltr"
+                                    required
+                                >
+                            </div>
+                            <span class="form-hint">کد تا ۲ دقیقه معتبر است.</span>
+                        </div>
+
+                        <input type="hidden" name="phone" value="{{ old('phone', session('otp_phone')) }}" data-otp-verify-phone>
+
+                        <button class="btn btn--primary" type="submit" data-otp-verify-button>
+                            ورود با کد
+                        </button>
+                    </form>
 
                     <p class="auth-note">
-                        ورود با رمز یکبار مصرف هنوز فعال نیست؛ به سرویس پیامک نیاز دارد.
+                        کد نرسید؟
+                        <button class="link-muted otp-resend" type="button" data-otp-resend-button>
+                            ارسال دوباره
+                        </button>
                     </p>
-                </form>
+                </section>
 
                 <p class="auth-footer">
                     حساب کاربری ندارید؟ <strong>با مدیر آژانس خود تماس بگیرید.</strong>
