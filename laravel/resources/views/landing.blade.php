@@ -300,7 +300,7 @@
                     <h3 class="lp-plan__name">رایگان</h3>
                     <p class="lp-plan__price">
                         <span class="lp-plan__amount">۰</span>
-                        <span class="lp-plan__unit">تومان</span>
+                        <span class="lp-plan__unit">تومان / ماه</span>
                     </p>
                     <p class="lp-plan__desc">برای شروع و آشنایی. بدون محدودیت زمانی.</p>
                     <ul class="lp-plan__list">

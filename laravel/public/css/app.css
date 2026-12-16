@@ -5081,14 +5081,19 @@ button.gallery__tile {
 .lp-shots {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 24px;
 }
 
 .lp-shot {
+  display: flex;
+  flex-direction: column;
   margin: 0;
 }
 
+/* سه تصویر سه نسبت متفاوت دارند (۱٫۱۵ و ۱٫۴۴). برش نمی‌زنیم چون این‌ها
+   تصویر واقعی محصول‌اند؛ به‌جایش عنوان هر کارت را به پایین قفل می‌کنیم
+   تا ردیف عنوان‌ها یکدست بایستد. */
 .lp-shot img {
   display: block;
   width: 100%;
@@ -5100,7 +5105,8 @@ button.gallery__tile {
 }
 
 .lp-shot figcaption {
-  margin-block-start: 14px;
+  margin-block-start: auto;
+  padding-block-start: 14px;
   color: var(--color-muted);
   font-size: 13.5px;
   line-height: 1.85;
