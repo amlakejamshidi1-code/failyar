@@ -178,3 +178,42 @@ mysql -N -B TARGET_DB -e "SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM migra
 - ویرایشگر File Manager روی ace است: `window.ace.edit(document.querySelector('.ace_editor')).setValue(...)` و ذخیره با `#sform_submit`؛ ولی در تجربهٔ ما ذخیره‌شدن محتوا قابل اتکا نبود (بعد از بازخوانی خالی بود) — برای ساخت فایل از «+ File» و بعد خواندنش تأیید بگیر.
 - SQL را از phpMyAdmin (`route=/database/sql&db=...`) اجرا کن.
 - کرون از ترمینال ثبت نشد؛ از صفحهٔ Cron Jobs پنل ثبت شد.
+
+## پیامک — استقرار فاز A (TASK-016)
+
+**چرا این بخش هست:** پورت SSH بسته است و ماژول `Cron` در UAPI این هاست خراب است
+(`Can't locate Cpanel/API/Cron.pm`). برای اجرای دستور روی سرور از API قدیمی
+`json-api/cpanel` استفاده شد، که کار می‌کند.
+
+### ۱. آپلود کد
+```bash
+CP_USER=failyar CP_PASS='<رمز cPanel>' bun 06_DEPLOY/server/deploy-files.ts \
+  laravel/config/sms.php \
+  laravel/app/Sms/SmsSender.php laravel/app/Sms/SmsException.php \
+  laravel/app/Sms/LogSender.php laravel/app/Sms/FakeSender.php \
+  laravel/app/Sms/SmsIrSender.php laravel/app/Sms/SmsManager.php \
+  laravel/app/Console/Commands/SmsTest.php \
+  laravel/app/Providers/AppServiceProvider.php
+```
+
+### ۲. کلیدها در `.env` سرور
+`SMS_DRIVER=smsir`، `SMSIR_API_KEY=<کلید>`، `SMSIR_TEMPLATE_ID=123456`،
+`SMS_OTP_ENABLED=false`. بکاپ `.env.bak-<stamp>` گرفته می‌شود.
+
+### ۳. اجرای دستور روی سرور (بدون SSH)
+خط cron موقت با `json-api/cpanel?cpanel_jsonapi_module=Cron&cpanel_jsonapi_func=add_line`
+ساخته می‌شود، خروجی به فایل می‌رود، بعد با `remove_line` و `linekey` پاک می‌شود.
+نمونهٔ دستور: `cd /home/failyar/failyar && /usr/local/bin/php artisan sms:test 099... --driver=smsir > /home/failyar/logs/smstest.log 2>&1`
+
+⚠️ خط cron موقت را همیشه پاک کن؛ وگرنه هر دقیقه یک پیامک می‌فرستد.
+
+### شاهد آخرین اجرا (۲۰۲۶-۱۲-۱۶)
+- `smstest.log` → «درایور: smsir / گیرنده: 09928384029 / پیامک به smsir تحویل داده شد.»
+- `smstest-log.log` → «درایور پیامک «log» در محیط «production» مجاز نیست.»
+- crontab بعد از پاک‌کردن موقت: همان سه خط قبلی (`schedule:run`، `backup:run`، `perm.php`).
+
+### ⚠️ حالت سندباکس sms.ir
+اعتبار حساب بعد از سه ارسال موفق ثابت ماند (`165.3`). یعنی کلید روی **سندباکس**
+است: پاسخ موفق و `messageId` می‌آید ولی پیامک واقعی به گوشی نمی‌رسد و پولی کم
+نمی‌شود. برای پیامک واقعی، حساب باید از سندباکس خارج شود یا فاز B با درایور
+`log` روی سرور آزموده شود.

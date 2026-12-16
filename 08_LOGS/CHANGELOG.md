@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-16 - TASK-016 فاز A: زیرساخت پیامک (sms.ir)
+- **شناسه وظیفه یا خطا:** TASK-016 (تصمیم ۵۰)
+- **نوع تغییر:** قابلیت / آزمون / مستندات (بدون migration، بدون تغییر در ورود یا UI)
+- **خلاصه:** اینترفیس `SmsSender` با سه درایور ساخته شد: `log` (کد در لاگ با شمارهٔ ماسک‌شده؛ در محیط production با خطا رد می‌شود)، `smsir` (درخواست واقعی به `/v1/send/verify` با هدر `x-api-key`؛ کلید هرگز در پیام خطا یا خروجی چاپ نمی‌شود)، و `fake` (حافظه، برای آزمون). انتخاب با `SMS_DRIVER`. سقف‌ها (عمر کد ۱۲۰ ثانیه، ۵ تلاش، ۳ کد/۱۵ دقیقه برای هر شماره، ۱۰ برای هر IP، ۲۰۰ پیامک روزانه) در `config/sms.php` نشستند و آزمون‌پذیرند. دستور `php artisan sms:test <mobile>` برای اثبات کلید و قالب بدون عبور از جریان ورود. کلید `SMS_OTP_ENABLED` پیش‌فرض خاموش است تا ورود با کد تا تأیید قالب اختصاصی sms.ir روشن نشود.
+- **فایل‌های تغییرکرده:** `laravel/config/sms.php`، `laravel/app/Sms/{SmsSender,SmsException,LogSender,SmsIrSender,FakeSender,SmsManager}.php`، `laravel/app/Console/Commands/SmsTest.php`، `laravel/app/Providers/AppServiceProvider.php`، `laravel/tests/Feature/Sms/SmsDriverTest.php`، `06_DEPLOY/env.production.example`، `02_ARCHITECTURE/DECISIONS.md`، `08_LOGS/DECISIONS_LOG.md`، `07_TASKS/{STATE.yaml,CURRENT_TASK}.md`
+- **آزمون یا شواهد:** `php artisan test` → **۴۱۳ تست / ۱۴۱۷ assert، EXIT=0** (۲۰ آزمون تازه در `SmsDriverTest`). لوکال: درایور `log` کد را با شمارهٔ `0912***4567` در `storage/logs/laravel.log` نوشت و هیچ درخواست شبکه‌ای نرفت. **روی سرور واقعی (server60):** `php artisan sms:test 09928384029 --driver=smsir` → «پیامک به smsir تحویل داده شد» (پاسخ HTTP 200 از `api.sms.ir`، بدون خطا)؛ همان دستور با `--driver=log` → «درایور پیامک «log» در محیط «production» مجاز نیست» — گارد تولید زنده اثبات شد. سایت پس از استقرار سالم: `/login` ۲۰۰، `/up` ۲۰۰، HSTS سرجایش، `http` → `301`.
+- **وضعیت:** فاز A انجام‌شده و مستقر — PASS (فازهای B و C باز)
+
 ### 2026-12-16 - تکمیل TASK-015: نشست ۲۴ ساعته و «خروج از همهٔ دستگاه‌ها»
 - **شناسه وظیفه یا خطا:** TASK-015 (تصمیم ۴۹)
 - **نوع تغییر:** قابلیت / رابط کاربری / آزمون / مستندات (بدون migration)

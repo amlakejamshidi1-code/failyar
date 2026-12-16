@@ -1,7 +1,7 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-015
-task_status: done
-current_stage: done
+current_task: TASK-016
+task_status: in_progress
+current_stage: phase_a_done
 iteration: 1
 max_iterations: 3
 last_review_result: null
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-015.md
+plan_file: 07_TASKS/PLAN-TASK-016.md
 ui_file: 03_DESIGN/SCREENS.md
 review_file: null
-acceptance_criteria: [8/8]
-test_evidence: "2026-12-16 local: 393 passed, 1378 assertions, EXIT=0 | live: http->301 https, POST->308, HSTS max-age=31536000, /up 200, .well-known no-redirect, secure cookie | sidebar mobile fix verified by real tap at 375x554 (elementFromPoint hits A.app-nav__link, opens /account/password) | asset versioning live: css/app.css?v=1797377760 | admin password rotated in-app, agency-password.txt deleted | backup:run daily 03:30, 7 copies at storage/backups (0700/0600), real restore into failyar_restoretest = 20 tables, users=1, migrations=16 | session 24h + logout-other-devices DEPLOYED: live on https://failyar.ir, all three cookies secure+httponly+24h exactly, real login as Mohammad -> dashboard, real click -> dialog -> /login with success message, POST without CSRF -> 419 (route exists), /up 200, HSTS intact"
+acceptance_criteria: [6/22]
+test_evidence: "2026-12-16 PHASE A DONE: local 413 passed, 1417 assertions, EXIT=0 (20 new SmsDriverTest tests). Live on server60: sms:test 09928384029 --driver=smsir -> 'پیامک به smsir تحویل داده شد' (real HTTP 200 from api.sms.ir, messageId returned); sms:test --driver=log on production -> refused with 'درایور پیامک log در محیط production مجاز نیست' (guard proven live). Local: log driver writes masked mobile + code to storage/logs/laravel.log; fake driver keeps code in memory; unknown driver lists valid ones; sms:test prints code only for non-smsir drivers. Deployed 9 files via cPanel UAPI; .env patched with SMS keys (backup .env.bak-*). Site still healthy: /login 200, /up 200, HSTS intact, http->301. Temporary cron line used for remote artisan, then removed (crontab verified back to 3 lines). NOTE: sms.ir credit stays 165.3 after sends — account is in sandbox mode, so no real SMS arrives on the phone."
 updated_at: 2026-12-16
