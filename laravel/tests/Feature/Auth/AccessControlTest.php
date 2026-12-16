@@ -21,9 +21,13 @@ class AccessControlTest extends TestCase
         $this->post('/logout')->assertRedirect('/login');
     }
 
-    public function test_root_redirects_to_dashboard(): void
+    public function test_authenticated_user_is_sent_from_root_to_dashboard(): void
     {
-        $this->get('/')->assertRedirect('/dashboard');
+        $user = $this->createUser($this->createAgency());
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertRedirect('/dashboard');
     }
 
     public function test_authenticated_user_sees_only_own_agency_identity(): void

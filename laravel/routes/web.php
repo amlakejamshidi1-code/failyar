@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandController;
 use App\Http\Controllers\DemandMatchingController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MatchingOverviewController;
 use App\Http\Controllers\PropertyArchiveController;
 use App\Http\Controllers\PropertyController;
@@ -21,7 +22,8 @@ use App\Http\Controllers\Settings\TagController;
 use App\Http\Controllers\Settings\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+// صفحهٔ عمومی محصول. کاربر واردشده در کنترلر به داشبورد می‌رود.
+Route::get('/', LandingController::class)->name('landing');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
