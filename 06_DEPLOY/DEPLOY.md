@@ -61,8 +61,8 @@ cd ~/failyar && bash first-install.sh 2>&1 | tee install.log
 - **فایل‌ها:** `app/Http/Controllers/Account/PasswordController.php`، `app/Http/Requests/Account/UpdatePasswordRequest.php`، `resources/views/account/password/edit.blade.php`، و آیتم «تغییر رمز عبور» در `App\Support\Navigation::accountItems()`.
 - **قواعد:** رمز فعلی الزامی (`current_password`)، تکرار رمز (`confirmed`)، `min:8` هم‌سیاست با بقیهٔ برنامه، و رد رمز یکسان با رمز قبلی.
 - **نشست:** بعد از تغییر، `session()->regenerate()` اجرا می‌شود؛ کاربر بیرون نمی‌افتد ولی کوکی نشست قبلی بی‌اثر می‌شود.
-- **تست:** `tests/Feature/Account/PasswordChangeTest.php` — ۱۱ تست. کل مجموعه: **۳۶۰ تست / ۱۳۰۰ assert**، EXIT=0.
-- **⚠️ وضعیت استقرار: انجام نشد.** این تغییر فقط در مخزن است؛ برای رسیدن به سرور باید فایل‌های تغییرکرده منتقل شوند (روش UAPI در `DEPLOY-TASK-014.md` § مسیر D).
+- **تست:** `tests/Feature/Account/PasswordChangeTest.php` — ۱۱ تست. کل مجموعه امروز: **۳۷۶ تست / ۱۳۲۸ assert**، EXIT=0.
+- **✅ استقرار: انجام شد (۲۰۲۶-۱۲-۱۶).** پنج فایل با `deploy-files.ts` منتقل شدند. زنده: `GET /account/password` → `302` به `/login` (قبلاً `404`)، `PUT` → `419`. بعد از ورود واقعی، صفحه رندر شد و رمز ادمین از همین صفحه عوض شد.
 
 ## گام‌های استقرار (با SSH)
 
@@ -106,15 +106,45 @@ chmod -R u+rwX storage bootstrap/cache
 3. بررسی `php artisan test` روی MySQL؟ تست کامل روی هاست اجرا نمی‌شود (dev deps نصب نیست)؛ اما باید مسیرهای اصلی با MySQL دستی باز و بررسی شوند: ورود، فهرست املاک، آپلود عکس، فهرست مشتریان.
 4. `APP_DEBUG=false` و `APP_ENV=production` حتماً پیش از اولین ورود واقعی.
 
-## بکاپ
+## ✅ بکاپ خودکار (گام ۳ — ۲۰۲۶-۱۲-۱۶)
 
-بکاپ هفتگی هاست کافی نیست. یک کرون شبانه برای دیتابیس:
+بکاپ در خود برنامه است، نه یک خط cron جدا. مزیتش: رمز دیتابیس داخل `.env` می‌ماند و در فهرست پردازه‌ها یا crontab دیده نمی‌شود.
 
-```bash
-mysqldump -u DBUSER -p'PASS' DBNAME | gzip > ~/backups/failyar-$(date +%F).sql.gz
+- **دستور:** `php artisan backup:run --keep=7`
+
+- **خروجی:** `storage/backups/db-<stamp>.sql.gz` و `images-<stamp>.tar.gz`
+
+- **دسترسی:** پوشه `0700`، فایل‌ها `0600` — و مهم‌تر، **بیرون از `public_html`**.
+
+- **نگه‌داری:** فقط ۷ نسخهٔ آخر. منطقش در `App\Support\BackupRetention` است تا بدون فایل واقعی هم آزمون شود.
+
+- **زمان‌بندی:** cron روزانه ۰۳:۳۰:
+
+```text
+30 3 * * * cd /home/failyar/failyar && /usr/local/bin/php artisan backup:run --keep=7 >> /home/failyar/logs/backup.log 2>&1
 ```
 
-پوشهٔ `storage/app/private` (عکس‌ها) هم جدا باید در بکاپ باشد، وگرنه بکاپ دیتابیس بدون عکس‌ها بی‌فایده است.
+### دو نکته که یک بار ما را زمین زد
+
+1. **`Process::run()` کد خروج را برمی‌گرداند، نه بولین.** نوشتن `if (! $process->run())` کد موفق (`0`) را شکست می‌خواند. درست: `if ($process->getExitCode() !== 0)`.
+
+2. **`setEnv()` کل محیط را جایگزین می‌کند، نه اینکه به آن اضافه کند.** بدون `PATH`، `mysqldump` پیدا نمی‌شود و شکست بی‌صدا است. یک `PATH` صریح بدهید.
+
+### آزمون بازیابی (هر چند وقت یک بار)
+
+ساخته‌شدن فایل، پشتیبان نیست. یک بار واقعاً بازیابی کنید:
+
+```bash
+# ۱. پایگاه دادهٔ موقت بسازید و به کاربر برنامه دسترسی بدهید
+# ۲. بازیابی
+gzip -dc storage/backups/db-*.sql.gz | mysql -h localhost -u USER TARGET_DB
+# ۳. بشمارید
+mysql -N -B TARGET_DB -e "SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM migrations;"
+```
+
+**شاهد آخرین آزمون (۲۰۲۶-۱۲-۱۶):** `db-20261216-013101.sql.gz` در `failyar_restoretest` بازیابی شد → `exit=0`، ۲۰ جدول، `users=1` با رمز، `agencies=1`، `migrations=16`، ۱۳ ستون در `users`. پایگاه دادهٔ موقت بعد پاک شد.
+
+⚠️ تا اولین عکس واقعی ملک، `storage/app/private/properties` وجود ندارد و پشتیبان تصاویر ساخته نمی‌شود. این طبیعی است و با اولین آپلود خودش درست می‌شود.
 
 ## چیزی که هرگز نباید آپلود شود
 
