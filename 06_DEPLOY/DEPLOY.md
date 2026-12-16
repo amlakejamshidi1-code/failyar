@@ -64,6 +64,14 @@ cd ~/failyar && bash first-install.sh 2>&1 | tee install.log
 - **تست:** `tests/Feature/Account/PasswordChangeTest.php` — ۱۱ تست. کل مجموعه امروز: **۳۷۶ تست / ۱۳۲۸ assert**، EXIT=0.
 - **✅ استقرار: انجام شد (۲۰۲۶-۱۲-۱۶).** پنج فایل با `deploy-files.ts` منتقل شدند. زنده: `GET /account/password` → `302` به `/login` (قبلاً `404`)، `PUT` → `419`. بعد از ورود واقعی، صفحه رندر شد و رمز ادمین از همین صفحه عوض شد.
 
+## ✅ نشست ۲۴ ساعته و «خروج از همهٔ دستگاه‌ها» (TASK-015 — ۲۰۲۶-۱۲-۱۶)
+
+- **مسیر:** دکمه در `POST /account/logout-other-devices`، داخل صفحهٔ `/account/password`.
+- **پیکربندی:** `SESSION_LIFETIME=1440` و `AUTH_REMEMBER=1440` در `.env` سرور (بکاپ: `.env.bak-20261216T0308`). `config/auth.php` کلید `remember` را در گارد `web` می‌گذارد — بدون آن، لاراول کوکی remember را ۴۰۰ روز زنده نگه می‌دارد.
+- **فایل‌های منتقل‌شده:** `config/auth.php`، `config/session.php`، `routes/web.php`، `resources/views/auth/login.blade.php`، `resources/views/account/password/edit.blade.php`، `public/js/account.js` (تازه)، `public/css/app.css`، `app/Http/Controllers/Account/LogoutOtherDevicesController.php` (تازه)، `app/Http/Requests/Account/LogoutOtherDevicesRequest.php` (تازه).
+- **✅ شاهد زنده (مرورگر واقعی روی `https://failyar.ir`):** کوکی‌های `remember_web_…`، `failyar-session` و `XSRF-TOKEN` هر سه `secure; httponly; samesite=lax` و دقیقاً ۲۴ ساعت عمر دارند. ورود با حساب واقعی محمد جمشیدی → داشبورد. کلیک واقعی روی دکمه → دیالوگ تأیید → `/login` با پیام «همهٔ دستگاه‌ها از حساب شما خارج شدند». `POST` بدون توکن → `419` (یعنی روت هست، ۴۰۴ نیست). `/up` → `200`، HSTS دست‌نخورده.
+- **تست:** ۳۹۳ تست / ۱۳۷۸ assert، EXIT=0.
+
 ## گام‌های استقرار (با SSH)
 
 ```bash
