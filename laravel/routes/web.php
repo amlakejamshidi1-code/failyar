@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Account\LogoutOtherDevicesController;
+use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\CalendarController;
@@ -133,11 +135,11 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/matching', MatchingOverviewController::class)->name('matching.index');
 
     // تغییر رمز عبور
-    Route::get('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'edit'])->name('account.password.edit');
-    Route::put('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'update'])->name('account.password.update');
+    Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
 
     // بیرون‌کردن همهٔ دستگاه‌ها — با تأیید رمز فعلی.
-    Route::post('/account/logout-other-devices', App\Http\Controllers\Account\LogoutOtherDevicesController::class)
+    Route::post('/account/logout-other-devices', LogoutOtherDevicesController::class)
         ->name('account.logout-other-devices');
 
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

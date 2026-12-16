@@ -129,6 +129,11 @@ final class OtpService
             ->first();
 
         if ($record === null || $record->isExpired() || $record->attempts >= $limit) {
+            // هش ساختگی تا زمان پاسخ برای شمارهٔ بدون کد هم اندازهٔ شمارهٔ
+            // دارای کد باشد؛ وگرنه اختلاف چند ده میلی‌ثانیه‌ای bcrypt، خودش
+            // یک راه فهمیدن «این شماره در سامانه هست یا نه» می‌شد.
+            Hash::check($code, self::dummyHash());
+
             return false;
         }
 
@@ -188,5 +193,16 @@ final class OtpService
     public static function randomCode(): string
     {
         return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * هش ثابت و بی‌مصرف، فقط برای هم‌اندازه‌کردن زمان پاسخ. یک بار در طول
+     * پردازه ساخته می‌شود؛ خودش هرگز با هیچ کدی مطابقت ندارد.
+     */
+    private static function dummyHash(): string
+    {
+        static $hash = null;
+
+        return $hash ??= Hash::make(self::randomCode());
     }
 }

@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-16 - TASK-016 فاز B: ورود با کد پیامکی
+- **شناسه وظیفه یا خطا:** TASK-016 (تصمیم ۵۱)
+- **نوع تغییر:** قابلیت / رابط کاربری / migration / آزمون / مستندات
+- **خلاصه:** جدول `otp_codes` با ستون `purpose` ساخته شد تا کد ورود و کد بازیابی رمز دو جریان جدا بمانند. `OtpService` کد ۶ رقمی می‌سازد، فقط هش را ذخیره می‌کند، کد قبلی همان شماره را باطل می‌کند و سقف‌ها را روی ردیف‌های دیتابیس می‌شمارد (۳ کد در ۱۵ دقیقه برای هر شماره، ۱۰ برای هر IP، ۲۰۰ در روز، ۵ تلاش تأیید، عمر ۲ دقیقه). دو روت `POST /login/otp` و `POST /login/otp/verify` اضافه شد. تب «ورود با رمز یکبار مصرف» در صفحهٔ ورود از حالت `disabled` در آمد و به یک پنل واقعی با دو مرحله تبدیل شد: شماره → کد → ورود. پاسخ ارسال برای شمارهٔ موجود و ناموجود یکسان است و پیامک فقط برای کاربر فعال آژانس فعال می‌رود.
+- **فایل‌های تغییرکرده:** `laravel/database/migrations/2026_12_16_000009_create_otp_codes_table.php`، `laravel/app/Models/OtpCode.php`، `laravel/app/Sms/{OtpService,OtpException}.php`، `laravel/app/Http/Controllers/Auth/OtpLoginController.php`، `laravel/app/Http/Requests/Auth/{OtpSendRequest,OtpVerifyRequest}.php`، `laravel/routes/web.php`، `laravel/resources/views/auth/login.blade.php`، `laravel/public/js/login.js`، `laravel/public/css/app.css`، `laravel/tests/Feature/Auth/OtpLoginTest.php`، `02_ARCHITECTURE/DECISIONS.md`، `08_LOGS/DECISIONS_LOG.md`
+- **آزمون یا شواهد:** `php artisan test` → **۴۳۳ تست / ۱۵۹۸ assert، EXIT=0** (۲۰ آزمون تازه در `OtpLoginTest`). جریان زنده روی `php artisan serve` با `SMS_OTP_ENABLED=true SMS_DRIVER=log`: `POST /login/otp` → ۳۰۲ و پیام «اگر این شماره در سامانه باشد، کد ورود پیامک شد.»؛ کد در `storage/logs/laravel.log` با شمارهٔ ماسک‌شده (`0912***0001`)؛ `POST /login/otp/verify` با همان کد → ۳۰۲ به `/dashboard` و `GET /dashboard` → **۲۰۰**. با کلید خاموش: پیام «ورود با کد پیامکی فعلاً فعال نیست» و هیچ پیامکی نرفت. در مرورگر واقعی (Chrome headless از طریق CDP) در ۱۴۴۰px و ۳۹۰px: پنل باز می‌شود، سرریز افقی ندارد (`scrollWidth == innerWidth`)، بعد از ارسال کد پنل خودش باز می‌ماند و فوکوس روی فیلد کد می‌رود. تصاویر در `/tmp/opencode/shots/`.
+- **وضعیت:** فاز B انجام‌شده — PASS (فاز C باز). استقرار روی سرور هنوز انجام نشده و منتظر تأیید محمد است.
+
 ### 2026-12-16 - TASK-016 فاز A: زیرساخت پیامک (sms.ir)
 - **شناسه وظیفه یا خطا:** TASK-016 (تصمیم ۵۰)
 - **نوع تغییر:** قابلیت / آزمون / مستندات (بدون migration، بدون تغییر در ورود یا UI)

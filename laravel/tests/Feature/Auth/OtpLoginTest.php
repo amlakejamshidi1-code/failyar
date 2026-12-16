@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Agency;
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Sms\FakeSender;
 use App\Sms\OtpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
@@ -38,12 +40,12 @@ class OtpLoginTest extends TestCase
         $this->sender->reset();
     }
 
-    private function requestCode(string $phone): \Illuminate\Testing\TestResponse
+    private function requestCode(string $phone): TestResponse
     {
         return $this->post('/login/otp', ['phone' => $phone]);
     }
 
-    private function verifyCode(string $phone, string $code): \Illuminate\Testing\TestResponse
+    private function verifyCode(string $phone, string $code): TestResponse
     {
         return $this->post('/login/otp/verify', ['phone' => $phone, 'code' => $code]);
     }
@@ -207,7 +209,7 @@ class OtpLoginTest extends TestCase
 
     public function test_user_of_inactive_agency_gets_no_sms(): void
     {
-        $agency = $this->createAgency(['status' => \App\Models\Agency::STATUS_INACTIVE]);
+        $agency = $this->createAgency(['status' => Agency::STATUS_INACTIVE]);
         $user = $this->createUser($agency);
 
         $this->requestCode($user->phone)->assertSessionHasNoErrors();
@@ -277,7 +279,7 @@ class OtpLoginTest extends TestCase
         $this->requestCode($user->phone)->assertSessionHasNoErrors();
     }
 
-    public function test_service_trims_code_and_keeps_leading_zeros(): void
+    public function test_codes_are_six_digits_and_keep_leading_zeros(): void
     {
         $service = $this->app->make(OtpService::class);
 
@@ -299,5 +301,30 @@ class OtpLoginTest extends TestCase
             ->assertSee(route('login.otp.send'), false)
             ->assertSee(route('login.otp.verify'), false)
             ->assertDontSee('هنوز فعال نیست');
+    }
+
+    public function test_verify_for_an_unknown_phone_fails_without_revealing_anything(): void
+    {
+        // هیچ کدی برای این شماره ساخته نشده؛ پاسخ باید همان خطای کد باشد،
+        // نه پیام «چنین کاربری نیست».
+        $this->verifyCode('09120000009', '123456')->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
+    public function test_verify_refuses_a_code_from_another_purpose(): void
+    {
+        // کد بازیابی رمز نباید بتواند به‌عنوان کد ورود کار کند.
+        $user = $this->createUser($this->createAgency());
+
+        $this->app->make(OtpService::class)->send(
+            phone: $user->phone,
+            purpose: OtpCode::PURPOSE_PASSWORD_RESET,
+            ip: '127.0.0.1',
+        );
+
+        $code = (string) $this->sender->lastCodeFor($user->phone);
+
+        $this->verifyCode($user->phone, $code)->assertSessionHasErrors('code');
+        $this->assertGuest();
     }
 }
