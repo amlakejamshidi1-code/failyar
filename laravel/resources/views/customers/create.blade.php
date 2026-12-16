@@ -23,5 +23,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/customers.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/customers.js') }}" defer></script>
 @endpush

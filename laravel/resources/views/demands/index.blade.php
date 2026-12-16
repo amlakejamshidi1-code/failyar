@@ -198,6 +198,6 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/properties.js') }}" defer></script>
-    <script src="{{ asset('js/demands.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/properties.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/demands.js') }}" defer></script>
 @endpush

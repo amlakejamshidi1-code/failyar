@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ورود | فایلیار</title>
-    <link rel="preload" href="{{ asset('fonts/IRANYekan-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="preload" href="{{ \App\Support\Assets::url('fonts/IRANYekan-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/app.css') }}">
 </head>
 <body>
 <main class="auth-page">
@@ -219,6 +219,6 @@
     </div>
 </main>
 
-<script src="{{ asset('js/login.js') }}" defer></script>
+<script src="{{ \App\Support\Assets::url('js/login.js') }}" defer></script>
 </body>
 </html>

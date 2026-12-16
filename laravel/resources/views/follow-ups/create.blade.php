@@ -19,5 +19,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/follow-ups.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/follow-ups.js') }}" defer></script>
 @endpush

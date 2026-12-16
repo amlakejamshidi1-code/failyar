@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'داشبورد') | فایلیار</title>
-    <link rel="preload" href="{{ asset('fonts/IRANYekan-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="preload" href="{{ \App\Support\Assets::url('fonts/IRANYekan-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/app.css') }}">
     <script>
         (function () {
             try {
@@ -39,7 +39,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/app-shell.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/app-shell.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

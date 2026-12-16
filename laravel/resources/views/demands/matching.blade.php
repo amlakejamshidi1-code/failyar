@@ -315,5 +315,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/properties.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/properties.js') }}" defer></script>
 @endpush

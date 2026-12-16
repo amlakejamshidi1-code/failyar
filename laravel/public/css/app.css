@@ -1533,6 +1533,23 @@ body {
     transform: translateX(0);
   }
 
+  /*
+   * روی صفحه‌های کوتاه (آیفون SE با نوار مرورگر، لنداسکیپ) منو بلندتر از
+   * ارتفاع صفحه می‌شود. تا اینجا فقط .app-nav اسکرول می‌خورد و فوتر پایین
+   * روی آیتم‌های آخر می‌افتاد؛ «تغییر رمز عبور» دیده می‌شد ولی لمس به
+   * فوتر می‌خورد. حالا کل سایدبار اسکرول می‌شود و منو ارتفاع طبیعی خودش
+   * را می‌گیرد.
+   */
+  .app-sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .app-nav {
+    flex: 0 0 auto;
+    overflow-y: visible;
+  }
+
   .app-shell.drawer-open .app-scrim {
     position: fixed;
     inset: 0;
