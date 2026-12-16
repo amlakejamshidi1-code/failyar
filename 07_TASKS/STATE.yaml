@@ -1,5 +1,5 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-014
+current_task: TASK-015
 task_status: done
 current_stage: done
 iteration: 1
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/TASK-014.md
+plan_file: 07_TASKS/PLAN-TASK-015.md
 ui_file: 03_DESIGN/SCREENS.md
 review_file: null
-acceptance_criteria: [9/9]
-test_evidence: "2026-12-16 local: 376 passed, 1328 assertions, EXIT=0 | live: http->301 https, POST->308, HSTS max-age=31536000, /up 200, .well-known no-redirect, secure cookie | sidebar mobile fix verified by real tap at 375x554 (elementFromPoint hits A.app-nav__link, opens /account/password) | asset versioning live: css/app.css?v=1797377760 | admin password rotated in-app, agency-password.txt deleted | backup:run daily 03:30, 7 copies at storage/backups (0700/0600), real restore into failyar_restoretest = 20 tables, users=1, migrations=16"
+acceptance_criteria: [8/8]
+test_evidence: "2026-12-16 local: 393 passed, 1378 assertions, EXIT=0 | live: http->301 https, POST->308, HSTS max-age=31536000, /up 200, .well-known no-redirect, secure cookie | sidebar mobile fix verified by real tap at 375x554 (elementFromPoint hits A.app-nav__link, opens /account/password) | asset versioning live: css/app.css?v=1797377760 | admin password rotated in-app, agency-password.txt deleted | backup:run daily 03:30, 7 copies at storage/backups (0700/0600), real restore into failyar_restoretest = 20 tables, users=1, migrations=16 | session 24h + logout-other-devices: browser-measured cookies all expire in exactly 24h; real click flow -> confirm dialog -> /login with success message; verified at 1280x900 and 390x844"
 updated_at: 2026-12-16

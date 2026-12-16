@@ -94,4 +94,46 @@
             </div>
         </form>
     </section>
+
+    {{-- خروج از همهٔ دستگاه‌ها — جدا از فرم رمز، چون دکمهٔ خطرناک است. --}}
+    <section class="panel settings-panel">
+        <h2 class="panel__title">خروج از همهٔ دستگاه‌ها</h2>
+        <p class="form-hint">
+            اگر روی کامپیوتر مشترک دفتر وارد شده‌اید یا گوشی‌تان گم شده، این دکمه همهٔ
+            دستگاه‌ها را بیرون می‌اندازد. خودتان هم باید دوباره وارد شوید.
+        </p>
+
+        <form class="settings-form" method="POST" action="{{ route('account.logout-other-devices') }}" data-confirm="همهٔ دستگاه‌ها از حساب شما خارج شوند؟">
+            @csrf
+
+            <div class="form-group">
+                <label class="form-label" for="logout_current_password">
+                    رمز فعلی
+                    <span class="form-label__required" aria-hidden="true">*</span>
+                </label>
+                <input
+                    class="form-input ltr @error('current_password') is-invalid @enderror"
+                    id="logout_current_password"
+                    name="current_password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    @error('current_password') aria-invalid="true" aria-describedby="logout_current_password-error" @enderror
+                >
+                @error('current_password')
+                    <p class="form-error" id="logout_current_password-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn--danger" type="submit">خروج از همهٔ دستگاه‌ها</button>
+            </div>
+        </form>
+    </section>
+
+    @include('partials.confirm-dialog')
 @endsection
+
+@push('scripts')
+    <script src="{{ \App\Support\Assets::url('js/account.js') }}" defer></script>
+@endpush

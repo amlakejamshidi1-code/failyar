@@ -125,5 +125,9 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [App\Http\Controllers\Account\PasswordController::class, 'update'])->name('account.password.update');
 
+    // بیرون‌کردن همهٔ دستگاه‌ها — با تأیید رمز فعلی.
+    Route::post('/account/logout-other-devices', App\Http\Controllers\Account\LogoutOtherDevicesController::class)
+        ->name('account.logout-other-devices');
+
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });

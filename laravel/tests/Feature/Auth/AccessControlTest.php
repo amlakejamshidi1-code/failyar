@@ -62,6 +62,25 @@ class AccessControlTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_logout_also_kills_the_remember_cookie(): void
+    {
+        // بدون چرخاندن remember_token، کوکی دزدیده‌شده بعد از «خروج» هنوز
+        // کاربر را برمی‌گرداند. لاراول این کار را خودش در logout() می‌کند
+        // (SessionGuard:679)؛ این آزمون قفلش می‌کند تا آپدیت فریم‌ورک خاموشش نکند.
+        $user = $this->createUser($this->createAgency());
+        $user->forceFill(['remember_token' => 'token-before-logout'])->save();
+
+        $this->actingAs($user)
+            ->post('/logout')
+            ->assertRedirect('/login');
+
+        $fresh = $user->fresh();
+
+        $this->assertGuest();
+        $this->assertNotSame('token-before-logout', $fresh->remember_token);
+        $this->assertNotEmpty($fresh->remember_token);
+    }
+
     public function test_deactivated_user_is_logged_out_on_next_request(): void
     {
         $user = $this->createUser($this->createAgency());

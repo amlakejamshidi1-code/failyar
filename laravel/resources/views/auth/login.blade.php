@@ -26,6 +26,12 @@
                 <h1 class="auth-title" id="auth-title">خوش آمدید</h1>
                 <p class="auth-subtitle">برای ادامه، وارد حساب کاربری خود شوید.</p>
 
+                @if (session('status'))
+                    <div class="auth-alert auth-alert--success" role="status">
+                        <p>{{ session('status') }}</p>
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="auth-alert" role="alert">
                         @foreach ($errors->all() as $error)
@@ -103,7 +109,10 @@
 
                     <div class="form-row">
                         <label class="checkbox">
-                            <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                            {{-- input مخفی: چک‌باکس تیک‌نخورده هیچ مقداری نمی‌فرستد، پس بدون این
+                                 خط، تیک پیش‌فرض بعد از خطای اعتبارسنجی دوباره روشن می‌شد. --}}
+                            <input type="hidden" name="remember" value="0">
+                            <input type="checkbox" name="remember" value="1" @checked(old('remember', '1') === '1')>
                             مرا به خاطر بسپار
                         </label>
                         <a class="link-muted" href="#">رمز عبور را فراموش کرده‌اید؟</a>
