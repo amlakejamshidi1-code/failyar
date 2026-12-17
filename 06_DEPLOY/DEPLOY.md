@@ -217,3 +217,36 @@ CP_USER=failyar CP_PASS='<رمز cPanel>' bun 06_DEPLOY/server/deploy-files.ts \
 است: پاسخ موفق و `messageId` می‌آید ولی پیامک واقعی به گوشی نمی‌رسد و پولی کم
 نمی‌شود. برای پیامک واقعی، حساب باید از سندباکس خارج شود یا فاز B با درایور
 `log` روی سرور آزموده شود.
+
+> ⚠️ **به‌روزرسانی ۲۰۲۶-۱۲-۱۷:** مسیر `json-api` برای Cron دیگر کار نمی‌کند (بخش بعدی). برای اجرای دستور روی سرور از فایل PHP موقت استفاده کن.
+
+## ✅ استقرار فاز B + لندینگ (TASK-016 — ۲۰۲۶-۱۲-۱۷)
+
+**چرا با هم:** `routes/web.php` در مخزن هم روت‌های OTP را دارد و هم روت `/` را به `LandingController` می‌دهد. آپلود این فایل بدون کنترلر لندینگ، `/` را به خطای ۵۰۰ می‌برد. پس هر دو با هم رفتند (تصمیم محمد).
+
+- **۲۶ فایل با `deploy-files.ts`:** `LandingController`، `OtpLoginController`، دو `Otp*Request`، `OtpCode`، `OtpService`، `OtpException`، migration جدول `otp_codes`، `config/sms.php` (از قبل بود)، `routes/web.php`، `login.blade.php`، `landing.blade.php`، `public/js/login.js`، `public/css/app.css` و چهار تصویر `public/images/landing/*.webp`. ده فایل از قبل یکسان بودند و دست نخوردند.
+- **کلیدها:** `SMS_OTP_ENABLED=false` روی سرور ماند (تصمیم محمد). حساب sms.ir هنوز سندباکس است و پیامک واقعی نمی‌فرستد؛ روشن‌کردنش کاربر را پشت صفحهٔ کد بدون پیامک نگه می‌داشت.
+
+### اجرای migration بدون SSH — مسیر تازه
+
+ماژول UAPI برای Cron و **همچنین** API قدیمی `json-api/cpanel` هر دو شکست می‌خورند:
+`"-":6: bad minute / Invalid crontab file, can't install.` یعنی cPanel یک خط `-` به crontab اضافه می‌کند و نصب را رد می‌کند (هیچ خطی اضافه نمی‌شود؛ `remove_line` هم «not found» می‌دهد). پس مسیر cron که در فاز A جواب داده بود، امروز بسته است.
+
+مسیری که کار کرد: یک فایل PHP موقت در `public` با توکن تصادفی ۳۲ کاراکتری، که فقط `migrate --force` را اجرا می‌کند، خروجی را چاپ می‌کند و در پایان `unlink(__FILE__)` می‌زند.
+
+```php
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+$code = $kernel->call('migrate', ['--force' => true]);
+```
+
+⚠️ هر بار که این مسیر را استفاده کردی، بعد از اجرا با یک درخواست دوم `404` بگیر تا مطمئن شوی فایل خودش را پاک کرده است.
+
+### شاهد زنده (۲۰۲۶-۱۲-۱۷)
+- `migrate --force` روی سرور → `EXIT=0`، `2026_12_16_000009_create_otp_codes_table ... DONE` (۱۳۷ms).
+- `has_table=yes`، ستون‌ها `id,phone,code_hash,purpose,attempts,expires_at,consumed_at,ip,created_at`، `rows=0`، `enabled=false`، `driver=smsir`، `migrate:status` همه `Ran` (آخرین: `otp_codes`، batch 2).
+- `GET /` → **۲۰۰** با عنوان «فایلیار | CRM املاک برای آژانس‌های ایرانی» (قبلاً ۳۰۲ به داشبورد)؛ `GET /images/landing/dashboard.webp` → ۲۰۰، ۴۵٬۶۰۴ بایت.
+- `GET /login` → ۲۰۰؛ `POST /login/otp` با توکن CSRF و `SMS_OTP_ENABLED=false` → ۳۰۲ به `/login` با پیام «ورود با کد پیامکی فعلاً فعال نیست» (یعنی روت هست، گارد کار می‌کند، هیچ پیامکی نمی‌رود).
+- مرورگر واقعی (Chrome 159 headless، CDP) در ۱۴۴۰ و ۳۹۰: لندینگ و ورود هر دو `scrollWidth == innerWidth` و هیچ عنصر بیرون‌زده؛ فونت `IRANYekan`؛ چهار تصویر لندینگ بارگذاری شد؛ در ۳۹۰ با کلیک روی «ورود با رمز یکبار مصرف» پنل باز می‌شود و فوکوس روی فیلد شماره می‌رود. تصاویر در `/tmp/opencode/shots-deploy/`.
+- تست لوکال پیش از آپلود: **۴۴۳ تست / ۱۶۲۹ assert، EXIT=0**.
+
