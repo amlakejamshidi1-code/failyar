@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\LogoutOtherDevicesRequest;
 use App\Models\User;
+use App\Support\UserSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -30,7 +30,7 @@ class LogoutOtherDevicesController extends Controller
         // چرخاندن توکن: هر کوکی remember روی هر دستگاهی بی‌اثر می‌شود.
         $user->forceFill(['remember_token' => Str::random(60)])->save();
 
-        $this->deleteOtherSessions($user);
+        UserSessions::forgetFor($user);
 
         // نشست فعلی هم بسته می‌شود؛ کاربر باید با رمز تازه وارد شود.
         Auth::guard('web')->logout();
@@ -40,27 +40,5 @@ class LogoutOtherDevicesController extends Controller
         return redirect()
             ->route('login')
             ->with('status', 'همهٔ دستگاه‌ها از حساب شما خارج شدند. دوباره وارد شوید.');
-    }
-
-    /**
-     * حذف نشست‌های باز کاربر.
-     *
-     * سنجه وجود جدول است، نه نام درایور: اگر درایور file باشد جدولی نیست و
-     * این متد بی‌اثر برمی‌گردد، ولی اگر جدول باشد (database یا تست) ردیف‌ها
-     * واقعاً حذف می‌شوند. گارد روی نام درایور، حذف را در تست هم خاموش می‌کرد
-     * و رفتار واقعی هیچ‌وقت آزمون نمی‌شد.
-     */
-    private function deleteOtherSessions(User $user): void
-    {
-        $table = (string) config('session.table', 'sessions');
-        $connection = DB::connection(config('session.connection'));
-
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
-            return;
-        }
-
-        $connection->table($table)
-            ->where('user_id', $user->getKey())
-            ->delete();
     }
 }

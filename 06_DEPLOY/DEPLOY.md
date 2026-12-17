@@ -250,3 +250,34 @@ $code = $kernel->call('migrate', ['--force' => true]);
 - مرورگر واقعی (Chrome 159 headless، CDP) در ۱۴۴۰ و ۳۹۰: لندینگ و ورود هر دو `scrollWidth == innerWidth` و هیچ عنصر بیرون‌زده؛ فونت `IRANYekan`؛ چهار تصویر لندینگ بارگذاری شد؛ در ۳۹۰ با کلیک روی «ورود با رمز یکبار مصرف» پنل باز می‌شود و فوکوس روی فیلد شماره می‌رود. تصاویر در `/tmp/opencode/shots-deploy/`.
 - تست لوکال پیش از آپلود: **۴۴۳ تست / ۱۶۲۹ assert، EXIT=0**.
 
+## ⏳ استقرار فاز C (آماده، اجرا نشده — ۲۰۲۶-۱۲-۱۷)
+
+فاز C در کد و آزمون تمام شد (۴۶۹ تست، EXIT=0) ولی روی سرور نیست. migration تازه ندارد؛ فقط فایل.
+
+**فهرست آپلود با `deploy-files.ts`** (مسیرها نسبت به `laravel/`):
+
+| فایل | وضعیت |
+|---|---|
+| `app/Http/Controllers/Auth/PasswordResetController.php` | تازه |
+| `app/Http/Requests/Auth/PasswordResetRequest.php` | تازه |
+| `app/Support/UserSessions.php` | تازه |
+| `resources/views/layouts/auth.blade.php` | تازه |
+| `resources/views/auth/forgot-password.blade.php` | تازه |
+| `resources/views/auth/reset-password.blade.php` | تازه |
+| `public/js/reset.js` | تازه |
+| `routes/web.php` | تغییرکرده |
+| `config/auth.php` | تغییرکرده |
+| `resources/views/auth/login.blade.php` | تغییرکرده (لینک بازیابی) |
+| `public/css/app.css` | تغییرکرده (`.auth-shell--single`) |
+| `app/Http/Controllers/Account/LogoutOtherDevicesController.php` | تغییرکرده (استفاده از `UserSessions`) |
+
+**بعد از آپلود:** `config:clear` (اسکریپت خودش `bootstrap/cache/packages.php` را پاک می‌کند، ولی `config/auth.php` تازه است و کش کانفیگ نباید بماند).
+
+**بررسی زنده:**
+- `GET /forgot-password` → ۲۰۰ با عنوان «بازیابی رمز عبور | فایلیار».
+- `GET /login` → لینک «رمز عبور را فراموش کرده‌اید؟» به `/forgot-password` برود.
+- `POST /forgot-password` با CSRF و `SMS_OTP_ENABLED=false` → ۳۰۲ با پیام «ورود با کد پیامکی فعلاً فعال نیست» و صفر پیامک.
+- `GET /reset-password` بدون نشست → ۳۰۲ به `/forgot-password`.
+
+⚠️ `SMS_OTP_ENABLED` باید خاموش بماند تا حساب sms.ir از سندباکس بیرون بیاید؛ وگرنه کاربر پشت صفحهٔ کد بدون پیامک می‌ماند.
+

@@ -1,7 +1,7 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
 current_task: TASK-016
 task_status: in_progress
-current_stage: phase_b_done
+current_stage: phase_c_done
 iteration: 1
 max_iterations: 3
 last_review_result: null
@@ -16,6 +16,6 @@ roles:
 plan_file: 07_TASKS/PLAN-TASK-016.md
 ui_file: 03_DESIGN/SCREENS.md
 review_file: null
-acceptance_criteria: [16/22]
-test_evidence: "2026-12-17 PHASE B + LANDING DEPLOYED on failyar.ir: 26 files via deploy-files.ts; otp_codes table created on server (migrate --force EXIT=0, migrate:status all Ran, 9 columns, 0 rows); SMS_OTP_ENABLED=false kept (sms.ir still sandbox). Live: GET / -> 200 landing title (was 302), landing webp 200/45604B; GET /login 200; POST /login/otp with CSRF -> 302 back with 'ورود با کد پیامکی فعلاً فعال نیست' and no SMS. Real Chrome 159 headless CDP at 1440 and 390: no horizontal overflow on landing and login, IRANYekan font, OTP panel opens and focuses phone field at 390. Local: 443 tests / 1629 assertions, EXIT=0. Screenshots /tmp/opencode/shots-deploy/. New finding: both UAPI Cron and legacy json-api cron add_line fail on this host ('-':6: bad minute); migration ran via a one-shot token-guarded PHP endpoint in public that self-deleted (second request -> 404). Phase C remains."
+acceptance_criteria: [22/22]
+test_evidence: "2026-12-17 PHASE C DONE IN CODE+TESTS (not deployed): PasswordResetController 3-step flow (POST /forgot-password -> code purpose=password_reset; POST /forgot-password/verify -> verified session 10 min; POST /reset-password), new layouts/auth + forgot-password/reset-password views + public/js/reset.js, login forgot link now points to route('password.request'), sessions cleanup extracted to App\\Support\\UserSessions (shared with LogoutOtherDevicesController), config auth.password_reset_verified_minutes=10. Local: 469 tests / 1760 assertions EXIT=0 (26 new in PasswordResetTest); pint --test green on changed files. Live flow on artisan serve --no-reload with SMS_OTP_ENABLED=true SMS_DRIVER=log: forgot 302 + generic message, code in log with masked phone 0912***9999, verify 302 -> /reset-password, reset 302 -> /login, old password rejected, new password -> /dashboard 200; GET /reset-password without verified session -> 302 /forgot-password. Real Chrome 159 headless CDP at 1440 and 390: scrollWidth==innerWidth and no overflowing element on forgot, forgot-with-code, reset pages; IRANYekan font. Screenshots /tmp/opencode/shots-phase-c/. Phase B + landing still deployed and live from earlier. Deployment of phase C awaits approval."
 updated_at: 2026-12-17

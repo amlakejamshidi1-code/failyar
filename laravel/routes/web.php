@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\LogoutOtherDevicesController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpLoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -40,6 +41,23 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login/otp/verify', [OtpLoginController::class, 'verify'])
         ->middleware('throttle:20,1')
         ->name('login.otp.verify');
+
+    // بازیابی رمز عبور با کد پیامکی — TASK-016 فاز C. کد با هدف
+    // password_reset ساخته و سنجیده می‌شود، پس کد ورود در این مسیر معتبر
+    // نیست و برعکس.
+    Route::get('/forgot-password', [PasswordResetController::class, 'showRequestForm'])
+        ->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])
+        ->middleware('throttle:60,1')
+        ->name('password.send');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])
+        ->middleware('throttle:20,1')
+        ->name('password.verify');
+    Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])
+        ->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:20,1')
+        ->name('password.update');
 });
 
 Route::middleware(['auth', 'account.active'])->group(function (): void {

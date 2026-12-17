@@ -115,7 +115,7 @@
                             <input type="checkbox" name="remember" value="1" @checked(old('remember', '1') === '1')>
                             مرا به خاطر بسپار
                         </label>
-                        <a class="link-muted" href="#">رمز عبور را فراموش کرده‌اید؟</a>
+                        <a class="link-muted" href="{{ route('password.request') }}">رمز عبور را فراموش کرده‌اید؟</a>
                     </div>
 
                     <button class="btn btn--primary" type="submit" data-submit-button>
