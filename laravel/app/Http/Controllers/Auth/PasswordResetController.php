@@ -54,6 +54,12 @@ class PasswordResetController extends Controller
         /** @var string $phone */
         $phone = $request->validated('phone');
 
+        // هر درخواست کد تازه، تأیید قبلی را باطل می‌کند. نشانهٔ تأیید فقط به
+        // شماره‌ای تعلق دارد که کدش سنجیده شد؛ اگر اینجا پاک نشود، کاربری که
+        // کد شمارهٔ خودش را تأیید کرده می‌تواند شمارهٔ دیگری را در همین نشست
+        // بزند و رمز آن حساب را عوض کند.
+        $this->forgetVerification($request);
+
         $user = $this->activeUser($phone);
 
         try {
@@ -111,6 +117,7 @@ class PasswordResetController extends Controller
 
         $request->session()->put([
             'password_reset_phone' => $phone,
+            'password_reset_verified_phone' => $phone,
             'password_reset_verified_at' => now()->getTimestamp(),
         ]);
 
@@ -166,20 +173,42 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * آیا این نشست کد را تأیید کرده و هنوز در پنجرهٔ ۱۰ دقیقه‌ای است؟
+     * آیا این نشست کد را برای همین شماره تأیید کرده و هنوز در پنجرهٔ ۱۰
+     * دقیقه‌ای است؟
+     *
+     * شمارهٔ تأییدشده جدا نگه داشته می‌شود: درخواست کد تازه `password_reset_phone`
+     * را عوض می‌کند ولی تأیید فقط برای شماره‌ای است که کدش واقعاً سنجیده شد.
+     * بدون این مقایسه، تأیید یک شماره به شمارهٔ دیگری در همان نشست می‌چسبید.
      */
     private function hasVerifiedSession(Request $request): bool
     {
         $verifiedAt = $request->session()->get('password_reset_verified_at');
         $phone = $request->session()->get('password_reset_phone');
+        $verifiedPhone = $request->session()->get('password_reset_verified_phone');
 
         if (! is_int($verifiedAt) || ! is_string($phone) || $phone === '') {
+            return false;
+        }
+
+        if (! is_string($verifiedPhone) || ! hash_equals($verifiedPhone, $phone)) {
             return false;
         }
 
         $ttl = (int) config('auth.password_reset_verified_minutes', 10) * 60;
 
         return now()->getTimestamp() - $verifiedAt <= $ttl;
+    }
+
+    /**
+     * باطل‌کردن تأیید پیشین در این نشست. هر درخواست کد تازه (موفق یا ناموفق)
+     * این را صدا می‌زند تا تأیید یک شماره به شمارهٔ دیگر نچسبد.
+     */
+    private function forgetVerification(Request $request): void
+    {
+        $request->session()->forget([
+            'password_reset_verified_phone',
+            'password_reset_verified_at',
+        ]);
     }
 
     /**

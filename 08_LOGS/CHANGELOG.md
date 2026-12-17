@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-17 - TASK-016 بازبینی: رفع تصاحب حساب در بازیابی رمز (F1)
+- **شناسه وظیفه یا خطا:** TASK-016 — بازبینی دور ۱ (تصمیم ۵۳)
+- **نوع تغییر:** رفع امنیتی / آزمون / مستندات
+- **خلاصه:** بازبینی نشان داد نشست تأییدشده به شماره‌ای که کدش سنجیده شد گره نخورده بود: کاربر کد شمارهٔ خودش را تأیید می‌کرد، بعد شمارهٔ حساب دیگری را در فرم «دریافت کد» می‌زد و رمز آن حساب را عوض می‌کرد (حتی بین دو آژانس). اصلاح: کلید نشست `password_reset_verified_phone` هنگام تأیید نوشته می‌شود و `hasVerifiedSession()` با `hash_equals` یکی‌بودنش با `password_reset_phone` را می‌سنجد؛ `sendCode()` در هر درخواست کد (موفق یا ناموفق) با `forgetVerification()` تأیید قبلی را باطل می‌کند. سه آزمون رگرسیون افزوده شد که روی کد پیش از اصلاح هر سه شکست می‌خورند. گزارش کامل: `07_TASKS/REVIEW-TASK-016.md` (حکم PASS).
+- **فایل‌های تغییرکرده:** `laravel/app/Http/Controllers/Auth/PasswordResetController.php`، `laravel/tests/Feature/Auth/PasswordResetTest.php`، `07_TASKS/REVIEW-TASK-016.md` (جدید)، `07_TASKS/{CURRENT_TASK,STATE,BACKLOG}.md`، `02_ARCHITECTURE/DECISIONS.md`، `08_LOGS/{CHANGELOG,DECISIONS_LOG}.md`، `06_DEPLOY/DEPLOY.md`
+- **آزمون یا شواهد:** `php artisan test` → **۴۷۲ تست / ۱۷۸۱ assert، EXIT=0**؛ `PasswordResetTest` → ۲۹ تست / ۱۵۲ assert؛ `OtpLoginTest` → ۲۲ تست / ۱۷۵ assert؛ `pint --test` سبز. بازتولید سناریوی حمله روی کد اصلاح‌شده: «victim password changed? no — BLOCKED». آزمونِ آزمون: با کنترلر قدیمی هر سه آزمون تازه شکست خوردند. فایل روی `failyar.ir` رفت؛ sha256 سرور و لوکال یکسان (`797873c0…dc75f7`)؛ `/forgot-password` ۲۰۰، `/reset-password` ۳۰۲ به `/forgot-password`، `/login` ۲۰۰، `/` و `/up` ۲۰۰.
+- **وضعیت:** انجام‌شده — PASS و **مستقر روی `failyar.ir`**. `SMS_OTP_ENABLED` خاموش ماند (sms.ir سندباکس). نشت زمانی مسیر ارسال کد (F2) برای پیگیری جدا ثبت شد.
+
 ### 2026-12-17 - TASK-016 فاز C: بازیابی رمز با کد پیامکی
 - **شناسه وظیفه یا خطا:** TASK-016 فاز C (تصمیم ۵۳)
 - **نوع تغییر:** قابلیت / رابط کاربری / آزمون / مستندات

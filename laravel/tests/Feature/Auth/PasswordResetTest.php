@@ -382,6 +382,62 @@ class PasswordResetTest extends TestCase
         $this->assertSame(3, $this->sender->count());
     }
 
+    public function test_verified_code_for_one_phone_cannot_reset_another_phone(): void
+    {
+        // سناریوی حمله: مهاجم کد شمارهٔ خودش را تأیید می‌کند، بعد در همان
+        // نشست شمارهٔ قربانی را در فرم «دریافت کد» می‌زند و رمز تازه می‌گذارد.
+        $agencyA = $this->createAgency();
+        $attacker = $this->createUser($agencyA, ['phone' => '09120000011']);
+
+        $agencyB = $this->createAgency();
+        $victim = $this->createUser($agencyB, ['phone' => '09120000022']);
+
+        $code = $this->verifyFor($attacker);
+
+        $this->requestCode($victim->phone)->assertSessionHasNoErrors();
+
+        $this->get('/reset-password')->assertRedirect('/forgot-password');
+
+        $this->submitNewPassword()->assertRedirect('/forgot-password');
+
+        $this->assertTrue(Hash::check($this->plainPassword, $victim->fresh()->password));
+    }
+
+    public function test_requesting_a_new_code_clears_the_previous_verification(): void
+    {
+        $user = $this->createUser($this->createAgency());
+        $this->verifyFor($user);
+
+        // همان شماره، کد تازه: تأیید قبلی باید باطل شود تا کد تازه سنجیده شود.
+        $this->requestCode($user->phone)->assertSessionHasNoErrors();
+
+        $this->get('/reset-password')->assertRedirect('/forgot-password');
+        $this->submitNewPassword()->assertRedirect('/forgot-password');
+
+        $this->assertTrue(Hash::check($this->plainPassword, $user->fresh()->password));
+    }
+
+    public function test_verification_window_requires_the_phone_it_was_issued_for(): void
+    {
+        // نشست دست‌کاری‌شده: زمان تأیید هست ولی شمارهٔ تأییدشده ندارد.
+        $user = $this->createUser($this->createAgency());
+
+        $this->withSession([
+            'password_reset_phone' => $user->phone,
+            'password_reset_verified_at' => now()->getTimestamp(),
+        ])->get('/reset-password')->assertRedirect('/forgot-password');
+
+        $this->withSession([
+            'password_reset_phone' => $user->phone,
+            'password_reset_verified_at' => now()->getTimestamp(),
+        ])->post('/reset-password', [
+            'password' => 'new-password-123',
+            'password_confirmation' => 'new-password-123',
+        ])->assertRedirect('/forgot-password');
+
+        $this->assertTrue(Hash::check($this->plainPassword, $user->fresh()->password));
+    }
+
     public function test_reset_page_is_reachable_only_through_the_flow_and_posts_to_live_route(): void
     {
         $this->get('/forgot-password')
