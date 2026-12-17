@@ -250,9 +250,9 @@ $code = $kernel->call('migrate', ['--force' => true]);
 - مرورگر واقعی (Chrome 159 headless، CDP) در ۱۴۴۰ و ۳۹۰: لندینگ و ورود هر دو `scrollWidth == innerWidth` و هیچ عنصر بیرون‌زده؛ فونت `IRANYekan`؛ چهار تصویر لندینگ بارگذاری شد؛ در ۳۹۰ با کلیک روی «ورود با رمز یکبار مصرف» پنل باز می‌شود و فوکوس روی فیلد شماره می‌رود. تصاویر در `/tmp/opencode/shots-deploy/`.
 - تست لوکال پیش از آپلود: **۴۴۳ تست / ۱۶۲۹ assert، EXIT=0**.
 
-## ⏳ استقرار فاز C (آماده، اجرا نشده — ۲۰۲۶-۱۲-۱۷)
+## ✅ استقرار فاز C (انجام‌شده — ۲۰۲۶-۱۲-۱۷)
 
-فاز C در کد و آزمون تمام شد (۴۶۹ تست، EXIT=0) ولی روی سرور نیست. migration تازه ندارد؛ فقط فایل.
+فاز C در کد و آزمون تمام شد (۴۶۹ تست، EXIT=0) و روی سرور رفت. migration تازه ندارد؛ فقط فایل.
 
 **فهرست آپلود با `deploy-files.ts`** (مسیرها نسبت به `laravel/`):
 
@@ -271,13 +271,13 @@ $code = $kernel->call('migrate', ['--force' => true]);
 | `public/css/app.css` | تغییرکرده (`.auth-shell--single`) |
 | `app/Http/Controllers/Account/LogoutOtherDevicesController.php` | تغییرکرده (استفاده از `UserSessions`) |
 
-**بعد از آپلود:** `config:clear` (اسکریپت خودش `bootstrap/cache/packages.php` را پاک می‌کند، ولی `config/auth.php` تازه است و کش کانفیگ نباید بماند).
+**کش:** `bootstrap/cache/routes-v7.php` و `config.php` روی سرور نبودند؛ `packages.php` پاک شد. `config:clear` لازم نشد چون کش کانفیگ وجود نداشت.
 
-**بررسی زنده:**
-- `GET /forgot-password` → ۲۰۰ با عنوان «بازیابی رمز عبور | فایلیار».
-- `GET /login` → لینک «رمز عبور را فراموش کرده‌اید؟» به `/forgot-password` برود.
-- `POST /forgot-password` با CSRF و `SMS_OTP_ENABLED=false` → ۳۰۲ با پیام «ورود با کد پیامکی فعلاً فعال نیست» و صفر پیامک.
-- `GET /reset-password` بدون نشست → ۳۰۲ به `/forgot-password`.
+### شاهد زندهٔ استقرار (۲۰۲۶-۱۲-۱۷)
+- `GET /forgot-password` → **۲۰۰** با عنوان «بازیابی رمز عبور | فایلیار»؛ `GET /login` → ۲۰۰ و لینک «رمز عبور را فراموش کرده‌اید؟» → `https://failyar.ir/forgot-password`؛ `js/reset.js` → ۲۰۰ / ۲٬۷۱۱ بایت.
+- `GET /reset-password` بدون نشست تأییدشده → ۳۰۲ به `/forgot-password`؛ `GET /` و `/up` → ۲۰۰؛ `/dashboard` → ۳۰۲ به `/login`.
+- `POST /forgot-password` با توکن CSRF و `SMS_OTP_ENABLED=false` → ۳۰۲ برگشت با پیام «ورود با کد پیامکی فعلاً فعال نیست؛ با رمز عبور وارد شوید.» و فیلد کد ساخته نشد (یعنی گارد کار می‌کند و هیچ پیامکی نمی‌رود).
+- مرورگر واقعی (Chrome 159 headless، CDP) در ۱۴۴۰ و ۳۹۰ روی `failyar.ir`: صفحهٔ درخواست در هر دو عرض `scrollWidth == innerWidth` و بدون عنصر بیرون‌زده؛ فونت `IRANYekan`؛ `reset.js` بارگذاری شد؛ صفحهٔ ورود هم بدون سرریز و لینک بازیابی سرجایش. تصاویر در `/tmp/opencode/shots-phase-c-live/`.
 
-⚠️ `SMS_OTP_ENABLED` باید خاموش بماند تا حساب sms.ir از سندباکس بیرون بیاید؛ وگرنه کاربر پشت صفحهٔ کد بدون پیامک می‌ماند.
+⚠️ `SMS_OTP_ENABLED` باید خاموش بماند تا حساب sms.ir از سندباکس بیرون بیاید؛ وگرنه کاربر پشت صفحهٔ کد بدون پیامک می‌ماند. جریان کامل «کد → رمز تازه» روی سرور آزموده نشد چون با کلید خاموش پیامکی نمی‌رود؛ همان جریان لوکال با `SMS_DRIVER=log` اثبات شد.
 
