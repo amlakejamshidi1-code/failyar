@@ -27,7 +27,18 @@ class DemandController extends Controller
 
         $activeCount = (clone $visible)->active()->count();
 
-        $query = (clone $visible)->with(['customer', 'assignedUser']);
+        // رابطهٔ مشتری با withTrashed بارگذاری می‌شود: تقاضای فعال می‌تواند مشتریِ
+        // آرشیوشده داشته باشد و نامش نباید «نامشخص» شود. اسکوپ آژانس سرجایش می‌ماند.
+        $query = (clone $visible)->with([
+            'customer' => fn ($customer) => $customer->withTrashed(),
+            'assignedUser',
+        ]);
+
+        // فهرست پیش‌فرض فقط تقاضاهای حذف‌نشده را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
+        if ($filters->showArchived) {
+            $query->withTrashed();
+        }
+
         $filters->apply($query);
 
         $demands = $query->latest()->paginate(20)->withQueryString();
@@ -149,6 +160,29 @@ class DemandController extends Controller
         return redirect()
             ->route('demands.index')
             ->with('status', 'تقاضا به آرشیو منتقل شد.');
+    }
+
+    /**
+     * بازگردانی تقاضای حذف‌شده (تصمیم ۶).
+     *
+     * روت با `withTrashed` تعریف شده تا رکورد آرشیوشده پیدا شود؛ اسکوپ آژانس و
+     * `visibleTo` روی binding می‌مانند، پس رکورد آژانس دیگر یا مشاور غیرمالک ۴۰۴ می‌گیرد.
+     */
+    public function restore(Demand $demand): RedirectResponse
+    {
+        $this->authorize('restore', $demand);
+
+        if (! $demand->trashed()) {
+            return redirect()
+                ->route('demands.index')
+                ->with('status', 'این تقاضا از قبل فعال است.');
+        }
+
+        $demand->restore();
+
+        return redirect()
+            ->route('demands.index')
+            ->with('status', 'تقاضا بازگردانی شد.');
     }
 
     /**

@@ -20,6 +20,7 @@ final class CustomerFilters
         public readonly string $type = '',
         public readonly ?int $assignedUserId = null,
         public readonly array $agentNames = [],
+        public readonly bool $showArchived = false,
     ) {}
 
     /**
@@ -27,7 +28,7 @@ final class CustomerFilters
      */
     public function withAgentNames(array $names): self
     {
-        return new self($this->q, $this->type, $this->assignedUserId, $names);
+        return new self($this->q, $this->type, $this->assignedUserId, $names, $this->showArchived);
     }
 
     public static function fromRequest(Request $request): self
@@ -36,6 +37,7 @@ final class CustomerFilters
             q: self::stringValue($request->query('q')),
             type: self::stringValue($request->query('type')),
             assignedUserId: self::intValue($request->query('assigned_user_id')),
+            showArchived: $request->boolean('archived'),
         );
     }
 
@@ -80,6 +82,7 @@ final class CustomerFilters
             'q' => $this->q !== '' ? $this->q : null,
             'type' => $this->type !== '' ? $this->type : null,
             'assigned_user_id' => $this->assignedUserId,
+            'archived' => $this->showArchived ? 1 : null,
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
     }
 
@@ -125,6 +128,10 @@ final class CustomerFilters
                 'key' => 'assigned_user_id',
                 'label' => 'مشاور: '.($this->agentNames[$this->assignedUserId] ?? $this->assignedUserId),
             ];
+        }
+
+        if ($this->showArchived) {
+            $chips[] = ['key' => 'archived', 'label' => 'شامل آرشیوها'];
         }
 
         return collect($chips);

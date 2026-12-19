@@ -1,126 +1,93 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
-TASK-016 — **Done (PASS)**
+TASK-017 — **Done (PASS)**
 
 ## عنوان
-ورود با کد پیامکی و بازیابی رمز با پیامک — **فاز A، B و C تمام شد**
+بازگردانی مشتری آرشیوشده و تقاضای حذف‌شده از رابط کاربری
 
 ## وضعیت
-**تکمیل‌شده — PASS دور ۱ پس از اصلاح یافتهٔ بحرانی F1 (۲۰۲۶-۱۲-۱۷).**
-> ۴۷۲ تست / ۱۷۸۱ assert، EXIT=0. گزارش بازبینی: `07_TASKS/REVIEW-TASK-016.md`.
-> استقرار روی `failyar.ir` انجام شد؛ `SMS_OTP_ENABLED` خاموش ماند چون حساب sms.ir سندباکس است.
+**تکمیل‌شده — PASS دور ۱ پس از اصلاح یافتهٔ F1 (۲۰۲۶-۱۲-۱۸).**
+> ۵۰۳ تست / ۱۸۸۸ assert، EXIT=0 (پایه ۴۷۲/۱۷۸۱ — ۳۱ آزمون تازه، هیچ آزمونی حذف نشد). گزارش بازبینی: `07_TASKS/REVIEW-TASK-017.md`.
+> بررسی مرورگر واقعی (Chrome headless + CDP) در ۱۴۴۰ و ۳۹۰ روی `/customers?archived=1` و `/demands?archived=1`: بدون سرریز افقی، بدون خطای کنسول؛ کلیک واقعی روی بازگردانی هر دو رکورد → `deleted_at` برابر NULL و رکورد در فهرست پیش‌فرض.
+> مستقر نشده است؛ این وظیفه فقط لوکال و آزمون‌شده است.
 
 ## هدف
-کاربر آژانس بتواند بدون رمز، با کد یکبارمصرف پیامکی وارد شود؛ و اگر رمز را فراموش کرد، با همان پیامک رمز تازه بگذارد. لینک مردهٔ «رمز عبور را فراموش کرده‌اید؟» در صفحهٔ ورود زنده شود.
+مدیر آژانس یا مشاور مالک رکورد بتواند مشتری آرشیوشده و تقاضای حذف‌شده را از خود رابط کاربری ببیند و بازگرداند، بدون ابزار پایگاه داده؛ با همان قواعد جداسازی آژانس و همان الگوی ماژول ملک.
 
 ## منابع
-- `07_TASKS/PLAN-TASK-016.md` — پلن سه‌فازی و ۲۲ معیار پذیرش
-- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۰ (زیرساخت پیامک)، تصمیم ۴۹ (نشست ۲۴ ساعته)
-- `06_DEPLOY/env.production.example` — کلیدهای پیامک
+- `07_TASKS/PLAN-TASK-017.md` — پلن و ۱۲ معیار پذیرش
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۴ (این وظیفه)، تصمیم ۶ (آرشیو برگشت‌پذیر)، تصمیم ۳۵ (قفل سخت شماره)، تصمیم ۲۹ (محل فیلتر)
+- `07_TASKS/REVIEW-TASK-017.md` — گزارش بازبینی
 
-## فاز A — چه ساخته شد
+## چه ساخته شد
 | فایل | نقش |
 |---|---|
-| `laravel/config/sms.php` | درایور، کلید، قالب، سقف‌ها، کلید خاموش/روشن ورود با کد |
-| `laravel/app/Sms/SmsSender.php` | اینترفیس؛ بقیهٔ کد فقط این را می‌شناسد |
-| `laravel/app/Sms/LogSender.php` | کد به لاگ، شماره ماسک‌شده؛ در تولید ممنوع |
-| `laravel/app/Sms/SmsIrSender.php` | درخواست واقعی به `/v1/send/verify` با هدر `x-api-key` |
-| `laravel/app/Sms/FakeSender.php` | ثبت در حافظه برای آزمون |
-| `laravel/app/Sms/SmsManager.php` | ساخت درایور از کانفیگ + گارد تولید |
-| `laravel/app/Sms/SmsException.php` | خطای روشن، بدون کلید در متن |
-| `laravel/app/Console/Commands/SmsTest.php` | `php artisan sms:test 0912...` |
-| `laravel/tests/Feature/Sms/SmsDriverTest.php` | ۲۰ آزمون |
+| `laravel/app/Support/CustomerFilters.php` | `showArchived` در سازنده، `fromRequest`، `toQuery`، چیپ «شامل آرشیوها» |
+| `laravel/app/Support/DemandFilters.php` | همان |
+| `laravel/app/Http/Controllers/CustomerController.php` | شاخهٔ `withTrashed` در `index`، متد `restore` (idempotent) |
+| `laravel/app/Http/Controllers/DemandController.php` | همان + بارگذاری `customer` با `withTrashed` (یافتهٔ F1) |
+| `laravel/routes/web.php` | `PATCH /customers/{customer}/restore` و `PATCH /demands/{demand}/restore` با `withTrashed()` |
+| `laravel/resources/views/customers/index.blade.php` | چک‌باکس فیلتر، نشان «آرشیوشده»، دکمهٔ بازگردانی در جدول و کارت، نام بی‌لینک در حالت آرشیو |
+| `laravel/resources/views/customers/show.blade.php` | پیام تأیید حذف صادق شد («قابل بازگشت نیست» ← «از فیلتر آرشیو قابل بازگردانی است») |
+| `laravel/resources/views/demands/index.blade.php` | چک‌باکس فیلتر |
+| `laravel/resources/views/demands/partials/_card.blade.php` | کارت آرشیوشده فقط «بازگردانی» دارد؛ بقیهٔ دکمه‌ها رندر نمی‌شوند |
+| `laravel/public/css/app.css` | دو کلاس حالت آرشیو (فقط افزودن: ۵۹۰۷ → ۵۹۲۴ خط) |
+| `laravel/tests/Feature/Customers/CustomerRestoreTest.php` | ۱۲ آزمون |
+| `laravel/tests/Feature/Demands/DemandRestoreTest.php` | ۱۲ آزمون |
+| `laravel/tests/Unit/{CustomerFiltersTest,DemandFiltersTest}.php` | ۷ آزمون فیلتر |
 
-## فاز B — چه ساخته شد
-| فایل | نقش |
-|---|---|
-| `laravel/database/migrations/2026_12_16_000009_create_otp_codes_table.php` | جدول `otp_codes` با `purpose`، کد هش‌شده، `attempts`، `expires_at`، `consumed_at`، `ip` |
-| `laravel/app/Models/OtpCode.php` | مدل؛ `code_hash` بیرون از Fillable |
-| `laravel/app/Sms/OtpService.php` | ساخت، ارسال، باطل‌کردن کد قبلی، سقف‌ها، تأیید |
-| `laravel/app/Sms/OtpException.php` | پیام‌های فارسی سقف و خاموشی، بدون دادهٔ حساس |
-| `laravel/app/Http/Controllers/Auth/OtpLoginController.php` | ارسال با پاسخ یکسان، تأیید و ورود |
-| `laravel/app/Http/Requests/Auth/Otp{Send,Verify}Request.php` | نرمال‌سازی شماره و ارقام فارسی کد |
-| `laravel/routes/web.php` | `POST /login/otp`، `POST /login/otp/verify` |
-| `laravel/resources/views/auth/login.blade.php` | پنل دو مرحله‌ای جای دکمهٔ `disabled` |
-| `laravel/public/js/login.js` | باز کردن پنل، همگام‌کردن شماره، فقط رقم در فیلد کد |
-| `laravel/tests/Feature/Auth/OtpLoginTest.php` | ۲۰ آزمون |
-
-## شاهد پذیرش فاز B
+## شاهد پذیرش
 | معیار | شاهد |
 |---|---|
-| ۷. پاسخ یکسان برای شمارهٔ موجود و ناموجود | ✅ هر دو ۳۰۲ + «اگر این شماره در سامانه باشد...»؛ برای ناموجود `FakeSender` صفر ارسال |
-| ۸. کد درست → ورود به `/dashboard` | ✅ آزمون + جریان زنده: verify ۳۰۲ → `/dashboard` ۲۰۰ |
-| ۹. کد غلط کد را باطل نمی‌کند تا سقف ۵ تلاش | ✅ بعد از یک تلاش غلط، کد درست هنوز وارد می‌کند |
-| ۱۰. کد منقضی رد می‌شود | ✅ `travel(3)->minutes()` → خطای کد |
-| ۱۱. کد مصرف‌شده دوباره کار نمی‌کند | ✅ بعد از ورود و خروج، همان کد رد می‌شود |
-| ۱۲. شمارهٔ چهارم در ۱۵ دقیقه رد | ✅ سه ارسال موفق، چهارمی خطای سقف، ارسال واقعی سه‌تا |
-| ۱۳. IP با ۱۱ درخواست رد | ✅ ده شمارهٔ مختلف از یک IP، یازدهمی خطای سقف |
-| ۱۴. سقف روزانه | ✅ با `daily_total=2` ردیف سوم ساخته نمی‌شود |
-| ۱۵. کاربر غیرفعال کد نمی‌گیرد، پیام یکسان | ✅ صفر ارسال، همان پیام |
-| ۱۶. کد خام در دیتابیس نیست | ✅ `code_hash` نه برابر کد است و نه شامل آن؛ `Hash::check` درست |
+| ۱. مدیر از `?archived=1` بازگردانی می‌کند | ✅ آزمون + کلیک واقعی مرورگر روی `customers/6/restore` → فلش موفقیت، `deleted_at` NULL |
+| ۲. مشاور مالک رکورد بازگردانی می‌کند | ✅ `test_agent_owner_can_restore_own_customer` / `..._own_demand` |
+| ۳. مشاور هم‌آژانس بدون مالکیت ۴۰۳ | ✅ `assertForbidden` + `assertSoftDeleted` |
+| ۴. آژانس دیگر ۴۰۴ و رکورد آرشیو می‌ماند | ✅ آزمون بین‌آژانسی هر دو ماژول |
+| ۵. مهمان → `/login` | ✅ آزمون هر دو ماژول |
+| ۶. بازگردانی رکورد فعال idempotent | ✅ پیام «از قبل فعال است»، `deleted_at` NULL |
+| ۷. شمارهٔ بازیابی‌شده قفل می‌ماند | ✅ پیش و پس از بازگردانی، `POST` همان شماره خطای `phone`؛ `withTrashed()->count()==1` |
+| ۸. فهرست پیش‌فرض آرشیوشده ندارد؛ چیپ حذف‌شدنی | ✅ آزمون رندر + آزمون واحد `without('archived')` |
+| ۹. همان مجموعه برای تقاضا؛ کارت فقط بازگردانی | ✅ `test_archived_card_shows_only_restore_action` (نبود «مشاهده تطبیق»، `demands.edit`، `demands.matching`) |
+| ۱۰. پیام صفحهٔ جزئیات صادق شد | ✅ `customers/show.blade.php:21` |
+| ۱۱. مجموعهٔ کامل سبز، بدون تضعیف آزمون | ✅ ۵۰۳ تست / ۱۸۸۸ assert، EXIT=0 |
+| ۱۲. مرورگر واقعی ۱۴۴۰/۳۹۰ بدون سرریز و خطا | ✅ CDP: چهار صفحه، `overflow:false`، `consoleErrors:[]` |
 
-## یافته‌های فاز B
-- **فرم تودرتو:** پنل OTP اول داخل فرم رمز قرار گرفت که در HTML نامعتبر است و مرورگر فرم را می‌شکند. پنل و دکمهٔ «ورود با رمز یکبار مصرف» بیرون از فرم رمز منتقل شدند.
-- **پارامتر جست‌وجوی artisan serve:** `SMS_OTP_ENABLED=true php artisan serve` بدون `--no-reload` متغیر را به پردازهٔ PHP نمی‌رساند (ServeCommand فقط متغیرهای allowlist را رد می‌کند). برای آزمون دستی باید `--no-reload` اضافه شود.
-- **مهاجرت لوکال:** جدول `otp_codes` روی دیتابیس لوکال اجرا شد (`php artisan migrate`). روی سرور هنوز نه.
+## یافتهٔ بازبینی و اصلاح (F1)
+تقاضای **فعال** با مشتریِ **آرشیوشده** لینکی به `customers.show` می‌داد که برای رکورد آرشیوشده ۴۰۴ است، و نام مشتری به‌خاطر اسکوپ soft-delete روی رابطه «مشتری نامشخص» می‌شد. با اجرای واقعی سناریو بازتولید شد (`visibleTo()->find()` → NO).
 
-## شاهد پذیرش فاز A
-| معیار | شاهد |
-|---|---|
-| ۱. `log` → کد در لاگ، بدون شبکه | ✅ لوکال: `{"mobile":"0912***4567","code":"246810"}` در `storage/logs/laravel.log`؛ `Http::assertNothingSent` در آزمون |
-| ۲. `smsir` با کلید سندباکس موفق | ✅ **روی سرور واقعی**: `sms:test 09928384029 --driver=smsir` → «پیامک به smsir تحویل داده شد»؛ پاسخ HTTP 200 از `api.sms.ir` |
-| ۳. `fake` → کد در حافظه | ✅ `lastCodeFor()` همان کد را برمی‌گرداند؛ نمونه singleton است تا آزمون همان چیزی را ببیند که سرویس نوشت |
-| ۴. درایور نامعتبر → خطای روشن | ✅ «درایور پیامک «telegram» شناخته نمی‌شود. مقدار مجاز: log، smsir، fake.» |
-| ۵. `sms:test` بدون شماره → خطای راهنما | ✅ «شمارهٔ گیرنده را بدهید: php artisan sms:test 09120000000» |
-| ۶. هیچ کلید یا رمزی چاپ نمی‌شود | ✅ آزمون: کلید در متن استثنا نیست؛ کد روی درایور `smsir` چاپ نمی‌شود؛ شماره در لاگ ماسک است |
+**اصلاح:** `DemandController::index` رابطهٔ `customer` را با `withTrashed()` بارگذاری می‌کند (اسکوپ آژانس سرجایش)، و ویو لینک را فقط برای مشتری فعال می‌سازد. آزمون قفل‌کننده: `test_active_demand_with_archived_customer_shows_name_without_dead_link`. در مرورگر واقعی هم تأیید شد: `{"found":true,"deadLink":null}`.
 
-## ⚠️ یافتهٔ مهم دربارهٔ حساب sms.ir
-اعتبار حساب بعد از سه ارسال موفق **ثابت مانده** (`165.3` قبل و بعد). یعنی این کلید روی حالت **سندباکس** است: پاسخ موفق و `messageId` برمی‌گردد، ولی پیامک واقعی به گوشی نمی‌رسد و پولی کم نمی‌شود. این با آنچه در پلن نوشته شده هم‌خوان است و برای فاز A کافی است — زیرساخت و مسیر درخواست اثبات شد. برای دیدن پیامک واقعی روی گوشی، یا باید حساب از سندباکس خارج شود یا فاز B با درایور `log` روی سرور آزموده شود.
+**یافتهٔ ردشده:** گزارش شد فرم‌های بازگردانی `data-confirm` ندارند؛ بررسی نشان داد هر سه فرم دارند (`customers/index.blade.php:156,220`، `demands/partials/_card.blade.php:72`).
 
-## فاز C — چه ساخته شد (۲۰۲۶-۱۲-۱۷)
-| فایل | نقش |
-|---|---|
-| `laravel/app/Http/Controllers/Auth/PasswordResetController.php` | سه گام: درخواست کد، تأیید کد و نشست ۱۰ دقیقه‌ای، ثبت رمز تازه |
-| `laravel/app/Http/Requests/Auth/PasswordResetRequest.php` | سیاست رمز تازه: `min:8` + `confirmed` |
-| `laravel/app/Support/UserSessions.php` | پاک‌کردن نشست‌های باز کاربر؛ مشترک بین خروج از همهٔ دستگاه‌ها و بازیابی رمز |
-| `laravel/resources/views/layouts/auth.blade.php` | چیدمان تک‌ستونه برای صفحه‌های بازیابی |
-| `laravel/resources/views/auth/{forgot-password,reset-password}.blade.php` | فرم شماره + فیلد کد؛ فرم رمز تازه با نمایش رمز |
-| `laravel/public/js/reset.js` | دکمه‌های ارسال، فقط رقم در فیلد کد، همگام‌کردن شماره، نمایش رمز |
-| `laravel/routes/web.php` | `GET/POST /forgot-password`، `POST /forgot-password/verify`، `GET/POST /reset-password` |
-| `laravel/config/auth.php` | `password_reset_verified_minutes` (پیش‌فرض ۱۰) |
-| `laravel/tests/Feature/Auth/PasswordResetTest.php` | ۲۶ آزمون |
-
-## شاهد پذیرش فاز C
-| معیار | شاهد |
-|---|---|
-| ۱۷. لینک «رمز عبور را فراموش کرده‌اید؟» → `/forgot-password` | ✅ `href` واقعی روی `/login`؛ آزمون `href="#"` را رد می‌کند |
-| ۱۸. کد درست → رمز تازه → ورود با رمز تازه | ✅ جریان زنده با `SMS_DRIVER=log`: verify ۳۰۲ → `/reset-password`، ثبت ۳۰۲ → `/login`، ورود با رمز تازه → ۳۰۲ به `/dashboard` و داشبورد ۲۰۰؛ ورود با رمز قدیم رد شد |
-| ۱۹. نشست بدون تأیید کد به صفحهٔ رمز تازه نمی‌رسد | ✅ `GET /reset-password` → ۳۰۲ به `/forgot-password`؛ `POST /reset-password` → ۳۰۲ و رمز دست‌نخورده |
-| ۲۰. نشست بازیابی بعد از ۱۰ دقیقه منقضی می‌شود | ✅ `travel(11)->minutes()` → ریدایرکت و رمز عوض نمی‌شود؛ در دقیقهٔ ۹ هنوز کار می‌کند |
-| ۲۱. سیاست `min:8` و `confirmed` | ✅ رمز کوتاه و تکرار نامطابق با خطای `password` رد می‌شوند |
-| ۲۲. کل مجموعه سبز | ✅ `php artisan test` → ۴۷۲ تست / ۱۷۸۱ assert، EXIT=0 |
-
-## یافتهٔ بحرانی بازبینی و اصلاح (F1)
-بازبینی یک نقص **تصاحب حساب** پیدا کرد: نشست تأییدشده به شمارهٔ تأییدشده گره نخورده بود. مهاجم کد شمارهٔ خودش را تأیید می‌کرد، بعد در همان نشست شمارهٔ قربانی را در فرم «دریافت کد» می‌زد، و رمز قربانی را عوض می‌کرد — حتی اگر قربانی در آژانس دیگری بود. با اجرای واقعی سناریو اثبات شد (`victim password changed? YES — TAKEOVER`).
-
-**اصلاح:** کلید تازهٔ `password_reset_verified_phone` هنگام تأیید نوشته می‌شود و `hasVerifiedSession()` با `hash_equals` می‌سنجد که با `password_reset_phone` یکی باشد؛ `forgetVerification()` در ابتدای هر درخواست کد، تأیید قبلی را باطل می‌کند. سه آزمون تازه این را قفل می‌کنند و با بازگرداندن کنترلر قدیم، هر سه شکست می‌خورند (آزمونِ آزمون).
-
-جزئیات کامل: `07_TASKS/REVIEW-TASK-016.md`.
-
-## استقرار فاز B (۲۰۲۶-۱۲-۱۷)
-بیست‌وشش فایل با `deploy-files.ts` آپلود شد + جدول `otp_codes` روی سرور با `migrate --force` ساخته شد (`EXIT=0`، `DONE`). با آن، صفحهٔ عمومی `/` هم رفت (چون `routes/web.php` هر دو را دارد). `SMS_OTP_ENABLED=false` ماند: حساب sms.ir سندباکس است و پیامک واقعی نمی‌فرستد، پس پنل ورود با کد باز می‌شود ولی ارسال کد پیام «فعلاً فعال نیست» می‌دهد. شاهد زنده و مسیر تازهٔ اجرای migration (چون cron دیگر کار نمی‌کند) در `06_DEPLOY/DEPLOY.md` بخش «استقرار فاز B + لندینگ».
+جزئیات کامل: `07_TASKS/REVIEW-TASK-017.md`.
 
 ## گام بعدی
-وظیفه **تمام شد** (PASS). تنها کار باز بیرون از کد: خارج‌کردن حساب sms.ir از سندباکس و تأیید قالب اختصاصی، بعد روشن‌کردن `SMS_OTP_ENABLED` و آزمون جریان کامل «کد → رمز تازه» روی سرور با شمارهٔ واقعی. تا آن موقع صفحه‌های ورود و بازیابی با پیام «فعلاً فعال نیست» جواب می‌دهند.
-
-## فاز C — یافته‌ها
-- **`@push` بدون `@stack`:** چیدمان تازه اول `@stack('scripts')` نداشت؛ پیش از آزمون‌ها اضافه شد تا `reset.js` بارگذاری شود.
-- **`layouts/auth` تازه:** صفحه‌های بازیابی از `layouts.app` استفاده نمی‌کنند چون آن چیدمان سایدبار و منوی کاربر واردشده دارد.
+وظیفه **تمام شد** (PASS). استقرار روی `failyar.ir` انجام نشده و باید در استقرار بعدی همراه بقیهٔ تغییرات برود. کار بعدی پیشنهادی از `07_TASKS/NEXT-ACTIONS.md`: گام ۴ (آژانس خودت به‌عنوان مشتری صفر — واردکردن دادهٔ واقعی) یا گام ۳ (پشتیبان‌گیری خودکار).
 
 ---
 
 # وظیفهٔ قبلی
+
+## شناسه
+TASK-016
+
+## عنوان
+ورود با کد پیامکی و بازیابی رمز با پیامک — فاز A، B و C
+
+## وضعیت
+**Done — مستقر روی https://failyar.ir با `SMS_OTP_ENABLED=false`**
+> ۴۷۲ تست / ۱۷۸۱ assert، EXIT=0. PASS دور ۱ پس از رفع یافتهٔ بحرانی F1 (تصاحب حساب با تعویض شماره بعد از تأیید کد). گزارش: `07_TASKS/REVIEW-TASK-016.md`؛ پلن: `07_TASKS/PLAN-TASK-016.md`.
+
+## هدف
+کاربر آژانس بدون رمز، با کد یکبارمصرف پیامکی وارد شود؛ و اگر رمز را فراموش کرد، با همان پیامک رمز تازه بگذارد. لینک مردهٔ «رمز عبور را فراموش کرده‌اید؟» زنده شود.
+
+## نکتهٔ باز
+خارج‌کردن حساب sms.ir از سندباکس (کار بیرونی) تا پیامک واقعی برسد؛ بعد `SMS_OTP_ENABLED=true` و آزمون جریان کامل «کد → رمز تازه» روی سرور. تا آن موقع صفحه‌های ورود و بازیابی پیام «فعلاً فعال نیست» می‌دهند.
+
+---
+
+# وظیفهٔ ماقبل
 
 ## شناسه
 TASK-015

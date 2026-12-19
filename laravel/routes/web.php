@@ -121,6 +121,11 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
         ->parameters(['customers' => 'customer']);
 
+    // بازگردانی مشتری آرشیوشده؛ withTrashed تا binding رکورد حذف‌شده را پیدا کند.
+    Route::patch('/customers/{customer}/restore', [CustomerController::class, 'restore'])
+        ->withTrashed()
+        ->name('customers.restore');
+
     // تقاضاها و تطبیق ساده
     Route::prefix('demands')->name('demands.')->group(function (): void {
         Route::get('/', [DemandController::class, 'index'])->name('index');
@@ -131,6 +136,11 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::patch('/{demand}/close', [DemandController::class, 'close'])->name('close');
         Route::patch('/{demand}/reopen', [DemandController::class, 'reopen'])->name('reopen');
         Route::delete('/{demand}', [DemandController::class, 'destroy'])->name('destroy');
+
+        // بازگردانی تقاضای حذف‌شده؛ withTrashed تا binding رکورد آرشیوشده را پیدا کند.
+        Route::patch('/{demand}/restore', [DemandController::class, 'restore'])
+            ->withTrashed()
+            ->name('restore');
 
         Route::get('/{demand}/matching', [DemandMatchingController::class, 'show'])->name('matching');
         Route::post('/{demand}/matching/{property}', [DemandMatchingController::class, 'connect'])

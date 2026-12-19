@@ -32,6 +32,11 @@ class CustomerController extends Controller
             ->visibleTo($user)
             ->with('assignedUser');
 
+        // فهرست پیش‌فرض فقط رکوردهای فعال را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
+        if ($filters->showArchived) {
+            $query->withTrashed();
+        }
+
         $filters->apply($query);
 
         $customers = $query->latest()->paginate(20)->withQueryString();
@@ -281,6 +286,29 @@ class CustomerController extends Controller
         return redirect()
             ->route('customers.index')
             ->with('status', 'مشتری به آرشیو منتقل شد.');
+    }
+
+    /**
+     * بازگردانی مشتری آرشیوشده (تصمیم ۶).
+     *
+     * روت با `withTrashed` تعریف شده تا رکورد آرشیوشده پیدا شود؛ اسکوپ آژانس و
+     * `visibleTo` روی binding می‌مانند، پس رکورد آژانس دیگر یا مشاور غیرمالک ۴۰۴ می‌گیرد.
+     */
+    public function restore(Customer $customer): RedirectResponse
+    {
+        $this->authorize('restore', $customer);
+
+        if (! $customer->trashed()) {
+            return redirect()
+                ->route('customers.index')
+                ->with('status', 'این مشتری از قبل فعال است.');
+        }
+
+        $customer->restore();
+
+        return redirect()
+            ->route('customers.index')
+            ->with('status', 'مشتری «'.$customer->name.'» بازگردانی شد.');
     }
 
     /**

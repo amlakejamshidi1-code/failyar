@@ -57,8 +57,8 @@
 | Model | Read | Create | Update | Delete | Toggle | Reorder | Archive/Restore | Image | Match |
 |-------|------|--------|--------|--------|--------|---------|-----------------|-------|-------|
 | Property | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
-| Customer | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | — |
-| Demand | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | ✅ |
+| Customer | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | — | — |
+| Demand | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | — | ✅ |
 | FollowUp | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | — |
 | Tag | ✅ | ✅ (existing) | ✅ (existing) | ✅ (existing) | ✅ | ✅ | — | — | — |
 | Amenity | ✅ | ✅ (existing) | ✅ (existing) | ✅ (existing) | ✅ | ✅ | — | — | — |
@@ -74,3 +74,4 @@
 - **Matching overview leak**: only own agency demands ✅
 - **Calendar leak**: only own agency follow-ups ✅
 - **Non-disclosure**: all cross-agency attempts return 404, never 403 with data ✅
+- **Archive/restore (TASK-017)**: `archived=1` only widens the soft-delete scope, never the agency scope — cross-agency restore returns 404 (`CustomerRestoreTest::test_customer_of_another_agency_returns_404_and_stays_archived`, `DemandRestoreTest` equivalent); same-agency non-owner gets 403; restore is idempotent; the hard phone-unique index still covers trashed rows, so a restore can never collide ✅

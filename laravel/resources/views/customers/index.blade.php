@@ -60,6 +60,11 @@
                 </div>
             @endif
 
+            <label class="checkbox">
+                <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
+                <span>نمایش مشتریان آرشیوشده</span>
+            </label>
+
             <button class="filters__submit btn btn--secondary btn--sm" type="submit">اعمال</button>
         </div>
 
@@ -121,21 +126,47 @@
                     </thead>
                     <tbody>
                         @foreach ($customers as $customer)
-                            <tr>
+                            @php $isArchived = $customer->trashed(); @endphp
+                            <tr class="{{ $isArchived ? 'is-archived' : '' }}">
                                 <td class="col-name">
-                                    <a href="{{ route('customers.show', $customer) }}">{{ $customer->name }}</a>
+                                    @if ($isArchived)
+                                        {{ $customer->name }}
+                                    @else
+                                        <a href="{{ route('customers.show', $customer) }}">{{ $customer->name }}</a>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge {{ $customer->type === 'buyer' ? 'badge--muted' : 'badge--success' }}">
                                         <span class="badge__dot"></span>
                                         {{ $customer->typeLabel() }}
                                     </span>
+                                    @if ($isArchived)
+                                        <span class="badge badge--muted">
+                                            <span class="badge__dot"></span>
+                                            آرشیوشده
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="col-phone" dir="ltr">{{ \App\Support\Digits::toPersian($customer->phone) }}</td>
                                 <td class="col-notes">{{ $customer->notes ?: '—' }}</td>
                                 <td class="col-date">{{ \App\Support\Jalali::date($customer->updated_at) }}</td>
                                 <td class="col-actions">
-                                    <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
+                                    @if ($isArchived)
+                                        @can('restore', $customer)
+                                            <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button class="btn btn--secondary btn--sm" type="submit">
+                                                    <x-icon name="rotate" :size="16" />
+                                                    بازگردانی
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="btn btn--secondary btn--sm is-disabled" aria-disabled="true">بازگردانی</span>
+                                        @endcan
+                                    @else
+                                        <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -147,15 +178,26 @@
         {{-- موبایل: کارت --}}
         <div class="customer-cards customers-view--mobile">
             @foreach ($customers as $customer)
-                <article class="customer-card">
+                @php $isArchived = $customer->trashed(); @endphp
+                <article class="customer-card{{ $isArchived ? ' customer-card--archived' : '' }}">
                     <div class="customer-card__head">
                         <h2 class="customer-card__name">
-                            <a href="{{ route('customers.show', $customer) }}">{{ $customer->name }}</a>
+                            @if ($isArchived)
+                                {{ $customer->name }}
+                            @else
+                                <a href="{{ route('customers.show', $customer) }}">{{ $customer->name }}</a>
+                            @endif
                         </h2>
                         <span class="badge {{ $customer->type === 'buyer' ? 'badge--muted' : 'badge--success' }}">
                             <span class="badge__dot"></span>
                             {{ $customer->typeLabel() }}
                         </span>
+                        @if ($isArchived)
+                            <span class="badge badge--muted">
+                                <span class="badge__dot"></span>
+                                آرشیوشده
+                            </span>
+                        @endif
                     </div>
 
                     <dl class="customer-card__rows">
@@ -173,7 +215,22 @@
                         </div>
                     </dl>
 
-                    <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
+                    @if ($isArchived)
+                        @can('restore', $customer)
+                            <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
+                                @csrf
+                                @method('PATCH')
+                                <button class="btn btn--secondary btn--sm btn--block" type="submit">
+                                    <x-icon name="rotate" :size="16" />
+                                    بازگردانی
+                                </button>
+                            </form>
+                        @else
+                            <span class="btn btn--secondary btn--sm btn--block is-disabled" aria-disabled="true">بازگردانی</span>
+                        @endcan
+                    @else
+                        <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
+                    @endif
                 </article>
             @endforeach
         </div>

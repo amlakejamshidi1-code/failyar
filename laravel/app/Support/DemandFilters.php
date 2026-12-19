@@ -16,6 +16,7 @@ final class DemandFilters
         public readonly string $q = '',
         public readonly string $section = '',
         public readonly string $status = '',
+        public readonly bool $showArchived = false,
     ) {}
 
     public static function fromRequest(Request $request): self
@@ -24,6 +25,7 @@ final class DemandFilters
             q: self::stringValue($request->query('q')),
             section: self::stringValue($request->query('section')),
             status: self::stringValue($request->query('status')),
+            showArchived: $request->boolean('archived'),
         );
     }
 
@@ -70,6 +72,7 @@ final class DemandFilters
             'q' => $this->q !== '' ? $this->q : null,
             'section' => $this->section !== '' ? $this->section : null,
             'status' => $this->status !== '' ? $this->status : null,
+            'archived' => $this->showArchived ? 1 : null,
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
     }
 
@@ -106,6 +109,10 @@ final class DemandFilters
                 'key' => 'status',
                 'label' => 'وضعیت: '.DemandOptions::statusLabel($this->status),
             ];
+        }
+
+        if ($this->showArchived) {
+            $chips[] = ['key' => 'archived', 'label' => 'شامل آرشیوها'];
         }
 
         return collect($chips);

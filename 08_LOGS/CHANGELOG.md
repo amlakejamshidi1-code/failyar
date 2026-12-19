@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-18 - TASK-017: بازگردانی مشتری و تقاضا از UI (تصمیم ۵۴)
+- **شناسه وظیفه یا خطا:** TASK-017 — بازبینی دور ۱ (تصمیم ۵۴)
+- **نوع تغییر:** قابلیت / آزمون / مستندات
+- **خلاصه:** مشتری آرشیوشده و تقاضای حذف‌شده از خود فهرست، با چک‌باکس «نمایش آرشیوشده‌ها» (`archived=1`) دیده و بازگردانی می‌شوند. دو روت `PATCH /customers/{customer}/restore` و `PATCH /demands/{demand}/restore` با `withTrashed()`، مجوز از `restore` در Policy (`canManage`)، دکمهٔ بازگردانی در ردیف جدول و کارت موبایل. پیام تأیید حذف در جزئیات مشتری صادق شد. بازبینی دو ایراد (F1) پیدا کرد: (۱) تقاضای فعال با مشتری آرشیوشده لینک مرده به `customers.show` داشت و نام «مشتری نامشخص» می‌نمود؛ (۲) گزارش شد فرم‌های بازگردانی `data-confirm` ندارند اما بررسی نشان داد هر سه دارند. F1 در همین دور اصلاح شد: `DemandController::index` رابطه `customer` را با `withTrashed()` بارگذاری و ویو لینک را فقط برای مشتری فعال می‌سازد. آزمون قفل‌کننده: `test_active_demand_with_archived_customer_shows_name_without_dead_link`. مرورگر واقعی (CDP) در ۱۴۴۰/۳۹۰ روی `/customers?archived=1` و `/demands?archived=1` تأیید شد: `overflow:false`، `consoleErrors:[]`، نشان/دکمه/چیپ در هر چهار حالت. کلیک واقعی روی بازگردانی هر دو رکورد → `deleted_at` NULL، فلش موفقیت، رکورد در فهرست پیش‌فرض.
+- **فایل‌های تغییرکرده:** `laravel/app/Support/CustomerFilters.php`، `laravel/app/Support/DemandFilters.php`، `laravel/app/Http/Controllers/CustomerController.php`، `laravel/app/Http/Controllers/DemandController.php`، `laravel/routes/web.php`، `laravel/resources/views/customers/index.blade.php`، `laravel/resources/views/customers/show.blade.php`، `laravel/resources/views/demands/index.blade.php`، `laravel/resources/views/demands/partials/_card.blade.php`، `laravel/public/css/app.css`، `laravel/tests/Unit/CustomerFiltersTest.php`، `laravel/tests/Unit/DemandFiltersTest.php`، `laravel/tests/Feature/Customers/CustomerRestoreTest.php` (جدید)، `laravel/tests/Feature/Demands/DemandRestoreTest.php` (جدید)، `07_TASKS/PLAN-TASK-017.md` (جدید)، `07_TASKS/REVIEW-TASK-017.md` (جدید)، `02_ARCHITECTURE/DECISIONS.md`، `08_LOGS/DECISIONS_LOG.md`، `08_LOGS/CHANGELOG.md`، `07_TASKS/{CURRENT_TASK,STATE,BACKLOG,NEXT-ACTIONS}.md`، `03_DESIGN/SCREENS.md`، `06_QUALITY/TEST_PLAN.md`
+- **آزمون یا شواهد:** `php artisan test` → **۵۰۳ تست / ۱۸۸۸ assert، EXIT=0** (پایه ۴۷۲/۱۷۸۱ — ۳۱ آزمون تازه، هیچ آزمونی حذف نشد). `CustomerRestoreTest` → ۱۲ تست / ۳۲ assert؛ `DemandRestoreTest` → ۱۲ تست / ۴۲ assert. `pint --test` روی فایل‌های جدید سبز؛ سه فایل لمس‌شده از پیش در HEAD هم سبز نبودند (`CustomerController.php`، `CustomerFilters.php`، `CustomerFiltersTest.php`).
+- **وضعیت:** انجام‌شده — PASS، **مستقر نشده** (استقرار بعدی بر روی `failyar.ir` برود).
+
 ### 2026-12-17 - TASK-016 بازبینی: رفع تصاحب حساب در بازیابی رمز (F1)
 - **شناسه وظیفه یا خطا:** TASK-016 — بازبینی دور ۱ (تصمیم ۵۳)
 - **نوع تغییر:** رفع امنیتی / آزمون / مستندات

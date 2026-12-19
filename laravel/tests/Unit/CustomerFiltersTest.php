@@ -96,4 +96,52 @@ class CustomerFiltersTest extends TestCase
         // The actual integration is tested in Feature tests
         $this->assertTrue(true);
     }
+
+    public function test_show_archived_defaults_to_false(): void
+    {
+        $filters = CustomerFilters::fromRequest(Request::create('/customers', 'GET', []));
+
+        $this->assertFalse($filters->showArchived);
+        $this->assertSame([], $filters->toQuery());
+    }
+
+    public function test_archived_query_parameter_turns_filter_on(): void
+    {
+        $filters = CustomerFilters::fromRequest(Request::create('/customers', 'GET', ['archived' => '1']));
+
+        $this->assertTrue($filters->showArchived);
+        $this->assertSame(['archived' => 1], $filters->toQuery());
+        $this->assertTrue($filters->hasAny());
+        $this->assertSame([['key' => 'archived', 'label' => 'شامل آرشیوها']], $filters->chips()->all());
+    }
+
+    public function test_non_truthy_archived_value_keeps_filter_off(): void
+    {
+        foreach (['0', 'false', ''] as $value) {
+            $filters = CustomerFilters::fromRequest(Request::create('/customers', 'GET', ['archived' => $value]));
+
+            $this->assertFalse($filters->showArchived, 'archived='.$value.' باید خاموش باشد');
+            $this->assertSame([], $filters->toQuery());
+        }
+    }
+
+    public function test_without_archived_removes_only_the_archived_parameter(): void
+    {
+        $filters = new CustomerFilters(q: 'احمد', showArchived: true);
+
+        $this->assertSame(['q' => 'احمد'], $filters->without('archived'));
+        $this->assertSame(['archived' => 1], $filters->without('q'));
+    }
+
+    public function test_with_agent_names_keeps_show_archived_and_chip_order(): void
+    {
+        $filters = (new CustomerFilters(q: 'احمد', type: 'owner', assignedUserId: 5, showArchived: true))
+            ->withAgentNames([5 => 'رضا']);
+
+        $this->assertTrue($filters->showArchived);
+        $this->assertSame(
+            ['جست‌وجو: احمد', 'نوع: مالک', 'مشاور: رضا', 'شامل آرشیوها'],
+            $filters->chips()->pluck('label')->all()
+        );
+    }
 }

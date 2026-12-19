@@ -1,5 +1,5 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-016
+current_task: TASK-017
 task_status: done
 current_stage: done
 iteration: 1
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-016.md
+plan_file: 07_TASKS/PLAN-TASK-017.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-016.md
-acceptance_criteria: [22/22]
-test_evidence: "2026-12-17 TASK-016 review PASS after fixing critical F1 (verified reset session was not bound to the verified phone: after verifying own number, requesting a code for another number and posting a new password reset THAT account, cross-agency takeover). Fix: session key password_reset_verified_phone compared with password_reset_phone via hash_equals; sendCode() calls forgetVerification() on every new-code request; 3 regression tests added (test_verified_code_for_one_phone_cannot_reset_another_phone, test_requesting_a_new_code_clears_the_previous_verification, test_verification_window_requires_the_phone_it_was_issued_for) - they fail on the old controller and pass on the fixed one. Full suite 472 tests / 1781 assertions EXIT=0; PasswordResetTest 29/152; OtpLoginTest 22/175; pint green. Fix deployed to failyar.ir (single file, sha256 matches local 797873c0...dc75f7); live: / 200, /login 200, /forgot-password 200, /reset-password 302 /forgot-password, /js/reset.js 200, /up 200; POST /forgot-password with flag off -> 302 with 'not enabled' message. SMS_OTP_ENABLED stays false (sms.ir sandbox). Open: F2 timing difference on send path (known/unknown phone 271-303ms vs 4-10ms) deferred; full reset flow on server pending real SMS. Report 07_TASKS/REVIEW-TASK-016.md."
-updated_at: 2026-12-17
+review_file: 07_TASKS/REVIEW-TASK-017.md
+acceptance_criteria: [12/12]
+test_evidence: "2026-12-18 TASK-017 review PASS after fixing high F1 (an ACTIVE demand whose customer was archived linked to customers.show which 404s for trashed records, and the soft-delete scoped relation rendered 'مشتری نامشخص'; fix: DemandController::index eager-loads customer withTrashed() and the card links customers.show only for an active customer; test_active_demand_with_archived_customer_shows_name_without_dead_link locks it; verified in the real browser). Full suite 503 tests / 1888 assertions EXIT=0 (baseline 472/1781; 31 new tests, none removed). Criterion 12 verified with Chrome headless over CDP at 1440x900 and 390x844 on /customers?archived=1 and /demands?archived=1: no horizontal overflow, no console errors, archived badge + restore button + archived chip present; real clicks restored customer 6 and demand 4 (deleted_at NULL, flash message shown, records back in the default list). F2 (claimed missing data-confirm) refuted: all three restore forms carry data-confirm. pint --test passes on the new files; three touched files fail identically at HEAD (pre-existing). Report 07_TASKS/REVIEW-TASK-017.md."
+updated_at: 2026-12-18

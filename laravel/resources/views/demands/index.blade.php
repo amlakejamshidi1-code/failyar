@@ -72,6 +72,11 @@
                 <span class="filters__chevron" aria-hidden="true"><x-icon name="chevron-down" :size="16" /></span>
             </div>
 
+            <label class="checkbox">
+                <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
+                <span>نمایش تقاضاهای آرشیوشده</span>
+            </label>
+
             <button class="filters__submit btn btn--secondary btn--sm" type="submit">اعمال</button>
         </div>
 

@@ -5905,3 +5905,20 @@ button.gallery__tile {
     scroll-behavior: auto;
   }
 }
+
+/* ---------- رکوردهای آرشیوشدهٔ مشتری و تقاضا (TASK-017) ---------- */
+
+.customers-table tbody tr.is-archived {
+  background-color: #f8fafc;
+}
+
+.customers-table tbody tr.is-archived .col-name,
+.customers-table tbody tr.is-archived .col-notes {
+  color: var(--color-muted);
+}
+
+.customer-card--archived,
+.demand-card--archived {
+  opacity: 0.82;
+  background-color: var(--color-surface);
+}

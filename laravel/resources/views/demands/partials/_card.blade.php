@@ -1,20 +1,37 @@
 @php
     $isClosed = $demand->isClosed();
+    $isArchived = $demand->trashed();
     $priceSummary = \App\Support\DemandOptions::priceSummary($demand->min_price, $demand->max_price);
     $rentSummary = \App\Support\DemandOptions::rentSummary($demand->min_rent, $demand->max_rent);
     $areaSummary = \App\Support\DemandOptions::areaSummary($demand->min_area_sqm, $demand->max_area_sqm);
 @endphp
 
-<article class="demand-card{{ $isClosed ? ' demand-card--closed' : '' }}">
+<article class="demand-card{{ $isArchived ? ' demand-card--archived' : ($isClosed ? ' demand-card--closed' : '') }}">
     <header class="demand-card__head">
-        <span class="badge {{ $isClosed ? 'badge--muted' : 'badge--success' }}">
-            <span class="badge__dot"></span>
-            {{ $demand->statusLabel() }}
-        </span>
+        @if ($isArchived)
+            <span class="badge badge--muted">
+                <span class="badge__dot"></span>
+                آرشیوشده
+            </span>
+        @else
+            <span class="badge {{ $isClosed ? 'badge--muted' : 'badge--success' }}">
+                <span class="badge__dot"></span>
+                {{ $demand->statusLabel() }}
+            </span>
+        @endif
 
         <div class="demand-card__titles">
             <h2 class="demand-card__name">
-                <a href="{{ route('customers.show', $demand->customer_id) }}">{{ $demand->customer?->name ?? 'مشتری نامشخص' }}</a>
+                @php
+                    // مشتریِ آرشیوشده صفحهٔ جزئیات ندارد (show بدون withTrashed است)؛
+                    // لینک مرده بهتر از نام بی‌لینک نیست، پس فقط برای مشتری فعال لینک می‌دهیم.
+                    $customerArchived = $demand->customer?->trashed() ?? false;
+                @endphp
+                @if ($isArchived || $customerArchived || ! $demand->customer)
+                    {{ $demand->customer?->name ?? 'مشتری نامشخص' }}
+                @else
+                    <a href="{{ route('customers.show', $demand->customer_id) }}">{{ $demand->customer->name }}</a>
+                @endif
             </h2>
             <p class="demand-card__sub">
                 {{ $demand->customer?->typeLabel() ?? 'متقاضی' }}
@@ -54,45 +71,61 @@
     </dl>
 
     <footer class="demand-card__footer">
-        @if ($isClosed)
-            @can('reopen', $demand)
-                <form method="POST" action="{{ route('demands.reopen', $demand) }}">
+        @if ($isArchived)
+            {{-- رکورد آرشیوشده فقط بازگردانی دارد؛ مسیرهای تطبیق/ویرایش/بستن روی آن ۴۰۴ می‌دهند. --}}
+            @can('restore', $demand)
+                <form method="POST" action="{{ route('demands.restore', $demand) }}" data-confirm="این تقاضا به فهرست فعال بازگردانده شود؟">
                     @csrf
                     @method('PATCH')
-                    <button class="btn btn--secondary btn--block" type="submit">باز کردن تقاضا</button>
+                    <button class="btn btn--secondary btn--block" type="submit">
+                        <x-icon name="rotate" :size="16" />
+                        بازگردانی
+                    </button>
                 </form>
             @else
-                <span class="btn btn--secondary btn--block is-disabled" aria-disabled="true">باز کردن تقاضا</span>
+                <span class="btn btn--secondary btn--block is-disabled" aria-disabled="true">بازگردانی</span>
             @endcan
         @else
-            <a class="btn btn--primary btn--block" href="{{ route('demands.matching', $demand) }}">مشاهده تطبیق</a>
-        @endif
-
-        <div class="demand-card__actions">
-            @can('update', $demand)
-                <a class="demand-card__action" href="{{ route('demands.edit', $demand) }}">
-                    <x-icon name="pencil" :size="14" />
-                    ویرایش
-                </a>
-            @endcan
-
-            @can('close', $demand)
-                @if (! $isClosed)
-                    <form method="POST" action="{{ route('demands.close', $demand) }}" data-confirm="این تقاضا بسته شود؟ بعداً می‌توانید بازش کنید.">
+            @if ($isClosed)
+                @can('reopen', $demand)
+                    <form method="POST" action="{{ route('demands.reopen', $demand) }}">
                         @csrf
                         @method('PATCH')
-                        <button class="demand-card__action" type="submit">بستن تقاضا</button>
+                        <button class="btn btn--secondary btn--block" type="submit">باز کردن تقاضا</button>
                     </form>
-                @endif
-            @endcan
+                @else
+                    <span class="btn btn--secondary btn--block is-disabled" aria-disabled="true">باز کردن تقاضا</span>
+                @endcan
+            @else
+                <a class="btn btn--primary btn--block" href="{{ route('demands.matching', $demand) }}">مشاهده تطبیق</a>
+            @endif
 
-            @can('delete', $demand)
-                <form method="POST" action="{{ route('demands.destroy', $demand) }}" data-confirm="این تقاضا به آرشیو منتقل شود؟">
-                    @csrf
-                    @method('DELETE')
-                    <button class="demand-card__action demand-card__action--danger" type="submit">حذف</button>
-                </form>
-            @endcan
-        </div>
+            <div class="demand-card__actions">
+                @can('update', $demand)
+                    <a class="demand-card__action" href="{{ route('demands.edit', $demand) }}">
+                        <x-icon name="pencil" :size="14" />
+                        ویرایش
+                    </a>
+                @endcan
+
+                @can('close', $demand)
+                    @if (! $isClosed)
+                        <form method="POST" action="{{ route('demands.close', $demand) }}" data-confirm="این تقاضا بسته شود؟ بعداً می‌توانید بازش کنید.">
+                            @csrf
+                            @method('PATCH')
+                            <button class="demand-card__action" type="submit">بستن تقاضا</button>
+                        </form>
+                    @endif
+                @endcan
+
+                @can('delete', $demand)
+                    <form method="POST" action="{{ route('demands.destroy', $demand) }}" data-confirm="این تقاضا به آرشیو منتقل شود؟ بعداً از فیلتر «نمایش تقاضاهای آرشیوشده» قابل بازگردانی است.">
+                        @csrf
+                        @method('DELETE')
+                        <button class="demand-card__action demand-card__action--danger" type="submit">حذف</button>
+                    </form>
+                @endcan
+            </div>
+        @endif
     </footer>
 </article>
