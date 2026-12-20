@@ -11,9 +11,11 @@ use App\Models\User;
 use App\Support\CustomerFilters;
 use App\Support\Digits;
 use App\Support\PhoneNumber;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -30,7 +32,7 @@ class CustomerController extends Controller
 
         $query = Customer::query()
             ->visibleTo($user)
-            ->with('assignedUser');
+            ->with(['assignedUser', 'mergedInto']);
 
         // فهرست پیش‌فرض فقط رکوردهای فعال را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
         if ($filters->showArchived) {
@@ -135,7 +137,7 @@ class CustomerController extends Controller
             return redirect()
                 ->route('customers.show', $customer)
                 ->with('status', 'مشتری با موفقیت ثبت شد.');
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             // مدیریت خطای یکتایی phone در سطح دیتابیس (race condition)
             if ($e->getCode() === '23000') {
                 return back()
@@ -266,7 +268,7 @@ class CustomerController extends Controller
             return redirect()
                 ->route('customers.show', $customer)
                 ->with('status', 'تغییرات مشتری ذخیره شد.');
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             if ($e->getCode() === '23000') {
                 return back()
                     ->withInput()
@@ -297,6 +299,14 @@ class CustomerController extends Controller
     public function restore(Customer $customer): RedirectResponse
     {
         $this->authorize('restore', $customer);
+
+        // رکورد بازندهٔ ادغام نباید بازگردانده شود؛ وگرنه مشتری خالی و
+        // بی‌رابطه‌ای ساخته می‌شود که تشخیصش از دادهٔ واقعی ممکن نیست.
+        if ($customer->isMerged()) {
+            return redirect()
+                ->route('customers.index', ['archived' => 1])
+                ->with('status', 'این مشتری در مشتری دیگری ادغام شده و قابل بازگردانی نیست.');
+        }
 
         if (! $customer->trashed()) {
             return redirect()
@@ -338,9 +348,9 @@ class CustomerController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, User>
+     * @return Collection<int, User>
      */
-    private function assignableUsers(User $user): \Illuminate\Support\Collection
+    private function assignableUsers(User $user): Collection
     {
         if (! $user->isManager()) {
             return collect([$user]);

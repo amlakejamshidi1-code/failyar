@@ -141,10 +141,17 @@
                                         {{ $customer->typeLabel() }}
                                     </span>
                                     @if ($isArchived)
-                                        <span class="badge badge--muted">
-                                            <span class="badge__dot"></span>
-                                            آرشیوشده
-                                        </span>
+                                        @if ($customer->isMerged())
+                                            <span class="badge badge--outline">
+                                                <span class="badge__dot"></span>
+                                                ادغام‌شده در {{ $customer->mergedInto?->name ?? '—' }}
+                                            </span>
+                                        @else
+                                            <span class="badge badge--muted">
+                                                <span class="badge__dot"></span>
+                                                آرشیوشده
+                                            </span>
+                                        @endif
                                     @endif
                                 </td>
                                 <td class="col-phone" dir="ltr">{{ \App\Support\Digits::toPersian($customer->phone) }}</td>
@@ -152,18 +159,22 @@
                                 <td class="col-date">{{ \App\Support\Jalali::date($customer->updated_at) }}</td>
                                 <td class="col-actions">
                                     @if ($isArchived)
-                                        @can('restore', $customer)
-                                            <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button class="btn btn--secondary btn--sm" type="submit">
-                                                    <x-icon name="rotate" :size="16" />
-                                                    بازگردانی
-                                                </button>
-                                            </form>
+                                        @if ($customer->isMerged())
+                                            <span class="btn btn--secondary btn--sm is-disabled" aria-disabled="true">ادغام‌شده</span>
                                         @else
-                                            <span class="btn btn--secondary btn--sm is-disabled" aria-disabled="true">بازگردانی</span>
-                                        @endcan
+                                            @can('restore', $customer)
+                                                <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button class="btn btn--secondary btn--sm" type="submit">
+                                                        <x-icon name="rotate" :size="16" />
+                                                        بازگردانی
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <span class="btn btn--secondary btn--sm is-disabled" aria-disabled="true">بازگردانی</span>
+                                            @endcan
+                                        @endif
                                     @else
                                         <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
                                     @endif
@@ -193,10 +204,17 @@
                             {{ $customer->typeLabel() }}
                         </span>
                         @if ($isArchived)
-                            <span class="badge badge--muted">
-                                <span class="badge__dot"></span>
-                                آرشیوشده
-                            </span>
+                            @if ($customer->isMerged())
+                                <span class="badge badge--outline">
+                                    <span class="badge__dot"></span>
+                                    ادغام‌شده در {{ $customer->mergedInto?->name ?? '—' }}
+                                </span>
+                            @else
+                                <span class="badge badge--muted">
+                                    <span class="badge__dot"></span>
+                                    آرشیوشده
+                                </span>
+                            @endif
                         @endif
                     </div>
 
@@ -216,18 +234,22 @@
                     </dl>
 
                     @if ($isArchived)
-                        @can('restore', $customer)
-                            <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
-                                @csrf
-                                @method('PATCH')
-                                <button class="btn btn--secondary btn--sm btn--block" type="submit">
-                                    <x-icon name="rotate" :size="16" />
-                                    بازگردانی
-                                </button>
-                            </form>
+                        @if ($customer->isMerged())
+                            <span class="btn btn--secondary btn--sm btn--block is-disabled" aria-disabled="true">ادغام‌شده</span>
                         @else
-                            <span class="btn btn--secondary btn--sm btn--block is-disabled" aria-disabled="true">بازگردانی</span>
-                        @endcan
+                            @can('restore', $customer)
+                                <form method="POST" action="{{ route('customers.restore', $customer) }}" data-confirm="این مشتری به فهرست فعال بازگردانده شود؟">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button class="btn btn--secondary btn--sm btn--block" type="submit">
+                                        <x-icon name="rotate" :size="16" />
+                                        بازگردانی
+                                    </button>
+                                </form>
+                            @else
+                                <span class="btn btn--secondary btn--sm btn--block is-disabled" aria-disabled="true">بازگردانی</span>
+                            @endcan
+                        @endif
                     @else
                         <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', $customer) }}">جزئیات</a>
                     @endif

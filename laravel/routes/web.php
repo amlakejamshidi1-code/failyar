@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerMergeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandController;
 use App\Http\Controllers\DemandMatchingController;
@@ -120,6 +121,12 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::resource('customers', CustomerController::class)
         ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
         ->parameters(['customers' => 'customer']);
+
+    // ادغام کامل دو مشتری فعال با شماره‌های متفاوت (TASK-018، تصمیم ۵۵).
+    Route::get('/customers/{customer}/merge', [CustomerMergeController::class, 'create'])
+        ->name('customers.merge.create');
+    Route::post('/customers/{customer}/merge', [CustomerMergeController::class, 'store'])
+        ->name('customers.merge.store');
 
     // بازگردانی مشتری آرشیوشده؛ withTrashed تا binding رکورد حذف‌شده را پیدا کند.
     Route::patch('/customers/{customer}/restore', [CustomerController::class, 'restore'])

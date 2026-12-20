@@ -30,7 +30,9 @@ class Customer extends Model
     use BelongsToAgency, HasFactory, SoftDeletes;
 
     public const TYPE_OWNER = 'owner';
+
     public const TYPE_BUYER = 'buyer';
+
     public const TYPE_BOTH = 'both';
 
     /**
@@ -60,6 +62,34 @@ class Customer extends Model
     public function demands(): HasMany
     {
         return $this->hasMany(Demand::class, 'customer_id');
+    }
+
+    /**
+     * رکوردی که این مشتری در آن ادغام شده است (تصمیم ۵۵).
+     *
+     * @return BelongsTo<Customer, $this>
+     */
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class, 'merged_into_id')->withTrashed();
+    }
+
+    /**
+     * رکوردهای بازنده‌ای که در این مشتری ادغام شده‌اند.
+     *
+     * @return HasMany<Customer, $this>
+     */
+    public function mergedFrom(): HasMany
+    {
+        return $this->hasMany(Customer::class, 'merged_into_id')->withTrashed();
+    }
+
+    /**
+     * آیا این رکورد در رکورد دیگری ادغام شده است؟
+     */
+    public function isMerged(): bool
+    {
+        return $this->merged_into_id !== null;
     }
 
     /**
@@ -122,5 +152,16 @@ class Customer extends Model
     public function isBuyer(): bool
     {
         return $this->type === self::TYPE_BUYER || $this->type === self::TYPE_BOTH;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'merged_into_id' => 'integer',
+            'assigned_user_id' => 'integer',
+        ];
     }
 }

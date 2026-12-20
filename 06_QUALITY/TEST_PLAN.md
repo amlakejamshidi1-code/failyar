@@ -57,7 +57,7 @@
 | Model | Read | Create | Update | Delete | Toggle | Reorder | Archive/Restore | Image | Match |
 |-------|------|--------|--------|--------|--------|---------|-----------------|-------|-------|
 | Property | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | ✅ | ✅ |
-| Customer | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | — | — |
+| Customer | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | — | ✅ (merge, TASK-018) |
 | Demand | ✅ | ✅ (scope) | ✅ | ✅ | — | — | ✅ | — | ✅ |
 | FollowUp | ✅ | ✅ (scope) | ✅ | ✅ | — | — | — | — | — |
 | Tag | ✅ | ✅ (existing) | ✅ (existing) | ✅ (existing) | ✅ | ✅ | — | — | — |
@@ -75,3 +75,4 @@
 - **Calendar leak**: only own agency follow-ups ✅
 - **Non-disclosure**: all cross-agency attempts return 404, never 403 with data ✅
 - **Archive/restore (TASK-017)**: `archived=1` only widens the soft-delete scope, never the agency scope — cross-agency restore returns 404 (`CustomerRestoreTest::test_customer_of_another_agency_returns_404_and_stays_archived`, `DemandRestoreTest` equivalent); same-agency non-owner gets 403; restore is idempotent; the hard phone-unique index still covers trashed rows, so a restore can never collide ✅
+- **Full customer merge (TASK-018)**: side record resolved with `visibleTo()->findOrFail()` so another agency's customer is 404 with no data change; `update` is authorized on **both** records (same-agency non-owner → 403); self-merge and merging into an archived customer are rejected; the transfer of properties/demands/follow-ups runs in one `DB::transaction` with `lockForUpdate()` and `withTrashed()` so archived children move too and `demand_property_match` rows stay intact; the loser is soft-deleted with `merged_into_id` set, its restore is rejected (no zombie customer), and its phone stays locked by the `(agency_id, phone)` unique index — `CustomerMergeTest` (24 tests) plus `CustomerRestoreTest::test_restore_route_rejects_a_merged_customer`; `agency_id` is never read from the request ✅

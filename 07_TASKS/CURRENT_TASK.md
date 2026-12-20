@@ -1,7 +1,68 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
-TASK-017 — **Done (PASS)**
+TASK-018 — **Done (PASS)**
+
+## عنوان
+ادغام کامل مشتری: انتقال ملک/تقاضا/پیگیری و انتخاب مقدار برنده
+
+## وضعیت
+**تکمیل‌شده — PASS دور ۱ (۲۰۲۶-۱۲-۲۰).**
+> ۵۲۸ تست / ۱۹۸۴ assert، EXIT=0 (پایه ۵۰۳/۱۸۸۸ — ۲۵ آزمون تازه، هیچ آزمونی حذف نشد). گزارش: `07_TASKS/REVIEW-TASK-018.md`.
+> `GET/POST /customers/{customer}/merge`؛ انتقال `properties`/`demands`/`follow_ups` با `withTrashed()` در یک `DB::transaction` با `lockForUpdate()`؛ جمع `type`، پیوند `notes`، انتخاب `name` و `assigned_user_id`؛ شمارهٔ رکورد ماندگار برنده است؛ بازنده حذف نرم می‌شود و `merged_into_id` پر می‌شود؛ بازگردانی رکورد ادغام‌شده رد می‌شود.
+> بررسی مرورگر واقعی (Chrome headless + CDP): جریان کامل ادغام با دو مشتری نمونه پاس شد؛ `overflow:false` در ۱۴۴۰ و ۳۹۰ روی صفحهٔ ادغام، فهرست آرشیو و جزئیات مشتری.
+> مستقر نشده است؛ migration غیرمخرب `merged_into_id` در استقرار بعدی می‌رود.
+
+## هدف
+مدیر آژانس یا مشاور مالک دو رکورد بتواند دو مشتری تکراری با شماره‌های متفاوت را از خود رابط کاربری در یک رکورد ادغام کند، بدون ابزار پایگاه داده و با همان قواعد جداسازی آژانس.
+
+## منابع
+- `07_TASKS/PLAN-TASK-018.md` — پلن و ۱۸ معیار پذیرش
+- `07_TASKS/REVIEW-TASK-018.md` — گزارش بازبینی
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۵ (این وظیفه)، تصمیم ۶ (حذف نرم)، تصمیم ۳۵ (قفل سخت شماره)، تصمیم ۵۴ (آرشیو و بازگردانی)
+
+## چه ساخته شد
+| فایل | نقش |
+|---|---|
+| `laravel/database/migrations/2026_12_20_000010_add_merged_into_id_to_customers_table.php` | ستون nullable خودارجاع `merged_into_id` + کلید خارجی + ایندکس `(agency_id, merged_into_id)` |
+| `laravel/app/Models/Customer.php` | `mergedInto()`/`mergedFrom()` با `withTrashed()`، `isMerged()`، cast |
+| `laravel/app/Http/Controllers/CustomerMergeController.php` | `create` (فرم و تفاوت‌ها) و `store` (تراکنش ادغام)؛ طرف دوم با `visibleTo()`، مجوز `update` روی هر دو رکورد |
+| `laravel/app/Http/Requests/MergeCustomerRequest.php` | اعتبارسنجی طرف دوم، `name_source`، `assigned_user_id`، `confirm`؛ رد ادغام با خودش |
+| `laravel/app/Http/Controllers/CustomerController.php` | رد بازگردانی رکورد ادغام‌شده؛ بارگذاری `mergedInto` در فهرست |
+| `laravel/routes/web.php` | `customers.merge.create` و `customers.merge.store` |
+| `laravel/resources/views/customers/merge.blade.php` | صفحهٔ ادغام: دو کارت، انتخاب طرف دوم، جدول تفاوت‌ها، چک‌باکس تأیید و دیالوگ |
+| `laravel/resources/views/customers/{show,index}.blade.php` | دکمهٔ «ادغام با مشتری دیگر»؛ برچسب «ادغام‌شده در ...» و حذف دکمهٔ بازگردانی |
+| `laravel/public/js/customers.js` | هم‌زمانی نام رکوردها + دیالوگ تأیید مشترک |
+| `laravel/tests/Feature/Customers/CustomerMergeTest.php` | ۲۴ آزمون |
+| `laravel/tests/Feature/Customers/CustomerRestoreTest.php` | +۱ آزمون (رد بازگردانی رکورد ادغام‌شده) |
+
+## شاهد پذیرش
+| معیار | شاهد |
+|---|---|
+| ۱. ادغام و پرشدن `deleted_at`/`merged_into_id` | ✅ آزمون + مرورگر واقعی: فلش با شمارش انتقال، فلش به صفحهٔ ماندگار |
+| ۲–۴. انتقال ملک/تقاضا/پیگیری (فعال و آرشیوشده) | ✅ آزمون‌ها با `withTrashed()`؛ ردیف‌های `demand_property_match` سالم |
+| ۵–۷. جمع نوع، پیوند یادداشت، انتخاب `name` و `assigned_user_id` | ✅ آزمون‌های `name_source=other`، keep/none/id |
+| ۸–۱۰. رد آرشیوشده، آژانس دیگر ۴۰۴، خود-ادغام | ✅ آزمون‌ها + `visibleTo()->findOrFail()` + `after()` |
+| ۱۱–۱۳. ۴۰۳ بدون مجوز، مشاور مالک پاس، مهمان → `/login` | ✅ آزمون‌ها |
+| ۱۴. بازگردانی رکورد ادغام‌شده رد | ✅ `test_restore_route_rejects_a_merged_customer` + مرورگر: `rejected true` |
+| ۱۵. برچسب و نبود دکمهٔ بازگردانی | ✅ `customers/index.blade.php:147,210` + مرورگر واقعی |
+| ۱۶. شمارهٔ بازنده قفل می‌ماند | ✅ آزمون + مرورگر واقعی |
+| ۱۷. کل مجموعه سبز | ✅ ۵۲۸ تست / ۱۹۸۴ assert، EXIT=0 |
+| ۱۸. مرورگر واقعی ۱۴۴۰/۳۹۰ | ✅ `overflow:false` در شش حالت؛ دو FAIL اسکریپتی در `REVIEW-TASK-018.md` بخش ۵ مستند شد |
+
+## نکات باز
+- اجرای پایانی مرورگر با جفت مشتری تازه ممکن نشد چون `database/database.sqlite` در میانهٔ دور خالی شد؛ شمارهٔ رکورد ادغام‌شده قفل می‌ماند (تصمیم ۳۵)، پس آزمون مرورگر دوباره به شمارهٔ جدید نیاز دارد. جریان کامل پیش از آن پاس شده بود.
+- استقرار روی `failyar.ir` انجام نشده؛ migration غیرمخرب همراه استقرار بعدی می‌رود.
+
+## گام بعدی
+وظیفه **تمام شد** (PASS). از `07_TASKS/NEXT-ACTIONS.md`: گام ۸ (تطبیق معکوس و اعلان) یا گام ۴ (آژانس خودت به‌عنوان مشتری صفر — واردکردن دادهٔ واقعی).
+
+---
+
+# وظیفهٔ قبلی
+
+## شناسه
+TASK-017 (بازگردانی مشتری و تقاضا از رابط کاربری)
 
 ## عنوان
 بازگردانی مشتری آرشیوشده و تقاضای حذف‌شده از رابط کاربری

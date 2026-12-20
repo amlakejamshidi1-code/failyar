@@ -1,5 +1,5 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-017
+current_task: TASK-018
 task_status: done
 current_stage: done
 iteration: 1
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-017.md
+plan_file: 07_TASKS/PLAN-TASK-018.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-017.md
-acceptance_criteria: [12/12]
-test_evidence: "2026-12-18 TASK-017 review PASS after fixing high F1 (an ACTIVE demand whose customer was archived linked to customers.show which 404s for trashed records, and the soft-delete scoped relation rendered 'مشتری نامشخص'; fix: DemandController::index eager-loads customer withTrashed() and the card links customers.show only for an active customer; test_active_demand_with_archived_customer_shows_name_without_dead_link locks it; verified in the real browser). Full suite 503 tests / 1888 assertions EXIT=0 (baseline 472/1781; 31 new tests, none removed). Criterion 12 verified with Chrome headless over CDP at 1440x900 and 390x844 on /customers?archived=1 and /demands?archived=1: no horizontal overflow, no console errors, archived badge + restore button + archived chip present; real clicks restored customer 6 and demand 4 (deleted_at NULL, flash message shown, records back in the default list). F2 (claimed missing data-confirm) refuted: all three restore forms carry data-confirm. pint --test passes on the new files; three touched files fail identically at HEAD (pre-existing). Report 07_TASKS/REVIEW-TASK-017.md."
-updated_at: 2026-12-18
+review_file: 07_TASKS/REVIEW-TASK-018.md
+acceptance_criteria: [18/18]
+test_evidence: "2026-12-20 TASK-018 full suite re-run on a copy of database.sqlite: 528 tests / 1984 assertions EXIT=0 (TASK-017 baseline 503/1888). CustomerMergeTest 24/89, CustomerRestoreTest 13/47, Unit suite 76/230. pint --test on the 7 changed files passed. migrate: Nothing to migrate (merged_into_id applied). Real Chrome + CDP: full merge flow on customers 31/32 passed, no horizontal overflow at 1440/390, merged record not restorable; two documented script artifacts in REVIEW-TASK-018.md section 5."
+updated_at: 2026-12-20

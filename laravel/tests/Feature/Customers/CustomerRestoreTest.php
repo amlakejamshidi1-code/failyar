@@ -179,6 +179,41 @@ class CustomerRestoreTest extends TestCase
         $this->assertSoftDeleted('customers', ['id' => $customer->id]);
     }
 
+    public function test_restore_route_rejects_a_merged_customer(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $keep = Customer::factory()->forAgency($agency->id)->owner()->create([
+            'assigned_user_id' => $manager->id,
+        ]);
+        $drop = Customer::factory()->forAgency($agency->id)->owner()->create([
+            'assigned_user_id' => $manager->id,
+        ]);
+
+        $this->actingAs($manager)
+            ->post(route('customers.merge.store', $keep), [
+                'other_customer_id' => $drop->id,
+                'survivor' => 'current',
+                'name_source' => 'current',
+                'assigned_user_id' => 'keep',
+                'confirm' => '1',
+            ])
+            ->assertRedirect(route('customers.show', $keep));
+
+        $this->assertSoftDeleted('customers', ['id' => $drop->id]);
+
+        $this->actingAs($manager)
+            ->patch(route('customers.restore', $drop))
+            ->assertRedirect(route('customers.index', ['archived' => 1]))
+            ->assertSessionHas('status', 'این مشتری در مشتری دیگری ادغام شده و قابل بازگردانی نیست.');
+
+        $this->assertSoftDeleted('customers', [
+            'id' => $drop->id,
+            'merged_into_id' => $keep->id,
+        ]);
+    }
+
     public function test_archived_row_hides_details_link_and_shows_restore_button(): void
     {
         $agency = $this->createAgency();

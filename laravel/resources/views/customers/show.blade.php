@@ -15,6 +15,11 @@
                     <x-icon name="pencil" :size="16" />
                     ویرایش
                 </a>
+
+                <a class="btn btn--ghost btn--sm" href="{{ route('customers.merge.create', $customer) }}">
+                    <x-icon name="matching" :size="16" />
+                    ادغام با مشتری دیگر
+                </a>
             @endcan
 
             @can('delete', $customer)
@@ -227,6 +232,8 @@
 
                 @can('update', $customer)
                     <a class="btn btn--secondary btn--block" href="{{ route('customers.edit', $customer) }}">ویرایش اطلاعات مشتری</a>
+
+                    <a class="btn btn--ghost btn--block" href="{{ route('customers.merge.create', $customer) }}">ادغام با مشتری دیگر</a>
                 @endcan
 
                 <a class="btn btn--ghost btn--block" href="{{ route('customers.index') }}">بازگشت به فهرست مشتریان</a>

@@ -4,6 +4,86 @@
 (function () {
     "use strict";
 
+    /* ---------- فرم ادغام کامل (TASK-018) ---------- */
+    var mergeForm = document.querySelector("[data-merge-form]");
+
+    if (mergeForm) {
+        var otherNames = mergeForm.querySelectorAll("[data-other-name]");
+
+        var syncOtherName = function (name) {
+            otherNames.forEach(function (el) {
+                el.textContent = name;
+            });
+        };
+
+        mergeForm.querySelectorAll("[data-candidate]").forEach(function (radio) {
+            radio.addEventListener("change", function () {
+                syncOtherName(radio.getAttribute("data-candidate-name") || "—");
+            });
+
+            if (radio.checked) {
+                syncOtherName(radio.getAttribute("data-candidate-name") || "—");
+            }
+        });
+    }
+
+    /* ---------- پنجرهٔ تأیید فرم‌های merge ([data-confirm]) ---------- */
+    var confirmDialog = document.querySelector("[data-confirm-dialog]");
+
+    if (confirmDialog) {
+        var confirmText = confirmDialog.querySelector("[data-confirm-text]");
+        var confirmAccept = confirmDialog.querySelector("[data-confirm-accept]");
+        var confirmCancel = confirmDialog.querySelector("[data-confirm-cancel]");
+        var pendingForm = null;
+
+        document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+            form.addEventListener("submit", function (event) {
+                if (form.dataset.confirmed === "1") {
+                    return;
+                }
+
+                event.preventDefault();
+                pendingForm = form;
+
+                if (confirmText) {
+                    confirmText.textContent = form.getAttribute("data-confirm") || "";
+                }
+
+                if (typeof confirmDialog.showModal === "function") {
+                    confirmDialog.showModal();
+                } else if (window.confirm(form.getAttribute("data-confirm") || "")) {
+                    form.dataset.confirmed = "1";
+                    form.submit();
+                }
+            });
+        });
+
+        var closeConfirm = function () {
+            pendingForm = null;
+
+            if (confirmDialog.open) {
+                confirmDialog.close();
+            }
+        };
+
+        if (confirmCancel) {
+            confirmCancel.addEventListener("click", closeConfirm);
+        }
+
+        if (confirmAccept) {
+            confirmAccept.addEventListener("click", function () {
+                if (!pendingForm) {
+                    return;
+                }
+
+                var form = pendingForm;
+                form.dataset.confirmed = "1";
+                confirmDialog.close();
+                form.submit();
+            });
+        }
+    }
+
     var dialog = document.querySelector("[data-duplicate-dialog]");
 
     if (!dialog || typeof dialog.showModal !== "function") {
