@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Demand;
+use App\Models\DemandPropertyMatch;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,9 +43,100 @@ final class DemandMatching
         self::MISMATCH => 2,
     ];
 
+    /**
+     * پنجرهٔ نشان «ملک تازه»: ملکی که در این تعداد روز گذشته و بعد از ثبت
+     * تقاضا اضافه شده است. یک ثابت نام‌دار تا تغییرش یک‌جا انجام شود.
+     */
+    public const FRESH_DAYS = 7;
+
+    /**
+     * وزن ابعاد در امتیاز ۰ تا ۱۰۰ (TASK-019).
+     *
+     * فروش: قیمت ۶۰، متراژ ۴۰. رهن و اجاره: ودیعه ۳۵، اجارهٔ ماهانه ۳۵، متراژ ۴۰.
+     * وزن‌ها بر مجموع وزن ابعادِ تعیین‌شده در تقاضا نرمال می‌شوند، پس تقاضایی
+     * که فقط بودجه دارد هم می‌تواند ۱۰۰ بگیرد.
+     *
+     * @var array<string, array<string, int>>
+     */
+    private const WEIGHTS = [
+        Property::DEAL_SALE => ['price' => 60, 'area' => 40],
+        Property::DEAL_RENT => ['deposit' => 35, 'rent' => 35, 'area' => 40],
+    ];
+
+    /** ضریب بُعدی که مقدارش در ملک ثبت نشده است (۳۰٪ وزن). */
+    private const MISSING_FACTOR = 0.3;
+
+    /** دامنهٔ جهت‌داری مبلغ: ۱ در کف بازه تا ۰٫۷ در سقف. */
+    private const PRICE_SPREAD = 0.3;
+
+    /** امتیاز تقاضایی که هیچ بازه‌ای ندارد. */
+    private const NO_RANGE_SCORE = 25;
+
+    /**
+     * باندهای امتیاز، تا امتیاز هرگز با وضعیت سه‌وضعیتی در تناقض نباشد:
+     * ناسازگار < ۲۵ (بدون بازه) ≤ نامشخص < ۷۰ ≤ مطابق.
+     */
+    private const MISMATCH_MAX = 24;
+
+    private const UNKNOWN_MIN = 25;
+
+    private const UNKNOWN_MAX = 69;
+
+    private const MATCH_MIN = 70;
+
     public static function label(string $status): string
     {
         return self::LABELS[$status] ?? '—';
+    }
+
+    /**
+     * وضعیت، دلیل و امتیاز یک جفت (تقاضا، ملک) در یک فراخوانی.
+     *
+     * @return array{status: string, reason: string, score: int}
+     */
+    public static function evaluate(Demand $demand, Property $property): array
+    {
+        $classification = self::classify($demand, $property);
+
+        return [
+            'status' => $classification['status'],
+            'reason' => $classification['reason'],
+            'score' => self::scoreFor($demand, $property, $classification['status']),
+        ];
+    }
+
+    /**
+     * امتیاز تطبیق یک جفت (تقاضا، ملک) از ۰ تا ۱۰۰.
+     */
+    public static function score(Demand $demand, Property $property): int
+    {
+        return self::evaluate($demand, $property)['score'];
+    }
+
+    /**
+     * آیا این ملک برای این تقاضا «تازه» است؟
+     *
+     * سه شرط هم‌زمان: ملک بعد از تقاضا ثبت شده باشد، در پنجرهٔ FRESH_DAYS
+     * گذشته باشد، و هنوز به تقاضا متصل نشده باشد.
+     */
+    public static function isFresh(Demand $demand, Property $property, bool $connected = false): bool
+    {
+        if ($connected) {
+            return false;
+        }
+
+        $demandAt = $demand->created_at;
+        $propertyAt = $property->created_at;
+
+        if ($demandAt === null || $propertyAt === null) {
+            return false;
+        }
+
+        if ($propertyAt->lessThanOrEqualTo($demandAt)) {
+            return false;
+        }
+
+        return $propertyAt->greaterThanOrEqualTo(now()->subDays(self::FRESH_DAYS));
     }
 
     /**
@@ -162,17 +254,22 @@ final class DemandMatching
     }
 
     /**
-     * آمار سه‌گانهٔ یک تقاضا روی مجموعه‌ای از ملک‌ها.
+     * آمار سه‌گانهٔ یک تقاضا روی مجموعه‌ای از ملک‌ها، به‌همراه شمار «ملک تازه».
      *
      * @param  Collection<int, Property>  $properties
-     * @return array{match: int, unknown: int, mismatch: int, total: int}
+     * @param  list<int>  $connectedIds  شناسهٔ ملک‌هایی که قبلاً به این تقاضا متصل شده‌اند.
+     * @return array{match: int, unknown: int, mismatch: int, total: int, fresh: int}
      */
-    public static function counts(Demand $demand, Collection $properties): array
+    public static function counts(Demand $demand, Collection $properties, array $connectedIds = []): array
     {
-        $counts = [self::MATCH => 0, self::UNKNOWN => 0, self::MISMATCH => 0];
+        $counts = [self::MATCH => 0, self::UNKNOWN => 0, self::MISMATCH => 0, 'fresh' => 0];
 
         foreach ($properties as $property) {
             $counts[self::classify($demand, $property)['status']]++;
+
+            if (self::isFresh($demand, $property, in_array((int) $property->id, $connectedIds, true))) {
+                $counts['fresh']++;
+            }
         }
 
         return $counts + ['total' => $properties->count()];
@@ -182,7 +279,7 @@ final class DemandMatching
      * شمارش برای چند تقاضا با یک کوئری به‌ازای هر گروه (بخش + نوع معامله).
      *
      * @param  Collection<int, Demand>  $demands
-     * @return array<int, array{match: int, unknown: int, mismatch: int, total: int}>
+     * @return array<int, array{match: int, unknown: int, mismatch: int, total: int, fresh: int}>
      */
     public static function summarize(Collection $demands, User $user): array
     {
@@ -199,14 +296,162 @@ final class DemandMatching
                 ->get();
         }
 
+        $connected = self::connectedPropertyIds($demands);
+
         $summary = [];
 
         foreach ($demands as $demand) {
             $properties = $byGroup[$demand->listing_section.'|'.$demand->deal_type] ?? collect();
-            $summary[(int) $demand->id] = self::counts($demand, $properties);
+            $summary[(int) $demand->id] = self::counts(
+                $demand,
+                $properties,
+                $connected[(int) $demand->id] ?? []
+            );
         }
 
         return $summary;
+    }
+
+    /**
+     * ملک‌های متصل به هر تقاضا، در یک کوئری.
+     *
+     * @param  Collection<int, Demand>  $demands
+     * @return array<int, list<int>>
+     */
+    private static function connectedPropertyIds(Collection $demands): array
+    {
+        $ids = $demands->map(static fn (Demand $demand): int => (int) $demand->id)->all();
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $map = [];
+
+        foreach (DemandPropertyMatch::query()->whereIn('demand_id', $ids)->get(['demand_id', 'property_id']) as $match) {
+            $map[(int) $match->demand_id][] = (int) $match->property_id;
+        }
+
+        return $map;
+    }
+
+    /**
+     * امتیاز خام بر اساس وزن‌های هر بُعد، سپس محدودشده به باند وضعیت.
+     */
+    private static function scoreFor(Demand $demand, Property $property, string $status): int
+    {
+        $raw = self::rawScore($demand, $property);
+
+        if ($raw === null) {
+            // تقاضا هیچ بازه‌ای ندارد؛ ارزیابی دستی لازم است.
+            return self::NO_RANGE_SCORE;
+        }
+
+        return match ($status) {
+            self::MATCH => self::clamp($raw, self::MATCH_MIN, 100),
+            self::UNKNOWN => self::clamp($raw, self::UNKNOWN_MIN, self::UNKNOWN_MAX),
+            default => self::clamp($raw, 0, self::MISMATCH_MAX),
+        };
+    }
+
+    /**
+     * میانگین وزنی ضریب هر بُعد؛ null اگر تقاضا هیچ بازه‌ای نداشته باشد.
+     */
+    private static function rawScore(Demand $demand, Property $property): ?float
+    {
+        $isSale = $demand->deal_type === Property::DEAL_SALE;
+        $weights = self::WEIGHTS[$isSale ? Property::DEAL_SALE : Property::DEAL_RENT];
+
+        $sum = 0.0;
+        $total = 0;
+
+        // بودجه (در فروش) یا ودیعه (در رهن).
+        if (self::hasRange($demand->min_price, $demand->max_price)) {
+            $total += $weights['price'] ?? $weights['deposit'];
+            $sum += ($weights['price'] ?? $weights['deposit']) * self::moneyFactor(
+                $isSale ? $property->sale_price : $property->deposit_amount,
+                $demand->min_price,
+                $demand->max_price
+            );
+        }
+
+        if (! $isSale && self::hasRange($demand->min_rent, $demand->max_rent)) {
+            $total += $weights['rent'];
+            $sum += $weights['rent'] * self::moneyFactor(
+                $property->monthly_rent,
+                $demand->min_rent,
+                $demand->max_rent
+            );
+        }
+
+        if (self::hasRange($demand->min_area_sqm, $demand->max_area_sqm)) {
+            $total += $weights['area'];
+            $sum += $weights['area'] * self::areaFactor(
+                $property->area_sqm,
+                $demand->min_area_sqm,
+                $demand->max_area_sqm
+            );
+        }
+
+        return $total === 0 ? null : $sum / $total;
+    }
+
+    /**
+     * ضریب یک بُعد پولی: داخل بازه ۱ در کف تا ۰٫۷ در سقف، ثبت‌نشده ۰٫۳، خارج ۰.
+     *
+     * ارزان‌تر بودن نسبت به سقف بودجه برای خریدار/مستأجر مزیت است، پس هرچه
+     * مبلغ به کف بازه نزدیک‌تر باشد ضریب بالاتر است. وقتی تقاضا فقط کف دارد
+     * (سقفی تعریف نشده) جهت‌داری معنایی ندارد و ضریب کامل است.
+     */
+    private static function moneyFactor(?int $value, mixed $min, mixed $max): float
+    {
+        if ($value === null) {
+            return self::MISSING_FACTOR;
+        }
+
+        $minValue = $min === null ? null : (int) $min;
+        $maxValue = $max === null ? null : (int) $max;
+
+        if (self::outOfRange($value, $minValue, $maxValue)) {
+            return 0.0;
+        }
+
+        if ($maxValue === null) {
+            return 1.0;
+        }
+
+        $floor = $minValue ?? 0;
+        $span = $maxValue - $floor;
+
+        if ($span <= 0) {
+            return 1.0;
+        }
+
+        $ratio = ($value - $floor) / $span;
+        $ratio = max(0.0, min(1.0, $ratio));
+
+        return 1.0 - self::PRICE_SPREAD * $ratio;
+    }
+
+    /**
+     * ضریب متراژ: داخل بازه ۱، ثبت‌نشده ۰٫۳، خارج ۰. متراژ جهت‌دار نیست.
+     */
+    private static function areaFactor(mixed $value, mixed $min, mixed $max): float
+    {
+        if ($value === null) {
+            return self::MISSING_FACTOR;
+        }
+
+        $area = (float) $value;
+        $minValue = $min === null ? null : (float) $min;
+        $maxValue = $max === null ? null : (float) $max;
+
+        return self::outOfRange($area, $minValue, $maxValue) ? 0.0 : 1.0;
+    }
+
+    private static function clamp(float $value, int $min, int $max): int
+    {
+        return max($min, min($max, (int) round($value * 100)));
     }
 
     private static function hasRange(mixed $min, mixed $max): bool

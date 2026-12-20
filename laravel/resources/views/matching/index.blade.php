@@ -34,8 +34,8 @@
 
         <div class="match-overview">
             @foreach ($demands as $demand)
-                @php
-                    $stat = $counts[(int) $demand->id] ?? ['match' => 0, 'unknown' => 0, 'mismatch' => 0, 'total' => 0];
+                    @php
+                    $stat = $counts[(int) $demand->id] ?? ['match' => 0, 'unknown' => 0, 'mismatch' => 0, 'total' => 0, 'fresh' => 0];
                 @endphp
 
                 <article class="overview-card">
@@ -71,6 +71,10 @@
                         <li class="overview-stat overview-stat--mismatch">
                             <span class="overview-stat__value">{{ \App\Support\Digits::formatted($stat['mismatch']) }}</span>
                             <span class="overview-stat__label">ناسازگار</span>
+                        </li>
+                        <li class="overview-stat overview-stat--fresh">
+                            <span class="overview-stat__value">{{ \App\Support\Digits::formatted($stat['fresh'] ?? 0) }}</span>
+                            <span class="overview-stat__label">ملک تازه</span>
                         </li>
                     </ul>
 

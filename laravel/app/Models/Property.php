@@ -147,6 +147,16 @@ class Property extends Model
         return $this->status === self::STATUS_ARCHIVED;
     }
 
+    /**
+     * رکوردهای اتصال دستی این ملک به تقاضاها.
+     *
+     * @return HasMany<DemandPropertyMatch, $this>
+     */
+    public function matches(): HasMany
+    {
+        return $this->hasMany(DemandPropertyMatch::class, 'property_id');
+    }
+
     public function isForSale(): bool
     {
         return $this->deal_type === self::DEAL_SALE;

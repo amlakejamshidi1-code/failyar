@@ -1,5 +1,5 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-018
+current_task: TASK-019
 task_status: done
 current_stage: done
 iteration: 1
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-018.md
+plan_file: 07_TASKS/PLAN-TASK-019.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-018.md
+review_file: 07_TASKS/REVIEW-TASK-019.md
 acceptance_criteria: [18/18]
-test_evidence: "2026-12-20 TASK-018 full suite re-run on a copy of database.sqlite: 528 tests / 1984 assertions EXIT=0 (TASK-017 baseline 503/1888). CustomerMergeTest 24/89, CustomerRestoreTest 13/47, Unit suite 76/230. pint --test on the 7 changed files passed. migrate: Nothing to migrate (merged_into_id applied). Real Chrome + CDP: full merge flow on customers 31/32 passed, no horizontal overflow at 1440/390, merged record not restorable; two documented script artifacts in REVIEW-TASK-018.md section 5."
+test_evidence: "2026-12-20 TASK-019: full suite 553 tests / 2063 assertions EXIT=0 (TASK-018 baseline 528/1984; +25 tests). PropertyMatchingTest 14/58, DemandMatchingScoreTest 11 + DemandMatchingTest 12 = 23/58. pint --test on changed PHP files passed. Real Chrome + CDP on /tmp copy: 24 passed / 0 failed — live connect from reverse card, fresh count 2→1 after connect, DELETE form swap, no overflow at 1440/390, no console errors."
 updated_at: 2026-12-20

@@ -270,10 +270,24 @@
                     <h2 class="side-card__title" id="match-title">تطبیق با تقاضا</h2>
                     <span class="side-card__icon" aria-hidden="true"><x-icon name="matching" :size="18" /></span>
                 </div>
-                <p class="empty-state">پس از فعال‌شدن ماژول درخواست‌ها، تقاضاهای منطبق با این فایل اینجا نمایش داده می‌شوند.</p>
-                <button class="btn btn--secondary btn--block" type="button" disabled title="پس از فعال‌شدن ماژول تقاضا در دسترس می‌شود">
+                @if ($matchingSummary['total'] === 0)
+                    <p class="empty-state">هنوز تقاضای فعالی در همین بخش و نوع معامله ثبت نشده است.</p>
+                @else
+                    <p class="empty-state">
+                        {{ \App\Support\Digits::formatted($matchingSummary['match']) }} تقاضای سازگار از
+                        {{ \App\Support\Digits::formatted($matchingSummary['total']) }} تقاضای هم‌بخش.
+                        @if ($matchingSummary['fresh'] > 0)
+                            <br>
+                            <span class="side-card__fresh">
+                                {{ \App\Support\Digits::formatted($matchingSummary['fresh']) }} تقاضا این ملک را تازه می‌بیند.
+                            </span>
+                        @endif
+                    </p>
+                @endif
+                <a class="btn btn--secondary btn--block" href="{{ route('properties.matching', $property) }}">
+                    <x-icon name="matching" :size="16" />
                     مشاهدهٔ تطبیق
-                </button>
+                </a>
             </section>
         </aside>
     </div>

@@ -38,6 +38,14 @@ class PropertyPolicy
         return $this->canManage($user, $property);
     }
 
+    /**
+     * مشاهدهٔ صفحهٔ تطبیق معکوس همان قاعدهٔ مشاهدهٔ ملک است.
+     */
+    public function matching(User $user, Property $property): bool
+    {
+        return $this->canAccess($user, $property);
+    }
+
     public function restore(User $user, Property $property): bool
     {
         return $this->canManage($user, $property);

@@ -1,6 +1,82 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
+TASK-019 — **Done (PASS)**
+
+## عنوان
+تطبیق معکوس (ملک ← تقاضا)، امتیازدهی ۰–۱۰۰ و نشان «ملک تازه» — گام ۸
+
+## وضعیت
+**تکمیل‌شده — PASS دور ۱ (۲۰۲۶-۱۲-۲۰).**
+> ۵۵۳ تست / ۲۰۶۳ assert، EXIT=0 (پایه ۵۲۸/۱۹۸۴ — ۲۵ آزمون تازه، هیچ آزمونی حذف یا تضعیف نشد). `pint --test` روی فایل‌های تغییرکرده پاس. گزارش: `07_TASKS/REVIEW-TASK-019.md`؛ پلن: `07_TASKS/PLAN-TASK-019.md`؛ تصمیم ۵۶.
+> بررسی مرورگر واقعی (Chrome headless + CDP) روی کپی `/tmp/crm-019-browser.sqlite`: **۲۴ بررسی پاس / ۰ خطا** — اتصال واقعی از جهت معکوس، کاهش شمارش تازه از ۲ به ۱، تبدیل کارت به فرم قطع اتصال، `overflow:false` در ۱۴۴۰ و ۳۹۰، بدون خطای کنسول.
+> مستقر نشده است؛ این وظیفه فقط لوکال و آزمون‌شده است.
+
+## هدف
+مشاور از روی صفحهٔ ملک ببیند کدام تقاضاهای فعال با آن سازگارند، هر نتیجه امتیازی از ۱۰۰ بگیرد و بر همان اساس مرتب شود، و ملکی که پس از ثبت تقاضا اضافه شده با نشان «ملک تازه» مشخص شود — بدون اتصال خودکار و بدون تغییر قواعد جداسازی آژانس.
+
+## منابع
+- `07_TASKS/PLAN-TASK-019.md` — پلن و ۱۸ معیار پذیرش (پاسخ چهار سؤال تأیید در همین فایل)
+- `07_TASKS/REVIEW-TASK-019.md` — گزارش بازبینی
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۶ (این وظیفه)، تصمیم ۴۰ (قواعد تطبیق و عدم ذخیرهٔ وضعیت)، تصمیم ۳۹ (نمای کلی)، تصمیم ۱۵ (دامنهٔ دسترسی)
+
+## تصمیم‌های تأییدشدهٔ کاربر
+- **جهت‌داری امتیاز:** بله — هرچه به کف بازه نزدیک‌تر، ضریب بالاتر (۱ در کف تا ۰٫۷ در سقف).
+- **وزن‌ها:** فروش قیمت ۶۰ / متراژ ۴۰؛ رهن و اجاره ودیعه ۳۵ / اجارهٔ ماهانه ۳۵ / متراژ ۴۰.
+- **پنجرهٔ تازه:** ۷ روز، ثابت نام‌دار `FRESH_DAYS`.
+- **دامنهٔ اعلان:** فقط درون‌برنامه‌ای (نشان، شمارش، کارت کناری). مرکز اعلان و پیامک/ایمیل خارج از دامنه، وظیفهٔ جدا.
+- **هم‌ترازی مستندات:** `REQUIREMENTS.md` و `FEATURES.md` در همین وظیفه اصلاح شدند.
+
+## چه ساخته شد
+| فایل | نقش |
+|---|---|
+| `laravel/app/Support/DemandMatching.php` | `evaluate()` (وضعیت + دلیل + امتیاز)، `score()`، `isFresh()`، `FRESH_DAYS = 7`، جدول وزن‌ها، باندهای وضعیت، `counts(..., $connectedIds)`، `summarize()` با یک کوئری اتصال |
+| `laravel/app/Support/PropertyMatching.php` (جدید) | نامزدهای معکوس (`visibleTo()->active()` هم‌بخش و هم‌نوع، سقف ۲۰۰)، ساخت کارت، شمارش، فیلترهای هم‌پوشانی بازه |
+| `laravel/app/Http/Controllers/PropertyMatchingController.php` (جدید) | `show` با مجوز `matching`، فیلتر محدوده/قیمت/متراژ، صفحه‌بندی ۲۴ |
+| `laravel/app/Http/Controllers/DemandMatchingController.php` | امتیاز و تازگی روی کارت‌ها، مرتب‌سازی امتیاز نزولی، پاس‌دادن `connectedIds` به `counts()` (رفع نقص شمارش تازه) |
+| `laravel/app/Http/Controllers/PropertyController.php` | `matchingSummary` برای کارت کناری |
+| `laravel/app/Policies/PropertyPolicy.php` | `matching()` |
+| `laravel/app/Models/Property.php` | رابطهٔ `matches()` |
+| `laravel/routes/web.php` | `GET /properties/{property}/matching` با نام `properties.matching` |
+| `laravel/resources/views/properties/matching.blade.php` (جدید) | صفحهٔ معکوس: خلاصهٔ ملک، راهنما، فیلتر، شبکه، صفحه‌بندی |
+| `laravel/resources/views/properties/partials/_demand_match_card.blade.php` (جدید) | کارت تقاضا: پیل امتیاز، نشان «ملک تازه»، مشتری، دلیل، اتصال/قطع اتصال/غیرفعال |
+| `laravel/resources/views/properties/show.blade.php` | کارت کناری زندهٔ «تطبیق با تقاضا» |
+| `laravel/resources/views/demands/matching.blade.php` | پیل امتیاز، نشان «ملک تازه»، شمارندهٔ تازه در راهنما |
+| `laravel/resources/views/matching/index.blade.php` | چهارمین آمار «ملک تازه» |
+| `laravel/public/css/app.css` | فقط افزودن: `.match-score`، `.match-fresh-badge`، `.match-card__client`، `.side-card__fresh`، `.overview-stat--fresh` |
+| `laravel/tests/Unit/DemandMatchingScoreTest.php` (جدید) | ۱۱ آزمون فرمول و جهت‌داری و باندها |
+| `laravel/tests/Feature/Properties/PropertyMatchingTest.php` (جدید) | ۱۴ آزمون صفحهٔ معکوس، مجوز، جداسازی آژانس، اتصال، تازگی |
+
+## شاهد پذیرش
+| معیار | شاهد |
+|---|---|
+| ۱. کارت کناری زنده و شمارش واقعی | ✅ `test_property_detail_side_card_shows_real_counts_and_live_link` + مرورگر: «۳ تقاضای سازگار از ۳ تقاضای هم‌بخش» |
+| ۲. فقط تقاضای فعال همان آژانس/بخش/نوع | ✅ `test_reverse_page_lists_only_active_demands_of_same_agency_section_and_deal` |
+| ۳. تقارن دو جهت | ✅ `test_same_pair_yields_same_status_and_score_in_both_directions` (همان `evaluate()`) |
+| ۴. امتیاز + دلیل سه‌وضعیتی | ✅ `.match-score` + `.match-card__reason`؛ مرورگر: پیل ۹۴/۸۸/۷۸ |
+| ۵. بدون بازه = ۲۵ | ✅ `test_demand_without_any_range_scores_25` |
+| ۶. ارزان‌تر امتیاز بالاتر | ✅ `test_cheaper_property_scores_higher_within_same_range` + `test_rent_floor_is_100_and_cap_81` |
+| ۷. ترتیب نزولی و نبود تناقض | ✅ `test_results_are_ordered_by_score_descending` + `test_status_and_score_never_contradict` |
+| ۸–۹. سه شرط تازگی | ✅ `test_fresh_badge_appears_for_newer_property_and_hides_when_connected` + `..._is_absent_for_older_property_and_for_property_older_than_window`؛ مرورگر: شمارش ۲→۱ پس از اتصال |
+| ۱۰. شمارش تازه در `/matching` | ✅ `test_overview_shows_fresh_count_next_to_three_way_stats` |
+| ۱۱–۱۲. اتصال معکوس و ردهای آن | ✅ `test_connect_from_reverse_page_creates_match_with_agency_and_user` + `test_reverse_page_connect_rejects_duplicate_closed_archived_and_mismatch` |
+| ۱۳–۱۶. جداسازی آژانس، ۴۰۴، `ACCESS_OWN`، مهمان | ✅ سه آزمون اختصاصی |
+| ۱۷. کل مجموعه سبز | ✅ ۵۵۳ تست / ۲۰۶۳ assert، EXIT=0 |
+| ۱۸. مرورگر واقعی ۱۴۴۰/۳۹۰ | ✅ ۲۴ بررسی پاس، `overflow:false`، `consoleErrors:[]` |
+
+## نکات باز
+- مرکز اعلان درون‌برنامه‌ای (زنگ سرصفحه، جدول `notifications`، وضعیت خوانده‌شده) و کانال پیامکی/ایمیلی ساخته نشدند؛ در بک‌لاگ به‌عنوان وظیفهٔ جدا ثبت شد.
+- استقرار روی `failyar.ir` انجام نشده؛ بدون migration است و فقط فایل‌ها همراه استقرار بعدی می‌روند.
+- سقف ۲۰۰ نامزد پیش از صفحه‌بندی؛ برای آژانس‌های بزرگ‌تر باید به کوئری صفحه‌بندی‌شده منتقل شود.
+
+## گام بعدی
+وظیفه **تمام شد** (PASS). از `07_TASKS/NEXT-ACTIONS.md`: گام ۹ (آیتم‌های کوچک UX) یا گام ۴ (آژانس خودت به‌عنوان مشتری صفر — واردکردن دادهٔ واقعی).
+
+---
+
+# وظیفهٔ قبلی
+
+## شناسه
 TASK-018 — **Done (PASS)**
 
 ## عنوان

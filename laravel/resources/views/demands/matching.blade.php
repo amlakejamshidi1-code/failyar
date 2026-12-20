@@ -110,6 +110,11 @@
                 ناسازگار
                 <strong>{{ \App\Support\Digits::formatted($counts['mismatch']) }}</strong>
             </li>
+            <li class="match-legend__item match-legend__item--fresh">
+                <span class="match-legend__dot"></span>
+                ملک تازه
+                <strong data-fresh-count>{{ \App\Support\Digits::formatted($counts['fresh'] ?? 0) }}</strong>
+            </li>
         </ul>
 
         <div class="match-toolbar__filters">
@@ -185,6 +190,10 @@
                     <div class="match-card__cover">
                         <span class="match-card__code" dir="ltr">{{ $property->code }}</span>
 
+                        <span class="match-score" title="امتیاز تطبیق از ۱۰۰">
+                            {{ \App\Support\Digits::formatted($card['score']) }}
+                        </span>
+
                         <span class="match-card__home" aria-hidden="true">
                             <x-icon name="home" :size="42" />
                         </span>
@@ -192,6 +201,12 @@
                         <span class="match-pill match-pill--{{ $status }}">
                             {{ \App\Support\DemandMatching::label($status) }}
                         </span>
+
+                        @if ($card['fresh'])
+                            <span class="match-fresh-badge" title="این ملک بعد از ثبت تقاضا اضافه شده است">
+                                ملک تازه
+                            </span>
+                        @endif
                     </div>
 
                     <div class="match-card__body">

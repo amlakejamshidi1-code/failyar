@@ -4633,7 +4633,7 @@ button.gallery__tile {
 
 .overview-card__stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 10px 0;
@@ -4670,6 +4670,79 @@ button.gallery__tile {
 .overview-stat__label {
   font-size: 11px;
   color: var(--color-muted);
+}
+
+.overview-stat--fresh {
+  background-color: #f0fdf4;
+}
+
+.overview-stat--fresh .overview-stat__value {
+  color: var(--color-primary-dark);
+}
+
+/* --- امتیاز و نشان تازهٔ تطبیق (TASK-019) --- */
+
+.match-legend__item--fresh .match-legend__dot {
+  background-color: var(--color-primary);
+}
+
+.match-score {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 9px;
+  z-index: 1;
+  min-width: 30px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  color: #334155;
+  background-color: rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+}
+
+.match-card--match .match-score {
+  color: #fff;
+  background-color: rgba(77, 124, 15, 0.9);
+}
+
+.match-card--mismatch .match-score {
+  color: #64748b;
+}
+
+.match-fresh-badge {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 9px;
+  z-index: 1;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #14532d;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(77, 124, 15, 0.35);
+  border-radius: 999px;
+}
+
+.match-card__client {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 19px;
+  font-weight: 700;
+  color: rgba(51, 65, 85, 0.6);
+  background-color: rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+}
+
+.side-card__fresh {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
 }
 
 .overview-card__footer {

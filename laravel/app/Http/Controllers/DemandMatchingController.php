@@ -11,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DemandMatchingController extends Controller
@@ -36,28 +37,31 @@ class DemandMatchingController extends Controller
             ->when(! $includeArchived, fn ($query) => $query->active())
             ->get();
 
-        $counts = DemandMatching::counts($demand, $candidates);
-
         $connectedIds = $demand->matches()
             ->pluck('property_id')
             ->map(static fn ($id): int => (int) $id)
             ->all();
 
+        $counts = DemandMatching::counts($demand, $candidates, $connectedIds);
+
         $cards = $candidates
             ->map(function (Property $property) use ($demand, $connectedIds): array {
-                $classification = DemandMatching::classify($demand, $property);
+                $evaluation = DemandMatching::evaluate($demand, $property);
+                $connected = in_array((int) $property->id, $connectedIds, true);
 
                 return [
                     'property' => $property,
-                    'status' => $classification['status'],
-                    'reason' => $classification['reason'],
-                    'connected' => in_array((int) $property->id, $connectedIds, true),
+                    'status' => $evaluation['status'],
+                    'reason' => $evaluation['reason'],
+                    'score' => $evaluation['score'],
+                    'connected' => $connected,
+                    'fresh' => DemandMatching::isFresh($demand, $property, $connected),
                 ];
             })
             ->filter(fn (array $card): bool => $this->passesFilters($card['property'], $areaFilter, $priceKey, $sizeKey))
             ->sortBy(fn (array $card): string => sprintf(
-                '%d-%012d',
-                DemandMatching::SORT_ORDER[$card['status']] ?? 9,
+                '%03d-%012d',
+                999 - $card['score'],
                 9_999_999_999_999 - (int) $card['property']->created_at?->timestamp
             ))
             ->values();
@@ -163,7 +167,7 @@ class DemandMatchingController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Property>  $candidates
+     * @param  Collection<int, Property>  $candidates
      * @return list<string>
      */
     private function areaOptions($candidates): array

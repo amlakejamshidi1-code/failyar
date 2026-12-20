@@ -14,6 +14,7 @@ use App\Support\AmenityGroups;
 use App\Support\PropertyCode;
 use App\Support\PropertyFilters;
 use App\Support\PropertyImagePaths;
+use App\Support\PropertyMatching;
 use App\Support\PropertyOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,7 +94,7 @@ class PropertyController extends Controller
             ->with('status', 'ملک با کد '.$property->code.' ثبت شد.');
     }
 
-    public function show(Property $property): View
+    public function show(Request $request, Property $property): View
     {
         $this->authorize('view', $property);
 
@@ -101,6 +102,7 @@ class PropertyController extends Controller
 
         return view('properties.show', [
             'property' => $property,
+            'matchingSummary' => PropertyMatching::summary($property, $request->user()),
         ]);
     }
 

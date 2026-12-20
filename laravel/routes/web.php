@@ -18,6 +18,7 @@ use App\Http\Controllers\PropertyArchiveController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyImageController;
 use App\Http\Controllers\PropertyImagePendingController;
+use App\Http\Controllers\PropertyMatchingController;
 use App\Http\Controllers\Settings\AgencyController;
 use App\Http\Controllers\Settings\AmenityController;
 use App\Http\Controllers\Settings\TagController;
@@ -82,6 +83,10 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::resource('properties', PropertyController::class)
         ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
         ->parameters(['properties' => 'property']);
+
+    // تطبیق معکوس: از ملک به تقاضاهای سازگار (TASK-019).
+    Route::get('/properties/{property}/matching', [PropertyMatchingController::class, 'show'])
+        ->name('properties.matching');
 
     Route::patch('/properties/{property}/archive', [PropertyArchiveController::class, 'archive'])
         ->name('properties.archive');
