@@ -244,6 +244,41 @@ class DemandMatchingTest extends TestCase
         $response->assertSee('مشاهدهٔ تطبیق');
     }
 
+    /** @test */
+    public function test_overview_filter_keeps_only_demands_with_a_compatible_property(): void
+    {
+        $matched = $this->makeDemand();
+        $unmatched = $this->makeDemand([
+            'customer_id' => Customer::factory()->forAgency($this->agency->id)
+                ->buyer()->create(['name' => 'مشتری بدون کاندید'])->id,
+            'min_price' => 20_000_000_000,
+            'max_price' => 30_000_000_000,
+        ]);
+        $this->makeProperty(['sale_price' => 4_000_000_000, 'area_sqm' => 100]);
+
+        $response = $this->actingAs($this->manager)
+            ->get(route('matching.index', ['compatible' => 1]));
+
+        $response->assertOk();
+        $response->assertSee('فقط تقاضاهای دارای ملک سازگار');
+        $response->assertSee($matched->customer->name);
+        $response->assertDontSee($unmatched->customer->name);
+    }
+
+    /** @test */
+    public function test_overview_filter_ignores_demands_with_only_unknown_properties(): void
+    {
+        $demand = $this->makeDemand();
+        $this->makeProperty(['sale_price' => null, 'area_sqm' => 100]);
+
+        $response = $this->actingAs($this->manager)
+            ->get(route('matching.index', ['compatible' => 1]));
+
+        $response->assertOk();
+        $response->assertSee('تقاضایی با ملک سازگار پیدا نشد.');
+        $response->assertDontSee($demand->customer->name);
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      */

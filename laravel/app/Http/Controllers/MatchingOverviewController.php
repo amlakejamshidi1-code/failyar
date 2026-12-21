@@ -20,6 +20,7 @@ class MatchingOverviewController extends Controller
         $this->authorize('viewAny', Demand::class);
 
         $user = $request->user();
+        $onlyCompatible = $request->boolean('compatible');
 
         $demands = Demand::query()
             ->visibleTo($user)
@@ -29,9 +30,19 @@ class MatchingOverviewController extends Controller
             ->limit(100)
             ->get();
 
+        $counts = DemandMatching::summarize($demands, $user);
+
+        if ($onlyCompatible) {
+            // «سازگار» یعنی حداقل یک ملک با وضعیت match؛ unknown شامل نمی‌شود.
+            $demands = $demands
+                ->filter(static fn (Demand $demand): bool => ($counts[(int) $demand->id]['match'] ?? 0) > 0)
+                ->values();
+        }
+
         return view('matching.index', [
             'demands' => $demands,
-            'counts' => DemandMatching::summarize($demands, $user),
+            'counts' => $counts,
+            'onlyCompatible' => $onlyCompatible,
         ]);
     }
 }

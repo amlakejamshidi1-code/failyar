@@ -157,6 +157,66 @@ class AmenitySettingsTest extends TestCase
         $this->assertSame(1, $third->refresh()->sort_order);
     }
 
+    public function test_manager_can_save_a_dragged_sort_order(): void
+    {
+        $first = Amenity::factory()->for($this->agency)->create(['name' => 'اول', 'sort_order' => 0]);
+        $second = Amenity::factory()->for($this->agency)->create(['name' => 'دوم', 'sort_order' => 1]);
+        $third = Amenity::factory()->for($this->agency)->create(['name' => 'سوم', 'sort_order' => 2]);
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.amenities.sort'), [
+                'ids' => [$third->id, $first->id, $second->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame(0, $third->refresh()->sort_order);
+        $this->assertSame(1, $first->refresh()->sort_order);
+        $this->assertSame(2, $second->refresh()->sort_order);
+
+        $this->actingAs($this->manager)
+            ->get(route('settings.amenities.index'))
+            ->assertSeeInOrder(['سوم', 'اول', 'دوم']);
+    }
+
+    public function test_sort_rejects_incomplete_duplicate_or_foreign_ids(): void
+    {
+        $first = Amenity::factory()->for($this->agency)->create(['sort_order' => 0]);
+        $second = Amenity::factory()->for($this->agency)->create(['sort_order' => 1]);
+        $foreign = Amenity::factory()->for($this->createAgency())->create(['sort_order' => 0]);
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.amenities.sort'), ['ids' => [$second->id]])
+            ->assertNotFound();
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.amenities.sort'), ['ids' => [$second->id, $second->id]])
+            ->assertSessionHasErrors('ids.0');
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.amenities.sort'), ['ids' => [$second->id, $foreign->id]])
+            ->assertNotFound();
+
+        $this->assertSame(0, $first->refresh()->sort_order);
+        $this->assertSame(1, $second->refresh()->sort_order);
+        $this->assertSame(0, $foreign->refresh()->sort_order);
+    }
+
+    public function test_agents_and_guests_cannot_reorder_amenities(): void
+    {
+        $amenity = Amenity::factory()->for($this->agency)->create(['sort_order' => 0]);
+        $agent = $this->createUser($this->agency, ['role' => User::ROLE_AGENT]);
+
+        $this->actingAs($agent)
+            ->post(route('settings.amenities.sort'), ['ids' => [$amenity->id]])
+            ->assertForbidden();
+
+        auth()->logout();
+
+        $this->post(route('settings.amenities.sort'), ['ids' => [$amenity->id]])
+            ->assertRedirect('/login');
+    }
+
     public function test_destroying_an_amenity_detaches_it_from_properties(): void
     {
         $amenity = Amenity::factory()->for($this->agency)->create();

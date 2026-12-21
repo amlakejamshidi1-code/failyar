@@ -5,6 +5,8 @@ namespace Tests\Feature\Demands;
 use App\Models\Agency;
 use App\Models\Customer;
 use App\Models\Demand;
+use App\Models\DemandPropertyMatch;
+use App\Models\Property;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -295,6 +297,76 @@ class DemandTest extends TestCase
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('demands.index'))->assertRedirect(route('login'));
+    }
+
+    /** @test */
+    public function test_card_shows_connected_property_count_only_when_above_zero(): void
+    {
+        $connected = $this->makeDemand();
+        $this->makeDemand([
+            'customer_id' => Customer::factory()->forAgency($this->agency->id)->buyer()->create(['name' => 'مشتری بی‌اتصال'])->id,
+        ]);
+
+        $this->connectProperty($connected, 2);
+
+        $response = $this->actingAs($this->manager)->get(route('demands.index'));
+
+        $response->assertOk();
+        $response->assertSee('۲ ملک متصل');
+        $response->assertSee(route('demands.matching', $connected), false);
+        $response->assertDontSee('۰ ملک متصل');
+
+        // فقط کارت تقاضای متصل ردیف «اتصال» دارد، نه هر دو کارت.
+        $this->assertSame(1, substr_count($response->getContent(), 'ملک متصل'));
+    }
+
+    /** @test */
+    public function test_archived_demand_shows_connected_count_without_a_dead_link(): void
+    {
+        $demand = $this->makeDemand();
+        $this->connectProperty($demand, 1);
+        $demand->delete();
+
+        $response = $this->actingAs($this->manager)->get(route('demands.index', ['archived' => 1]));
+
+        $response->assertOk();
+        $response->assertSee('۱ ملک متصل');
+        $response->assertDontSee(route('demands.matching', $demand), false);
+    }
+
+    /** @test */
+    public function test_customer_detail_demand_tab_shows_connected_count(): void
+    {
+        $demand = $this->makeDemand();
+        $this->connectProperty($demand, 3);
+
+        $response = $this->actingAs($this->manager)->get(route('customers.show', $this->customer1));
+
+        $response->assertOk();
+        $response->assertSee('۳ ملک متصل');
+    }
+
+    /**
+     * چند ملک هم‌بخش و هم‌نوع را به تقاضا متصل می‌کند.
+     */
+    private function connectProperty(Demand $demand, int $count): void
+    {
+        $properties = Property::factory()
+            ->count($count)
+            ->forAgency($this->agency->id)
+            ->create([
+                'listing_section' => $demand->listing_section,
+                'deal_type' => $demand->deal_type,
+            ]);
+
+        foreach ($properties as $property) {
+            $match = new DemandPropertyMatch;
+            $match->agency_id = $this->agency->id;
+            $match->demand_id = $demand->id;
+            $match->property_id = $property->id;
+            $match->connected_by_user_id = $this->agent1->id;
+            $match->save();
+        }
     }
 
     /**

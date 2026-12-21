@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AmenityRequest;
 use App\Models\Amenity;
 use App\Support\AmenityGroups;
+use App\Support\SortOrder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -122,6 +123,35 @@ class AmenityController extends Controller
                 Amenity::query()->whereKey($id)->update(['sort_order' => $position]);
             }
         });
+
+        return back()->with('status', 'ترتیب امکانات ذخیره شد.');
+    }
+
+    /**
+     * بازنویسی کامل ترتیب از فهرست کشیدنی.
+     *
+     * payload باید دقیقاً همان مجموعهٔ شناسه‌های آژانس باشد؛ مجموعهٔ ناقص،
+     * تکراری یا دارای شناسهٔ آژانس دیگر رد می‌شود تا ترتیب نیمه‌کاره ذخیره نشود.
+     */
+    public function sort(Request $request): RedirectResponse
+    {
+        $this->authorize('reorder', Amenity::class);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        /** @var list<int> $ids */
+        $ids = array_map(static fn (mixed $id): int => (int) $id, $data['ids']);
+
+        $existing = Amenity::query()->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+
+        if (! SortOrder::matchesSet($ids, $existing)) {
+            abort(404);
+        }
+
+        SortOrder::persist(Amenity::class, $ids);
 
         return back()->with('status', 'ترتیب امکانات ذخیره شد.');
     }

@@ -213,6 +213,8 @@ class CustomerController extends Controller
         $demands = Demand::query()
             ->visibleTo($request->user())
             ->where('customer_id', $customer->id)
+            // همان کارت تقاضای فهرست اینجا هم رندر می‌شود؛ شمارش اتصال باید بیاید.
+            ->withCount('matches')
             ->latest()
             ->get();
 

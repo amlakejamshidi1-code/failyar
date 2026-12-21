@@ -114,6 +114,66 @@ class TagSettingsTest extends TestCase
         $this->assertSame(0, $second->refresh()->sort_order);
     }
 
+    public function test_manager_can_save_a_dragged_sort_order(): void
+    {
+        $first = Tag::factory()->for($this->agency)->create(['name' => 'اول', 'sort_order' => 0]);
+        $second = Tag::factory()->for($this->agency)->create(['name' => 'دوم', 'sort_order' => 1]);
+        $third = Tag::factory()->for($this->agency)->create(['name' => 'سوم', 'sort_order' => 2]);
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.tags.sort'), [
+                'ids' => [$second->id, $third->id, $first->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame(0, $second->refresh()->sort_order);
+        $this->assertSame(1, $third->refresh()->sort_order);
+        $this->assertSame(2, $first->refresh()->sort_order);
+
+        $this->actingAs($this->manager)
+            ->get(route('settings.tags.index'))
+            ->assertSeeInOrder(['دوم', 'سوم', 'اول']);
+    }
+
+    public function test_sort_rejects_incomplete_duplicate_or_foreign_ids(): void
+    {
+        $first = Tag::factory()->for($this->agency)->create(['sort_order' => 0]);
+        $second = Tag::factory()->for($this->agency)->create(['sort_order' => 1]);
+        $foreign = Tag::factory()->for($this->createAgency())->create(['sort_order' => 0]);
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.tags.sort'), ['ids' => [$second->id]])
+            ->assertNotFound();
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.tags.sort'), ['ids' => [$second->id, $second->id]])
+            ->assertSessionHasErrors('ids.0');
+
+        $this->actingAs($this->manager)
+            ->post(route('settings.tags.sort'), ['ids' => [$second->id, $foreign->id]])
+            ->assertNotFound();
+
+        $this->assertSame(0, $first->refresh()->sort_order);
+        $this->assertSame(1, $second->refresh()->sort_order);
+        $this->assertSame(0, $foreign->refresh()->sort_order);
+    }
+
+    public function test_agents_and_guests_cannot_reorder_tags(): void
+    {
+        $tag = Tag::factory()->for($this->agency)->create(['sort_order' => 0]);
+        $agent = $this->createUser($this->agency, ['role' => User::ROLE_AGENT]);
+
+        $this->actingAs($agent)
+            ->post(route('settings.tags.sort'), ['ids' => [$tag->id]])
+            ->assertForbidden();
+
+        auth()->logout();
+
+        $this->post(route('settings.tags.sort'), ['ids' => [$tag->id]])
+            ->assertRedirect('/login');
+    }
+
     public function test_destroying_a_tag_detaches_it_from_properties(): void
     {
         $tag = Tag::factory()->for($this->agency)->create();

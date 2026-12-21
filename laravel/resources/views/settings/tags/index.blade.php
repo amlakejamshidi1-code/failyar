@@ -37,9 +37,23 @@
             </a>
         </div>
     @else
-        <div class="settings-list">
+        <p class="settings-sort-hint" data-sort-hint hidden>
+            <x-icon name="grip" :size="16" />
+            برای تغییر ترتیب، دستهٔ کنار هر ردیف را بکشید؛ دکمه‌های بالا و پایین هم کار می‌کنند.
+        </p>
+
+        <div class="settings-list" data-sortable data-sort-endpoint="{{ route('settings.tags.sort') }}">
             @foreach ($tags as $tag)
-                <article class="settings-row{{ $tag->is_active ? '' : ' settings-row--inactive' }}">
+                <article class="settings-row{{ $tag->is_active ? '' : ' settings-row--inactive' }}" data-sort-id="{{ $tag->id }}">
+                    <button
+                        type="button"
+                        class="settings-row__handle"
+                        draggable="true"
+                        data-sort-handle
+                        aria-label="جابه‌جایی {{ $tag->name }} با کشیدن"
+                    >
+                        <x-icon name="grip" :size="16" />
+                    </button>
                     <div class="settings-row__main">
                         <span class="settings-row__name">{{ $tag->name }}</span>
                         @if ($tag->is_active)
@@ -107,4 +121,5 @@
 
 @push('scripts')
     <script src="{{ \App\Support\Assets::url('js/properties.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/settings-sort.js') }}" defer></script>
 @endpush

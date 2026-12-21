@@ -28,24 +28,38 @@
                 @endforeach
             </div>
 
-            <label class="sr-only" for="tag-input">افزودن برچسب</label>
-            <input
-                class="form-input tag-field__input"
-                id="tag-input"
-                type="text"
-                list="tag-options"
-                placeholder="نام برچسب را بنویسید و Enter بزنید…"
-                autocomplete="off"
-                data-tag-input
-            >
+            <div class="tag-field__combo">
+                <label class="sr-only" for="tag-input">افزودن برچسب</label>
+                <input
+                    class="form-input tag-field__input"
+                    id="tag-input"
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="tag-options"
+                    placeholder="نام برچسب را بنویسید…"
+                    autocomplete="off"
+                    data-tag-input
+                >
 
-            <datalist id="tag-options">
-                @foreach ($tags as $tag)
-                    <option value="{{ $tag->name }}"></option>
-                @endforeach
-            </datalist>
+                <ul
+                    class="tag-field__options"
+                    id="tag-options"
+                    role="listbox"
+                    aria-label="پیشنهاد برچسب"
+                    data-tag-options
+                    hidden
+                >
+                    @foreach ($tags as $tag)
+                        @if (! in_array((int) $tag->id, $selectedTagIds, true))
+                            <li role="option" id="tag-option-{{ $tag->id }}" data-tag-option="{{ $tag->id }}">{{ $tag->name }}</li>
+                        @endif
+                    @endforeach
+                </ul>
+            </div>
 
-            <p class="form-hint">با Enter یا کاما برچسب را اضافه کنید؛ برای حذف روی × بزنید. حداکثر ۱۰ برچسب.</p>
+            <p class="form-hint">با تایپ، گزینه‌ها فیلتر می‌شوند؛ با Enter یا کاما برچسب را اضافه کنید و برای حذف روی × بزنید. حداکثر ۱۰ برچسب.</p>
             <p class="form-error" data-tag-limit hidden>حداکثر ۱۰ برچسب برای هر ملک مجاز است.</p>
 
             <script type="application/json" data-tag-data>@json($tagOptions)</script>

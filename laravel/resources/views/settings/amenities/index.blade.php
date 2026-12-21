@@ -37,9 +37,23 @@
             </a>
         </div>
     @else
-        <div class="settings-list">
+        <p class="settings-sort-hint" data-sort-hint hidden>
+            <x-icon name="grip" :size="16" />
+            برای تغییر ترتیب، دستهٔ کنار هر ردیف را بکشید؛ دکمه‌های بالا و پایین هم کار می‌کنند.
+        </p>
+
+        <div class="settings-list" data-sortable data-sort-endpoint="{{ route('settings.amenities.sort') }}">
             @foreach ($amenities as $amenity)
-                <article class="settings-row{{ $amenity->is_active ? '' : ' settings-row--inactive' }}">
+                <article class="settings-row{{ $amenity->is_active ? '' : ' settings-row--inactive' }}" data-sort-id="{{ $amenity->id }}">
+                    <button
+                        type="button"
+                        class="settings-row__handle"
+                        draggable="true"
+                        data-sort-handle
+                        aria-label="جابه‌جایی {{ $amenity->name }} با کشیدن"
+                    >
+                        <x-icon name="grip" :size="16" />
+                    </button>
                     <div class="settings-row__main">
                         <span class="settings-row__name">{{ $amenity->name }}</span>
                         <span class="badge badge--outline">{{ \App\Support\AmenityGroups::label($amenity->group) }}</span>
@@ -108,4 +122,5 @@
 
 @push('scripts')
     <script src="{{ \App\Support\Assets::url('js/properties.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/settings-sort.js') }}" defer></script>
 @endpush

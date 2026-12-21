@@ -111,12 +111,16 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
             ->name('amenities.toggle');
         Route::post('/amenities/reorder', [AmenityController::class, 'reorder'])
             ->name('amenities.reorder');
+        Route::post('/amenities/sort', [AmenityController::class, 'sort'])
+            ->name('amenities.sort');
 
         Route::resource('tags', TagController::class)->except(['show']);
         Route::patch('/tags/{tag}/toggle', [TagController::class, 'toggle'])
             ->name('tags.toggle');
         Route::post('/tags/reorder', [TagController::class, 'reorder'])
             ->name('tags.reorder');
+        Route::post('/tags/sort', [TagController::class, 'sort'])
+            ->name('tags.sort');
     });
 
     // مشتریان

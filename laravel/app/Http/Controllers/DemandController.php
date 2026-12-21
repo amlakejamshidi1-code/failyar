@@ -29,10 +29,13 @@ class DemandController extends Controller
 
         // رابطهٔ مشتری با withTrashed بارگذاری می‌شود: تقاضای فعال می‌تواند مشتریِ
         // آرشیوشده داشته باشد و نامش نباید «نامشخص» شود. اسکوپ آژانس سرجایش می‌ماند.
-        $query = (clone $visible)->with([
-            'customer' => fn ($customer) => $customer->withTrashed(),
-            'assignedUser',
-        ]);
+        $query = (clone $visible)
+            ->with([
+                'customer' => fn ($customer) => $customer->withTrashed(),
+                'assignedUser',
+            ])
+            // شمارش اتصال‌ها روی کارت؛ withCount یک کوئری اضافه در هر صفحه است، نه در هر کارت.
+            ->withCount('matches');
 
         // فهرست پیش‌فرض فقط تقاضاهای حذف‌نشده را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
         if ($filters->showArchived) {

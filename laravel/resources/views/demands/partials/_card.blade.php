@@ -68,6 +68,20 @@
             <dt>متراژ</dt>
             <dd>{{ $areaSummary }}</dd>
         </div>
+        @if (($demand->matches_count ?? 0) > 0)
+            <div class="demand-card__row">
+                <dt>اتصال</dt>
+                <dd>
+                    @if ($isArchived)
+                        {{ \App\Support\Digits::formatted($demand->matches_count) }} ملک متصل
+                    @else
+                        <a href="{{ route('demands.matching', $demand) }}">
+                            {{ \App\Support\Digits::formatted($demand->matches_count) }} ملک متصل
+                        </a>
+                    @endif
+                </dd>
+            </div>
+        @endif
     </dl>
 
     <footer class="demand-card__footer">

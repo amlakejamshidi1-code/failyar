@@ -1,6 +1,75 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
+TASK-020 — **Done (PASS)**
+
+## عنوان
+گام ۹ — آیتم‌های کوچک UX: تعداد ارتباط روی کارت تقاضا، فیلتر تقاضاهای دارای ملک سازگار، مرتب‌سازی کشیدنی تنظیمات، جست‌وجوی متنی برچسب‌ها
+
+## وضعیت
+**تکمیل‌شده — PASS دور ۱ (۲۰۲۶-۱۲-۲۱).**
+> ۵۶۴ تست / ۲۱۱۲ assert، EXIT=0 (پایه ۵۵۳/۲۰۶۳ — ۱۱ آزمون تازه، هیچ آزمونی حذف یا تضعیف نشد). `pint --dirty` پاس. گزارش: `07_TASKS/REVIEW-TASK-020.md`؛ پلن: `07_TASKS/PLAN-TASK-020.md`؛ تصمیم ۵۷.
+> بررسی مرورگر واقعی (Chrome headless + CDP) روی کپی `/tmp/crm020-verify/browser.sqlite`: **۲۳ بررسی پاس (۱۴۴۰) + ۷ بررسی پاس (۳۹۰) / ۰ خطا** — کشیدن واقعی ردیف با ورودی CDP، فیلتر سازگار، زیررشتهٔ برچسب، بدون سرریز و بدون خطای کنسول.
+> مستقر نشده است؛ بدون migration است و فقط فایل‌ها همراه استقرار بعدی می‌روند.
+
+## هدف
+چهار آیتم کوچک UX از گام ۹ را بدون تغییر ساختار دیتابیس تحویل دهد: مشاور در فهرست تقاضا ببیند چند ملک متصل دارد، بتواند نمای کلی تطبیق را به تقاضاهای واقعاً دارای کاندید محدود کند، ترتیب امکانات/برچسب‌ها را با کشیدن بچیند، و در فرم ملک برچسب را با تایپ پیدا کند.
+
+## منابع
+- `07_TASKS/PLAN-TASK-020.md` — پلن، تصمیم‌ها و ۱۵ معیار پذیرش
+- `07_TASKS/REVIEW-TASK-020.md` — گزارش بازبینی
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۷ (این وظیفه)، تصمیم ۳۹ (نمای کلی تطبیق)، تصمیم ۴۰ (قواعد تطبیق)، تصمیم ۱۵ (دامنهٔ دسترسی)، تصمیم ۴۶ (`Assets::url`)
+
+## تصمیم‌های تأییدشدهٔ کاربر
+- دامنه: TASK-020 فقط آیتم‌های ۱، ۲، ۴، ۵؛ آیتم ۳ (امکانات/برچسب مشتری و تقاضا) → TASK-021 و آیتم ۶ (دلیل بستن) → TASK-022، هر دو با migration و تأیید جداگانه.
+- «سازگار» در فیلتر = حداقل یک ملک با وضعیت `match`؛ `unknown` شامل نمی‌شود.
+- تعداد اتصال فقط وقتی بزرگ‌تر از صفر است نمایش داده می‌شود.
+- `laravel/boost` (dev) نصب‌شده می‌ماند.
+
+## چه ساخته شد
+| فایل | نقش |
+|---|---|
+| `laravel/app/Http/Controllers/DemandController.php` | `withCount('matches')` در `index` |
+| `laravel/app/Http/Controllers/CustomerController.php` | `withCount('matches')` در تب تقاضاهای `show` |
+| `laravel/resources/views/demands/partials/_card.blade.php` | ردیف «اتصال» فقط با `matches_count > 0`؛ آرشیوشده بی‌لینک |
+| `laravel/app/Http/Controllers/MatchingOverviewController.php` | پارامتر `compatible` بر پایهٔ شمارش `match` |
+| `laravel/resources/views/matching/index.blade.php` | چک‌باکس فیلتر، حالت خالی مخصوص فیلتر، `@push('scripts')` برای `properties.js` |
+| `laravel/app/Support/SortOrder.php` (جدید) | `matchesSet()` + `persist()` در یک تراکنش |
+| `laravel/app/Http/Controllers/Settings/{Amenity,Tag}Controller.php` | متد `sort` با `authorize('reorder', ...)` و تطبیق دقیق مجموعهٔ شناسه‌ها |
+| `laravel/routes/web.php` | `settings.amenities.sort` و `settings.tags.sort` |
+| `laravel/public/js/settings-sort.js` (جدید) | drag & drop بومی؛ `fetch` با CSRF؛ خطا ← بازخوانی صفحه |
+| `laravel/resources/views/settings/{amenities,tags}/index.blade.php` | `data-sortable`، دستهٔ کشیدن، راهنمای `hidden` تا اجرای JS |
+| `laravel/resources/views/components/icon.blade.php` | آیکون `grip` |
+| `laravel/resources/views/properties/partials/_tags-form.blade.php` | حذف `<datalist>`؛ listbox با گزینه‌های سرور-رندرشده |
+| `laravel/public/js/amenities-tags.js` | فیلتر زیررشته‌ای، ناوبری کلید، حذف گزینه‌های انتخاب‌شده |
+| `laravel/public/css/app.css` | فقط افزودن: listbox، دستهٔ کشیدن، حالت dragging/saving |
+| `laravel/tests/Feature/Demands/DemandTest.php` | +۳ آزمون شمارش اتصال |
+| `laravel/tests/Feature/Demands/DemandMatchingTest.php` | +۲ آزمون فیلتر سازگار |
+| `laravel/tests/Feature/Settings/{Amenity,Tag}SettingsTest.php` | +۳ آزمون هر ماژول (ترتیب کشیدنی، payload نامعتبر، مجوز) |
+
+## شاهد پذیرش
+| معیار | شاهد |
+|---|---|
+| ۱–۳. تعداد اتصال، آرشیو بی‌لینک، `withCount` بدون N+1 | ✅ سه آزمون DemandTest + مرورگر: «۱ ملک متصل» با لینک `demands/10/matching` |
+| ۴–۶. فیلتر سازگار، حالت خالی، هم‌راستا با `visibleTo` | ✅ دو آزمون DemandMatchingTest + مرورگر: `compatible=1`، حذف تقاضای بی‌کاندید |
+| ۷–۱۰. ترتیب کشیدنی، رد payload، مجوز، حفظ دکمه‌های بالا/پایین | ✅ سه آزمون هر ماژول + مرورگر: کشیدن واقعی CDP و ماندگاری پس از reload، `forms=6` |
+| ۱۱–۱۲. زیررشتهٔ برچسب، نبود تکرار، سقف ۱۰ | ✅ مرورگر: «سا» → فقط «نوساز»، ArrowDown+Enter چیپ می‌سازد؛ `PropertyAmenitiesTagsTest` سبز |
+| ۱۳–۱۴. مجموعهٔ سبز و Pint | ✅ ۵۶۴ / ۲۱۱۲، EXIT=0؛ `{"tool":"pint","result":"passed"}` |
+| ۱۵. مرورگر واقعی ۱۴۴۰/۳۹۰ | ✅ ۲۳ + ۷ بررسی پاس، `consoleErrors:[]` |
+
+## نکات باز
+- آیتم ۳ و ۶ گام ۹ در این وظیفه نیستند؛ در `NEXT-ACTIONS.md` به TASK-021 و TASK-022 تبدیل شدند (migration + تأیید انسانی).
+- جابه‌جایی با صفحه‌کلید از همان دکمه‌های بالا/پایین انجام می‌شود؛ کشیدن ماوس/لمس است.
+- استقرار روی `failyar.ir` انجام نشده؛ این وظیفه migration ندارد.
+
+## گام بعدی
+وظیفه **تمام شد** (PASS). از `07_TASKS/NEXT-ACTIONS.md`: TASK-021/TASK-022 (با تأیید migration) یا گام ۴ (آژانس خودت به‌عنوان مشتری صفر — واردکردن دادهٔ واقعی).
+
+---
+
+# وظیفهٔ قبلی
+
+## شناسه
 TASK-019 — **Done (PASS)**
 
 ## عنوان

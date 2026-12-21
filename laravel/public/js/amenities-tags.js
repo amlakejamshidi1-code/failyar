@@ -1,5 +1,6 @@
 /* ============================================================
-   امکانات و برچسب‌ها — ورودی برچسب با پیشنهاد (بدون وابستگی)
+   امکانات و برچسب‌ها — ورودی برچسب با پیشنهاد و فهرست محبوب‌سازی
+   (بدون وابستگی خارجی؛ جای <datalist> گرفت)
    ============================================================ */
 (function () {
     "use strict";
@@ -10,16 +11,20 @@
         return String(value || "").replace(ZWNJ, "").trim().toLowerCase();
     }
 
+    function escapeHtml(value) {
+        var div = document.createElement("div");
+        div.textContent = value;
+        return div.innerHTML;
+    }
+
     document.querySelectorAll("[data-tag-field]").forEach(function (field) {
         var input = field.querySelector("[data-tag-input]");
         var selected = field.querySelector("[data-tag-selected]");
         var dataEl = field.querySelector("[data-tag-data]");
         var limitEl = field.querySelector("[data-tag-limit]");
+        var optionsEl = field.querySelector("[data-tag-options]");
         var max = parseInt(field.getAttribute("data-tag-max") || "10", 10);
-
-        if (!input || !selected || !dataEl) {
-            return;
-        }
+        var activeId = null;
 
         var items = [];
 
@@ -32,16 +37,27 @@
             items = [];
         }
 
-        var byName = {};
         var byId = {};
+        var byName = {};
 
         items.forEach(function (item) {
+            byId[String(item.id)] = item;
             var name = normalize(item.name);
             if (name !== "") {
                 byName[name] = item;
             }
-            byId[String(item.id)] = item;
         });
+
+        var selectedIds = {};
+
+        var syncSelectedIds = function () {
+            selectedIds = {};
+            selected.querySelectorAll("[data-tag-hidden]").forEach(function (hidden) {
+                selectedIds[hidden.value] = true;
+            });
+        };
+
+        syncSelectedIds();
 
         var count = function () {
             return selected.querySelectorAll("[data-tag-hidden]").length;
@@ -59,6 +75,10 @@
             }
 
             input.disabled = full;
+
+            if (full) {
+                closeOptions();
+            }
         };
 
         var add = function (tag) {
@@ -88,11 +108,92 @@
             chip.appendChild(hidden);
 
             selected.appendChild(chip);
+            syncSelectedIds();
             updateLimit();
         };
 
         var removeChip = function (chip) {
             chip.remove();
+            syncSelectedIds();
+            updateLimit();
+        };
+
+        var closeOptions = function () {
+            activeId = null;
+            optionsEl.innerHTML = "";
+            optionsEl.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+        };
+
+        var renderOptions = function (term) {
+            var filter = normalize(term);
+            var options = [];
+
+            items.forEach(function (item) {
+                var id = String(item.id);
+                if (selectedIds[id]) {
+                    return;
+                }
+
+                if (filter !== "" && normalize(item.name).indexOf(filter) === -1) {
+                    return;
+                }
+
+                options.push(item);
+            });
+
+            if (options.length === 0) {
+                closeOptions();
+                return;
+            }
+
+            optionsEl.innerHTML = options.map(function (item) {
+                var id = String(item.id);
+                var active = activeId === id ? " aria-selected=\"true\"" : "";
+                return "<li role=\"option\" id=\"tag-option-" + id + "\" data-tag-option=\"" + id + "\"" + active + ">" + escapeHtml(item.name) + "</li>";
+            }).join("");
+
+            optionsEl.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+            input.setAttribute("aria-activedescendant", activeId ? "tag-option-" + activeId : "");
+        };
+
+        var setActive = function (id) {
+            activeId = id;
+            optionsEl.querySelectorAll("[role=option]").forEach(function (option) {
+                option.setAttribute("aria-selected", String(option.getAttribute("data-tag-option") === id));
+            });
+            input.setAttribute("aria-activedescendant", activeId ? "tag-option-" + activeId : "");
+        };
+
+        var optionAt = function (offset) {
+            var list = Array.prototype.slice.call(optionsEl.querySelectorAll("[role=option]"));
+
+            if (!list.length) {
+                return null;
+            }
+
+            var index = activeId ? list.findIndex(function (option) {
+                return option.getAttribute("data-tag-option") === activeId;
+            }) : -1;
+
+            var next = (index + offset + list.length) % list.length;
+
+            return list[next].getAttribute("data-tag-option");
+        };
+
+        var addOption = function (id) {
+            var tag = byId[id];
+
+            if (!tag || has(tag.id)) {
+                return;
+            }
+
+            add(tag);
+            closeOptions();
+            input.value = "";
+            input.focus();
             updateLimit();
         };
 
@@ -108,17 +209,10 @@
             }
 
             var matches = items.filter(function (item) {
-                return normalize(item.name).indexOf(term) === 0;
+                return normalize(item.name).indexOf(term) !== -1;
             });
 
             return matches.length === 1 ? matches[0] : null;
-        };
-
-        var flagInvalid = function () {
-            input.classList.add("is-invalid");
-            window.setTimeout(function () {
-                input.classList.remove("is-invalid");
-            }, 1200);
         };
 
         var commit = function () {
@@ -137,12 +231,83 @@
             } else {
                 flagInvalid();
             }
+
+            closeOptions();
         };
 
+        var flagInvalid = function () {
+            input.classList.add("is-invalid");
+            window.setTimeout(function () {
+                input.classList.remove("is-invalid");
+            }, 1200);
+        };
+
+        var closeOnOutside = function (event) {
+            if (!field.contains(event.target)) {
+                closeOptions();
+            }
+        };
+
+        document.addEventListener("click", closeOnOutside);
+
+        input.addEventListener("input", function () {
+            if (count() >= max) {
+                return;
+            }
+
+            renderOptions(input.value);
+        });
+
+        input.addEventListener("change", function () {
+            var exact = byName[normalize(input.value)];
+
+            if (exact) {
+                input.value = "";
+                add(exact);
+            }
+
+            closeOptions();
+        });
+
         input.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" || event.key === "," || event.key === "،") {
+            if (event.key === "Enter") {
+                if (activeId !== null) {
+                    event.preventDefault();
+                    addOption(activeId);
+                    return;
+                }
+
                 event.preventDefault();
                 commit();
+                return;
+            }
+
+            if (event.key === "," || event.key === "،") {
+                event.preventDefault();
+                commit();
+                return;
+            }
+
+            if (event.key === "Escape") {
+                closeOptions();
+                return;
+            }
+
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+
+                if (count() >= max) {
+                    return;
+                }
+
+                renderOptions(input.value);
+
+                var nextId = optionAt(event.key === "ArrowDown" ? 1 : -1);
+
+                if (nextId !== null) {
+                    setActive(nextId);
+                }
+
                 return;
             }
 
@@ -155,12 +320,16 @@
             }
         });
 
-        input.addEventListener("change", function () {
-            var exact = byName[normalize(input.value)];
+        input.addEventListener("blur", function () {
+            window.setTimeout(closeOptions, 120);
+        });
 
-            if (exact) {
-                input.value = "";
-                add(exact);
+        optionsEl.addEventListener("mousedown", function (event) {
+            var option = event.target.closest("[role=option]");
+
+            if (option) {
+                event.preventDefault();
+                addOption(option.getAttribute("data-tag-option"));
             }
         });
 

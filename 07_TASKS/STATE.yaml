@@ -1,7 +1,7 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-019
+current_task: TASK-020
 task_status: done
-current_stage: done
+current_stage: review
 iteration: 1
 max_iterations: 3
 last_review_result: PASS
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-019.md
+plan_file: 07_TASKS/PLAN-TASK-020.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-019.md
-acceptance_criteria: [18/18]
-test_evidence: "2026-12-20 TASK-019: full suite 553 tests / 2063 assertions EXIT=0 (TASK-018 baseline 528/1984; +25 tests). PropertyMatchingTest 14/58, DemandMatchingScoreTest 11 + DemandMatchingTest 12 = 23/58. pint --test on changed PHP files passed. Real Chrome + CDP on /tmp copy: 24 passed / 0 failed — live connect from reverse card, fresh count 2→1 after connect, DELETE form swap, no overflow at 1440/390, no console errors."
-updated_at: 2026-12-20
+review_file: 07_TASKS/REVIEW-TASK-020.md
+acceptance_criteria: [15/15]
+test_evidence: "2026-12-21: 564 tests / 2112 assertions EXIT=0 (baseline 553/2063 from TASK-019; +11 tests, no test removed or weakened). pint passed; browser 23/23 (1440) + 7/7 (390)"
+updated_at: 2026-12-21

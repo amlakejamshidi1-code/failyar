@@ -3414,6 +3414,7 @@ button.gallery__tile {
 
 .settings-row__main {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -3450,6 +3451,55 @@ button.gallery__tile {
 .settings-row__sort .icon-btn {
   width: 30px;
   height: 30px;
+}
+
+/* ---------- مرتب‌سازی کشیدنی ---------- */
+
+.settings-sort-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.settings-row__handle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #94a3b8;
+  cursor: grab;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  touch-action: none;
+}
+
+.settings-row__handle:hover {
+  color: var(--color-text);
+}
+
+.settings-row__handle:active {
+  cursor: grabbing;
+}
+
+.settings-row__handle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.settings-row.is-dragging {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.settings-list.is-saving {
+  cursor: progress;
 }
 
 /* ---------- فرم تنظیمات ---------- */
@@ -3601,6 +3651,39 @@ button.gallery__tile {
 .tag-chip__remove:focus-visible {
   outline: 2px solid var(--color-primary-dark);
   outline-offset: 1px;
+}
+
+.tag-field__combo {
+  position: relative;
+}
+
+.tag-field__options {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  max-height: 232px;
+  padding: 4px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.35);
+}
+
+.tag-field__options [role="option"] {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tag-field__options [role="option"]:hover,
+.tag-field__options [role="option"][aria-selected="true"] {
+  color: #365314;
+  background-color: var(--color-primary-soft);
 }
 
 .property-form .tag-field__input {

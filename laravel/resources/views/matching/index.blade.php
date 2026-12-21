@@ -20,14 +20,29 @@
     @if ($demands->isEmpty())
         <div class="empty-panel">
             <span class="empty-panel__icon" aria-hidden="true"><x-icon name="matching" :size="28" /></span>
-            <p class="empty-panel__title">تقاضای بازی برای تطبیق وجود ندارد.</p>
-            <p class="empty-panel__text">با ثبت یک تقاضا و چند ملک هم‌بخش، این صفحه وضعیت تطبیق را نشان می‌دهد.</p>
-            <a class="btn btn--primary" href="{{ route('demands.create') }}">
-                <x-icon name="plus" />
-                ثبت تقاضا
-            </a>
+            @if ($onlyCompatible)
+                <p class="empty-panel__title">تقاضایی با ملک سازگار پیدا نشد.</p>
+                <p class="empty-panel__text">فیلتر «فقط تقاضاهای دارای ملک سازگار» را بردارید یا ملک هم‌بخشی ثبت کنید.</p>
+                <a class="btn btn--secondary" href="{{ route('matching.index') }}">برداشتن فیلتر</a>
+            @else
+                <p class="empty-panel__title">تقاضای بازی برای تطبیق وجود ندارد.</p>
+                <p class="empty-panel__text">با ثبت یک تقاضا و چند ملک هم‌بخش، این صفحه وضعیت تطبیق را نشان می‌دهد.</p>
+                <a class="btn btn--primary" href="{{ route('demands.create') }}">
+                    <x-icon name="plus" />
+                    ثبت تقاضا
+                </a>
+            @endif
         </div>
     @else
+        <form class="filters" method="GET" action="{{ route('matching.index') }}">
+            <div class="filters__row">
+                <label class="checkbox">
+                    <input type="checkbox" name="compatible" value="1" data-auto-submit @checked($onlyCompatible)>
+                    <span>فقط تقاضاهای دارای ملک سازگار</span>
+                </label>
+            </div>
+        </form>
+
         <p class="results-count" aria-live="polite">
             {{ \App\Support\Digits::formatted($demands->count()) }} تقاضای باز در حال پیگیری.
         </p>
@@ -92,3 +107,7 @@
         </div>
     @endif
 @endsection
+
+@push('scripts')
+    <script src="{{ \App\Support\Assets::url('js/properties.js') }}" defer></script>
+@endpush
