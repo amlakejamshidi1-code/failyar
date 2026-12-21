@@ -52,6 +52,22 @@ class Amenity extends Model
     }
 
     /**
+     * @return BelongsToMany<Customer, $this>
+     */
+    public function customers(): BelongsToMany
+    {
+        return $this->belongsToMany(Customer::class, 'customer_amenity');
+    }
+
+    /**
+     * @return BelongsToMany<Demand, $this>
+     */
+    public function demands(): BelongsToMany
+    {
+        return $this->belongsToMany(Demand::class, 'demand_amenity');
+    }
+
+    /**
      * @param  Builder<Amenity>  $query
      */
     public function scopeActive(Builder $query): void

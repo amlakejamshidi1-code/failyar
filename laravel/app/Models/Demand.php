@@ -74,6 +74,42 @@ class Demand extends Model
     }
 
     /**
+     * @return BelongsToMany<Amenity, $this>
+     */
+    public function amenities(): BelongsToMany
+    {
+        return $this->belongsToMany(Amenity::class, 'demand_amenity');
+    }
+
+    /**
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'demand_tag');
+    }
+
+    /**
+     * @param  Builder<Demand>  $query
+     */
+    public function scopeWithAmenities(Builder $query): void
+    {
+        $query->with(['amenities' => function ($q) {
+            $q->active()->orderBy('sort_order')->orderBy('name');
+        }]);
+    }
+
+    /**
+     * @param  Builder<Demand>  $query
+     */
+    public function scopeWithTags(Builder $query): void
+    {
+        $query->with(['tags' => function ($q) {
+            $q->active()->orderBy('sort_order')->orderBy('name');
+        }]);
+    }
+
+    /**
      * @return BelongsToMany<Property, $this>
      */
     public function matchedProperties(): BelongsToMany

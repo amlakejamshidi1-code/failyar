@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\Customer;
-use App\Support\Digits;
 use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -54,6 +53,22 @@ class StoreCustomerRequest extends FormRequest
                 Rule::exists('users', 'id')->where('agency_id', $agencyId)->where('status', 'active'),
             ],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'amenities' => ['nullable', 'array', 'max:50'],
+            'amenities.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('amenities', 'id')
+                    ->where('agency_id', $agencyId)
+                    ->where('is_active', true),
+            ],
+            'tags' => ['nullable', 'array', 'max:10'],
+            'tags.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('tags', 'id')
+                    ->where('agency_id', $agencyId)
+                    ->where('is_active', true),
+            ],
         ];
     }
 
@@ -99,6 +114,10 @@ class StoreCustomerRequest extends FormRequest
             'assigned_user_id.exists' => 'مشاور انتخاب‌شده در این آژانس وجود ندارد یا غیرفعال است.',
             'merge_target_id.exists' => 'مشتری انتخاب‌شده برای ادغام در این آژانس پیدا نشد.',
             'notes.max' => 'یادداشت بیش از حد طولانی است (حداکثر ۵٬۰۰۰ کاراکتر).',
+            'amenities.max' => 'حداکثر ۵۰ امکان برای هر مشتری مجاز است.',
+            'amenities.*.exists' => 'یکی از امکانات انتخاب‌شده در آژانس شما فعال نیست.',
+            'tags.max' => 'حداکثر ۱۰ برچسب برای هر مشتری مجاز است.',
+            'tags.*.exists' => 'یکی از برچسب‌های انتخاب‌شده در آژانس شما فعال نیست.',
         ];
     }
 
@@ -114,6 +133,8 @@ class StoreCustomerRequest extends FormRequest
             'assigned_user_id' => 'مشاور مسئول',
             'merge_target_id' => 'مشتری موجود',
             'notes' => 'یادداشت',
+            'amenities' => 'امکانات',
+            'tags' => 'برچسب‌ها',
         ];
     }
 }

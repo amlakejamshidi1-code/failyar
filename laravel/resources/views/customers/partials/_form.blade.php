@@ -122,6 +122,16 @@
         </div>
     </fieldset>
 
+    <x-amenities-form
+        :groups="$amenityGroups"
+        :selected="old('amenities', isset($customer) ? $customer->amenities->pluck('id')->all() : [])"
+    />
+
+    <x-tags-form
+        :tags="$tags"
+        :selected="old('tags', isset($customer) ? $customer->tags->pluck('id')->all() : [])"
+    />
+
     <div class="form-actions">
         <a class="btn btn--secondary" href="{{ $isEdit ? route('customers.show', $customer) : route('customers.index') }}">
             <x-icon name="close" :size="16" />

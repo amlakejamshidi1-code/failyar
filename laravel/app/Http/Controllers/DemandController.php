@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateDemandRequest;
 use App\Models\Customer;
 use App\Models\Demand;
 use App\Models\User;
+use App\Support\AmenityTagOptions;
 use App\Support\DemandFilters;
 use App\Support\DemandOptions;
 use App\Support\PropertyOptions;
@@ -35,7 +36,9 @@ class DemandController extends Controller
                 'assignedUser',
             ])
             // شمارش اتصال‌ها روی کارت؛ withCount یک کوئری اضافه در هر صفحه است، نه در هر کارت.
-            ->withCount('matches');
+            ->withCount('matches')
+            ->withTags()
+            ->withAmenities();
 
         // فهرست پیش‌فرض فقط تقاضاهای حذف‌نشده را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
         if ($filters->showArchived) {
@@ -52,6 +55,8 @@ class DemandController extends Controller
             'sections' => PropertyOptions::listingSections(),
             'statuses' => DemandOptions::statuses(),
             'activeCount' => $activeCount,
+            'amenityFilterGroups' => AmenityTagOptions::amenityGroups(),
+            'tagFilters' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -70,6 +75,8 @@ class DemandController extends Controller
             'agents' => $this->assignableUsers($user),
             'showAgentSelect' => $user->isManager(),
             'selectedCustomerId' => is_numeric($preselected) ? (int) $preselected : null,
+            'amenityGroups' => AmenityTagOptions::amenityGroups(),
+            'tags' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -89,6 +96,9 @@ class DemandController extends Controller
         $demand->status = Demand::STATUS_ACTIVE;
         $demand->save();
 
+        $demand->amenities()->sync($validated['amenities'] ?? []);
+        $demand->tags()->sync($validated['tags'] ?? []);
+
         return redirect()
             ->route('demands.index')
             ->with('status', 'تقاضا با موفقیت ثبت شد.');
@@ -101,7 +111,7 @@ class DemandController extends Controller
         $user = $request->user();
 
         return view('demands.edit', [
-            'demand' => $demand,
+            'demand' => $demand->load(['amenities', 'tags']),
             'customers' => $this->customerOptions($user),
             'sections' => PropertyOptions::listingSections(),
             'dealTypes' => PropertyOptions::dealTypes(),
@@ -109,6 +119,8 @@ class DemandController extends Controller
             'agents' => $this->assignableUsers($user),
             'showAgentSelect' => $user->isManager(),
             'selectedCustomerId' => (int) $demand->customer_id,
+            'amenityGroups' => AmenityTagOptions::amenityGroups(),
+            'tags' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -128,6 +140,9 @@ class DemandController extends Controller
         }
 
         $demand->save();
+
+        $demand->amenities()->sync($validated['amenities'] ?? []);
+        $demand->tags()->sync($validated['tags'] ?? []);
 
         return redirect()
             ->route('demands.index')
@@ -195,8 +210,9 @@ class DemandController extends Controller
     private function payload(array $validated): array
     {
         // این فیلد فقط کنترل جریان درخواست است و روی مدل نوشته نمی‌شود؛
-        // وضعیت هم فقط از مسیرهای بستن/باز کردن تغییر می‌کند.
-        unset($validated['assigned_user_id']);
+        // وضعیت هم فقط از مسیرهای بستن/باز کردن تغییر می‌کند و امکانات/برچسب‌ها
+        // از مسیر رابطه‌های چندبه‌چند sync می‌شوند.
+        unset($validated['assigned_user_id'], $validated['amenities'], $validated['tags']);
 
         return $validated;
     }

@@ -231,6 +231,42 @@
 
 - کلید یکتای ترکیبی (property_id, amenity_id) و ایندکس amenity_id.
 
+## جدول customer_tag (واسط، TASK-021)
+
+| ستون | نوع | توضیح |
+|---|---|---|
+| customer_id | BIGINT UNSIGNED | کلید خارجی به customers.id، حذف آبشاری |
+| tag_id | BIGINT UNSIGNED | کلید خارجی به tags.id، حذف آبشاری |
+
+- کلید یکتای ترکیبی (customer_id, tag_id) و ایندکس tag_id. بدون `agency_id` و بدون timestamp؛ جداسازی آژانس از خود مشتری می‌آید.
+
+## جدول customer_amenity (واسط، TASK-021)
+
+| ستون | نوع | توضیح |
+|---|---|---|
+| customer_id | BIGINT UNSIGNED | کلید خارجی به customers.id، حذف آبشاری |
+| amenity_id | BIGINT UNSIGNED | کلید خارجی به amenities.id، حذف آبشاری |
+
+- کلید یکتای ترکیبی (customer_id, amenity_id) و ایندکس amenity_id.
+
+## جدول demand_tag (واسط، TASK-021)
+
+| ستون | نوع | توضیح |
+|---|---|---|
+| demand_id | BIGINT UNSIGNED | کلید خارجی به demands.id، حذف آبشاری |
+| tag_id | BIGINT UNSIGNED | کلید خارجی به tags.id، حذف آبشاری |
+
+- کلید یکتای ترکیبی (demand_id, tag_id) و ایندکس tag_id. بدون `agency_id` و بدون timestamp.
+
+## جدول demand_amenity (واسط، TASK-021)
+
+| ستون | نوع | توضیح |
+|---|---|---|
+| demand_id | BIGINT UNSIGNED | کلید خارجی به demands.id، حذف آبشاری |
+| amenity_id | BIGINT UNSIGNED | کلید خارجی به amenities.id، حذف آبشاری |
+
+- کلید یکتای ترکیبی (demand_id, amenity_id) و ایندکس amenity_id.
+
 ## جدول demand_property_match
 
 | ستون | نوع پیشنهادی | توضیح |

@@ -105,6 +105,10 @@ class CustomerMergeController extends Controller
 
             $keep->save();
 
+            // اجتماع امکانات/برچسب‌ها: موارد ماندگار حفظ می‌شوند و موارد بازنده اضافه می‌شوند.
+            $keep->amenities()->syncWithoutDetaching($drop->amenities()->pluck('amenities.id')->all());
+            $keep->tags()->syncWithoutDetaching($drop->tags()->pluck('tags.id')->all());
+
             $drop->merged_into_id = $keep->id;
             $drop->save();
             $drop->delete();

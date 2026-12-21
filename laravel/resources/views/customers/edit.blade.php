@@ -24,4 +24,5 @@
 
 @push('scripts')
     <script src="{{ \App\Support\Assets::url('js/customers.js') }}" defer></script>
+    <script src="{{ \App\Support\Assets::url('js/amenities-tags.js') }}" defer></script>
 @endpush

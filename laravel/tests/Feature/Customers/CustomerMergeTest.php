@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Customers;
 
+use App\Models\Amenity;
 use App\Models\Customer;
 use App\Models\Demand;
 use App\Models\DemandPropertyMatch;
 use App\Models\FollowUp;
 use App\Models\Property;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAccounts;
@@ -544,5 +546,42 @@ class CustomerMergeTest extends TestCase
         $this->actingAs($viewer)
             ->get(route('customers.merge.create', $customer))
             ->assertForbidden();
+    }
+
+    public function test_merge_unions_amenities_and_tags_without_detaching_the_survivor(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $keep = Customer::factory()->forAgency($agency->id)->owner()->create(['assigned_user_id' => $manager->id]);
+        $drop = Customer::factory()->forAgency($agency->id)->owner()->create(['assigned_user_id' => $manager->id]);
+
+        $shared = Amenity::factory()->for($agency)->create();
+        $keepOnly = Amenity::factory()->for($agency)->create();
+        $dropOnly = Amenity::factory()->for($agency)->create();
+
+        $keep->amenities()->sync([$shared->id, $keepOnly->id]);
+        $drop->amenities()->sync([$shared->id, $dropOnly->id]);
+
+        $keepTag = Tag::factory()->for($agency)->create();
+        $dropTag = Tag::factory()->for($agency)->create();
+        $keep->tags()->sync([$keepTag->id]);
+        $drop->tags()->sync([$dropTag->id]);
+
+        $this->actingAs($manager)
+            ->post(route('customers.merge.store', $keep), $this->payload($drop))
+            ->assertRedirect(route('customers.show', $keep));
+
+        $amenities = $keep->fresh()->amenities()->pluck('amenities.id')->sort()->values()->all();
+        $tags = $keep->fresh()->tags()->pluck('tags.id')->sort()->values()->all();
+
+        $this->assertSame(
+            collect([$shared->id, $keepOnly->id, $dropOnly->id])->sort()->values()->all(),
+            $amenities,
+        );
+        $this->assertSame(
+            collect([$keepTag->id, $dropTag->id])->sort()->values()->all(),
+            $tags,
+        );
     }
 }

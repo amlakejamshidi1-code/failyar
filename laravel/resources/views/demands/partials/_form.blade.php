@@ -272,6 +272,16 @@
         </div>
     </fieldset>
 
+    <x-amenities-form
+        :groups="$amenityGroups"
+        :selected="old('amenities', $demand?->amenities->pluck('id')->all() ?? [])"
+    />
+
+    <x-tags-form
+        :tags="$tags"
+        :selected="old('tags', $demand?->tags->pluck('id')->all() ?? [])"
+    />
+
     <div class="form-actions">
         <a class="btn btn--secondary" href="{{ $isEdit ? route('demands.index') : route('demands.index') }}">
             <x-icon name="close" :size="16" />

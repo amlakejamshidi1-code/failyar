@@ -1,6 +1,75 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
+TASK-021 — **Done (PASS)**
+
+## عنوان
+امکانات و برچسب برای مشتری و تقاضا — گام ۹ آیتم ۳
+
+## وضعیت
+**تکمیل‌شده — PASS دور ۱ (۲۰۲۶-۱۲-۲۱).**
+> ۵۹۳ تست / ۲۲۳۹ assert، EXIT=0 (پایهٔ ۵۶۴/۲۱۱۲ — ۲۹ آزمون تازه، هیچ آزمونی حذف یا تضعیف نشد). `pint --dirty` پاس. گزارش: `07_TASKS/REVIEW-TASK-021.md`؛ پلن: `07_TASKS/PLAN-TASK-021.md`؛ تصمیم ۵۸.
+> مرورگر واقعی (Chrome headless + CDP، سه اجرا A/B/C): ذخیرهٔ واقعی مشتری و تقاضا، انتخاب‌شده‌بودن مقادیر در فرم ویرایش، فیلتر AND امکانات و OR برچسب با حذف واقعی چیپ، کارت تقاضا با ۳ برچسب و شمارش امکانات؛ `overflow:false` در ۱۴۴۰ و ۳۹۰؛ `consoleErrors:[]`.
+> migration غیرمخرب (چهار `CREATE TABLE`) در استقرار بعدی روی `failyar.ir` می‌رود؛ این وظیفه مستقر نشده است.
+
+## هدف
+مشاور بتواند به مشتری و تقاضا هم امکانات و برچسب بزند (همان امکانات/برچسب‌های آژانس که تا امروز فقط روی ملک بود)، آن‌ها را در صفحهٔ مشتری و کارت تقاضا ببیند و در فهرست‌ها با فیلتر پیدا کند — با همان قواعد جداسازی آژانس و همان الگوی ملک.
+
+## منابع
+- `07_TASKS/PLAN-TASK-021.md` — پلن، ده تصمیم اجرا و ۱۹ معیار پذیرش
+- `07_TASKS/REVIEW-TASK-021.md` — گزارش بازبینی
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۸ (این وظیفه)، تصمیم ۴۰ (قواعد تطبیق)، تصمیم ۲۹ (محل فیلتر)، تصمیم ۴۶ (`Assets::url`)
+
+## تصمیم‌های تأییدشدهٔ کاربر
+- چهار pivot بدون `agency_id`، هم‌شکل `property_amenity`/`property_tag`.
+- نمایش در کارت تقاضا و صفحهٔ مشتری کافی است؛ فهرست‌ها فقط فیلتر و چیپ دارند.
+- فیلتر امکانات (AND) و برچسب (OR) در `/customers` و `/demands` در همین وظیفه.
+- ادغام مشتری امکانات/برچسب‌ها را جمع می‌کند.
+- سقف برچسب برای مشتری/تقاضا هم ۱۰ (امکانات ۵۰) می‌ماند.
+
+## چه ساخته شد
+| فایل | نقش |
+|---|---|
+| `laravel/database/migrations/2026_12_21_035951..035954_create_{customer_amenity,customer_tag,demand_amenity,demand_tag}_table.php` (جدید) | چهار جدول واسط با دو FK آبشاری و کلید مرکب |
+| `laravel/app/Models/{Customer,Demand}.php` | `amenities()`/`tags()` + `scopeWithAmenities`/`scopeWithTags` |
+| `laravel/app/Models/{Amenity,Tag}.php` | رابطهٔ معکوس `customers()`/`demands()` |
+| `laravel/app/Support/AmenityTagOptions.php` (جدید) | گزینه‌های مشترک فرم (گروه‌بندی امکانات، برچسب‌های فعال) |
+| `laravel/app/Http/Requests/{Store,Update}CustomerRequest.php` | اعتبارسنجی امکانات/برچسب + پیام و نام فارسی |
+| `laravel/app/Http/Requests/StoreDemandRequest.php` | همان (ویرایش از آن ارث می‌برد) |
+| `laravel/app/Http/Controllers/{Customer,Demand}Controller.php` | `sync` در ثبت/ویرایش، `withAmenities`/`withTags` در فهرست و جزئیات |
+| `laravel/app/Http/Controllers/CustomerMergeController.php` | اجتماع `syncWithoutDetaching` برای هر دو رکورد |
+| `laravel/app/Support/{Customer,Demand}Filters.php` | فیلتر AND/OR، `without('amenity-N')`/`without('tag-N')`، چیپ‌ها |
+| `laravel/resources/views/components/{amenities-form,tags-form}.blade.php` (جدید) | کامپوننت مشترک فرم برای ملک/مشتری/تقاضا |
+| `laravel/resources/views/{customers,demands}/partials/_form.blade.php` | استفاده از دو کامپوننت |
+| `laravel/resources/views/{customers,demands}/{index,show}.blade.php`، `demands/partials/_card.blade.php` | فیلتر و چیپ؛ نمایش در جزئیات و کارت |
+| `laravel/public/css/app.css` | چیپ فیلتر و ردیف برچسب کارت تقاضا (رفع نقص هم‌ترازی) |
+| `laravel/tests/Feature/Customers/{CustomerAmenitiesTagsTest,CustomerMergeTest}.php` | ۱۵ + ۱ آزمون |
+| `laravel/tests/Feature/Demands/DemandAmenitiesTagsTest.php` | ۱۳ آزمون |
+
+## شاهد پذیرش
+| معیار | شاهد |
+|---|---|
+| ۱–۵. چهار pivot، روابط دوطرفه، بدون `agency_id`، حذف آبشاری | ✅ آزمون‌های pivot و `migrate:rollback --step=4` + `migrate` |
+| ۶–۹. اعتبارسنجی سقف ۵۰/۱۰، `distinct`، `exists` آژانس/فعال، پیام فارسی | ✅ آزمون‌های `..._rejected` در هر دو فایل |
+| ۱۰–۱۲. `sync` ثبت/ویرایش، پیش‌انتخاب فرم، عدم نشت آژانس دیگر | ✅ آزمون + مرورگر: `{"checked":["1","3"],"tags":["1"]}` |
+| ۱۳. اجتماع در ادغام مشتری | ✅ `test_merge_unions_amenities_and_tags_without_detaching_the_survivor` |
+| ۱۴–۱۶. فیلتر AND/OR، چیپ و حذف تک‌تک، `idList` | ✅ آزمون واحد فیلتر + مرورگر: حذف واقعی چیپ → `?amenities[0]=1&amenities[1]=3&tags[0]=2` |
+| ۱۷–۱۸. نمایش در صفحهٔ مشتری و کارت تقاضا؛ عدم سرریز | ✅ مرورگر: ۳ برچسب + «+N» + «N امکان»؛ `overflow:false` در ۱۴۴۰/۳۹۰ |
+| ۱۹. مجموعهٔ سبز، Pint، rollback/migrate | ✅ ۵۹۳ / ۲۲۳۹، EXIT=0؛ `{"tool":"pint","result":"passed"}` |
+
+## نکات باز
+- دو فایل `properties/partials/_amenities-form.blade.php` و `_tags-form.blade.php` پس از انتقال به کامپوننت مشترک ابتدا حذف و سپس به‌عنوان پوستهٔ سازگاری بازسازی شدند؛ هیچ ارجاعی به آن‌ها نمانده و می‌توان در وظیفه‌ای جدا با تأیید پاکشان کرد.
+- جمع‌شدن امکانات/برچسب در صفحهٔ ادغام افزوده‌ای فراتر از متن پلن است (پلن این را «سؤال ۳» باز گذاشته بود) و در گزارش بازبینی افشا شده.
+- استقرار روی `failyar.ir` انجام نشده؛ چهار migration فقط `CREATE TABLE` است.
+
+## گام بعدی
+وظیفه **تمام شد** (PASS). از `07_TASKS/NEXT-ACTIONS.md`: TASK-022 (دلیل بستن تقاضا — با تأیید migration) یا گام ۴ (آژانس خودت به‌عنوان مشتری صفر — واردکردن دادهٔ واقعی).
+
+---
+
+# وظیفهٔ قبلی
+
+## شناسه
 TASK-020 — **Done (PASS)**
 
 ## عنوان

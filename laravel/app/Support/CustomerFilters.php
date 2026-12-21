@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Amenity;
 use App\Models\Customer;
+use App\Models\Tag;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -13,6 +15,8 @@ use Illuminate\Support\Collection;
 final class CustomerFilters
 {
     /**
+     * @param  list<int>  $amenities  شناسهٔ امکانات؛ همه باید موجود باشند (AND).
+     * @param  list<int>  $tags  شناسهٔ برچسب‌ها؛ دست‌کم یکی کافی است (OR).
      * @param  array<int, string>  $agentNames  نگاشت شناسهٔ مشاور به نام، برای برچسب فیلتر
      */
     public function __construct(
@@ -21,6 +25,8 @@ final class CustomerFilters
         public readonly ?int $assignedUserId = null,
         public readonly array $agentNames = [],
         public readonly bool $showArchived = false,
+        public readonly array $amenities = [],
+        public readonly array $tags = [],
     ) {}
 
     /**
@@ -28,7 +34,15 @@ final class CustomerFilters
      */
     public function withAgentNames(array $names): self
     {
-        return new self($this->q, $this->type, $this->assignedUserId, $names, $this->showArchived);
+        return new self(
+            $this->q,
+            $this->type,
+            $this->assignedUserId,
+            $names,
+            $this->showArchived,
+            $this->amenities,
+            $this->tags,
+        );
     }
 
     public static function fromRequest(Request $request): self
@@ -38,6 +52,8 @@ final class CustomerFilters
             type: self::stringValue($request->query('type')),
             assignedUserId: self::intValue($request->query('assigned_user_id')),
             showArchived: $request->boolean('archived'),
+            amenities: self::idList($request->query('amenities')),
+            tags: self::idList($request->query('tags')),
         );
     }
 
@@ -65,6 +81,18 @@ final class CustomerFilters
             $query->where('assigned_user_id', $this->assignedUserId);
         }
 
+        foreach ($this->amenities as $amenityId) {
+            $query->whereHas('amenities', function (Builder $inner) use ($amenityId): void {
+                $inner->where('amenities.id', $amenityId);
+            });
+        }
+
+        if ($this->tags !== []) {
+            $query->whereHas('tags', function (Builder $inner): void {
+                $inner->whereIn('tags.id', $this->tags);
+            });
+        }
+
         return $query;
     }
 
@@ -83,7 +111,9 @@ final class CustomerFilters
             'type' => $this->type !== '' ? $this->type : null,
             'assigned_user_id' => $this->assignedUserId,
             'archived' => $this->showArchived ? 1 : null,
-        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+            'amenities' => $this->amenities !== [] ? $this->amenities : null,
+            'tags' => $this->tags !== [] ? $this->tags : null,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
     }
 
     /**
@@ -97,6 +127,39 @@ final class CustomerFilters
 
         if ($key === 'assigned_user_id') {
             unset($query['assigned_user_id']);
+
+            return $query;
+        }
+
+        if (str_starts_with($key, 'amenity-')) {
+            $id = (int) substr($key, strlen('amenity-'));
+            $remaining = array_values(array_filter(
+                $this->amenities,
+                static fn (int $amenityId): bool => $amenityId !== $id
+            ));
+
+            if ($remaining === []) {
+                unset($query['amenities']);
+            } else {
+                $query['amenities'] = $remaining;
+            }
+
+            return $query;
+        }
+
+        if (str_starts_with($key, 'tag-')) {
+            $id = (int) substr($key, strlen('tag-'));
+            $remaining = array_values(array_filter(
+                $this->tags,
+                static fn (int $tagId): bool => $tagId !== $id
+            ));
+
+            if ($remaining === []) {
+                unset($query['tags']);
+            } else {
+                $query['tags'] = $remaining;
+            }
+
             return $query;
         }
 
@@ -106,7 +169,7 @@ final class CustomerFilters
     /**
      * برچسب‌های فیلترهای فعال؛ نوع بازگشتی Collection است تا در قالب Blade قابل زنجیره‌سازی باشد.
      *
-     * @return \Illuminate\Support\Collection<int, array{key: string, label: string}>
+     * @return Collection<int, array{key: string, label: string}>
      */
     public function chips(): Collection
     {
@@ -132,6 +195,28 @@ final class CustomerFilters
 
         if ($this->showArchived) {
             $chips[] = ['key' => 'archived', 'label' => 'شامل آرشیوها'];
+        }
+
+        if ($this->amenities !== []) {
+            $names = Amenity::query()->whereIn('id', $this->amenities)->pluck('name', 'id');
+
+            foreach ($this->amenities as $amenityId) {
+                $chips[] = [
+                    'key' => 'amenity-'.$amenityId,
+                    'label' => 'امکان: '.($names[$amenityId] ?? '—'),
+                ];
+            }
+        }
+
+        if ($this->tags !== []) {
+            $names = Tag::query()->whereIn('id', $this->tags)->pluck('name', 'id');
+
+            foreach ($this->tags as $tagId) {
+                $chips[] = [
+                    'key' => 'tag-'.$tagId,
+                    'label' => 'برچسب: '.($names[$tagId] ?? '—'),
+                ];
+            }
         }
 
         return collect($chips);
@@ -163,5 +248,33 @@ final class CustomerFilters
         $number = (int) $normalized;
 
         return $number > 0 ? $number : null;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function idList(mixed $value, int $limit = 50): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($value as $item) {
+            $normalized = Digits::normalizeAmount($item);
+
+            if ($normalized === null || ! is_numeric($normalized)) {
+                continue;
+            }
+
+            $id = (int) $normalized;
+
+            if ($id > 0 && ! in_array($id, $ids, true)) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_slice($ids, 0, $limit);
     }
 }

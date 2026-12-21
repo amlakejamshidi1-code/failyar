@@ -1,5 +1,5 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-020
+current_task: TASK-021
 task_status: done
 current_stage: review
 iteration: 1
@@ -13,9 +13,9 @@ roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-020.md
+plan_file: 07_TASKS/PLAN-TASK-021.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-020.md
-acceptance_criteria: [15/15]
-test_evidence: "2026-12-21: 564 tests / 2112 assertions EXIT=0 (baseline 553/2063 from TASK-019; +11 tests, no test removed or weakened). pint passed; browser 23/23 (1440) + 7/7 (390)"
+review_file: 07_TASKS/REVIEW-TASK-021.md
+acceptance_criteria: [19/19]
+test_evidence: "2026-12-21: 593 tests / 2239 assertions EXIT=0 (baseline 564/2112 from TASK-020; +29 tests, no test removed or weakened). pint passed; browser 1440/390 overflow:false, consoleErrors:[]; migrate:rollback --step=4 + migrate OK"
 updated_at: 2026-12-21

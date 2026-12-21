@@ -330,9 +330,9 @@
 
     @include('properties.partials._images-form')
 
-    @include('properties.partials._amenities-form')
+    <x-amenities-form :groups="$amenityGroups" :selected="old('amenities', $property->amenities->pluck('id')->all())" />
 
-    @include('properties.partials._tags-form')
+    <x-tags-form :tags="$tags" :selected="old('tags', $property->tags->pluck('id')->all())" />
 
     <fieldset class="form-section">
         <legend class="form-section__title">توضیحات</legend>

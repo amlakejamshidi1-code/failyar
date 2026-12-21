@@ -84,6 +84,20 @@
         @endif
     </dl>
 
+    @if ($demand->tags->isNotEmpty() || $demand->amenities->isNotEmpty())
+        <div class="demand-card__tags">
+            @foreach ($demand->tags->take(3) as $tag)
+                <span class="badge badge--tag">{{ $tag->name }}</span>
+            @endforeach
+            @if ($demand->tags->count() > 3)
+                <span class="badge badge--outline">+{{ \App\Support\Digits::toPersian($demand->tags->count() - 3) }}</span>
+            @endif
+            @if ($demand->amenities->isNotEmpty())
+                <span class="badge badge--outline">{{ \App\Support\Digits::toPersian($demand->amenities->count()) }} امکان</span>
+            @endif
+        </div>
+    @endif
+
     <footer class="demand-card__footer">
         @if ($isArchived)
             {{-- رکورد آرشیوشده فقط بازگردانی دارد؛ مسیرهای تطبیق/ویرایش/بستن روی آن ۴۰۴ می‌دهند. --}}

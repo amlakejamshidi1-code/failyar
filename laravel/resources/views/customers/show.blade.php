@@ -117,6 +117,28 @@
                             <p class="description-text">{{ $customer->notes }}</p>
                         </div>
                     @endif
+
+                    @if ($customer->amenities->isNotEmpty())
+                        <div class="spec-block">
+                            <h3 class="spec-block__title">امکانات موردنظر</h3>
+                            <ul class="badge-list">
+                                @foreach ($customer->amenities as $amenity)
+                                    <li><span class="badge badge--outline">{{ $amenity->name }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if ($customer->tags->isNotEmpty())
+                        <div class="spec-block">
+                            <h3 class="spec-block__title">برچسب‌ها</h3>
+                            <ul class="badge-list">
+                                @foreach ($customer->tags as $tag)
+                                    <li><span class="badge badge--tag">{{ $tag->name }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="tab-panel" id="panel-properties" role="tabpanel" aria-labelledby="tab-properties" hidden>

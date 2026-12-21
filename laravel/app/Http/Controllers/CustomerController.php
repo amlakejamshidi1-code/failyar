@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\Demand;
 use App\Models\FollowUp;
 use App\Models\User;
+use App\Support\AmenityTagOptions;
 use App\Support\CustomerFilters;
 use App\Support\Digits;
 use App\Support\PhoneNumber;
@@ -32,7 +33,8 @@ class CustomerController extends Controller
 
         $query = Customer::query()
             ->visibleTo($user)
-            ->with(['assignedUser', 'mergedInto']);
+            ->with(['assignedUser', 'mergedInto'])
+            ->withTags();
 
         // فهرست پیش‌فرض فقط رکوردهای فعال را نشان می‌دهد؛ آرشیوشده‌ها فقط با فیلتر صریح.
         if ($filters->showArchived) {
@@ -49,6 +51,8 @@ class CustomerController extends Controller
             'types' => Customer::types(),
             'agents' => $agents,
             'showAgentFilter' => $user->hasAgencyWideAccess(),
+            'amenityFilterGroups' => AmenityTagOptions::amenityGroups(),
+            'tagFilters' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -62,6 +66,8 @@ class CustomerController extends Controller
             'types' => Customer::types(),
             'agents' => $this->assignableUsers($user),
             'showAgentSelect' => $user->isManager(),
+            'amenityGroups' => AmenityTagOptions::amenityGroups(),
+            'tags' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -125,11 +131,14 @@ class CustomerController extends Controller
         $assignedUserId = $this->assignedUserIdForCreate($validated, $user);
 
         try {
-            $customer = DB::transaction(function () use ($data, $user, $assignedUserId): Customer {
+            $customer = DB::transaction(function () use ($data, $user, $assignedUserId, $validated): Customer {
                 $customer = new Customer($data);
                 $customer->agency_id = $user->agency_id;
                 $customer->assigned_user_id = $assignedUserId;
                 $customer->save();
+
+                $customer->amenities()->sync($validated['amenities'] ?? []);
+                $customer->tags()->sync($validated['tags'] ?? []);
 
                 return $customer;
             });
@@ -188,6 +197,10 @@ class CustomerController extends Controller
             }
 
             $target->save();
+
+            // اجتماع امکانات/برچسب‌ها: موارد موجود مشتری هدف حذف نمی‌شوند.
+            $target->amenities()->syncWithoutDetaching($validated['amenities'] ?? []);
+            $target->tags()->syncWithoutDetaching($validated['tags'] ?? []);
         });
 
         return redirect()
@@ -207,7 +220,7 @@ class CustomerController extends Controller
     {
         $this->authorize('view', $customer);
 
-        $customer->load(['assignedUser']);
+        $customer->load(['assignedUser', 'amenities', 'tags']);
 
         // تب تقاضاها فقط تقاضاهای همین مشتری را نشان می‌دهد که کاربر مجاز به دیدنشان است.
         $demands = Demand::query()
@@ -215,6 +228,8 @@ class CustomerController extends Controller
             ->where('customer_id', $customer->id)
             // همان کارت تقاضای فهرست اینجا هم رندر می‌شود؛ شمارش اتصال باید بیاید.
             ->withCount('matches')
+            ->withTags()
+            ->withAmenities()
             ->latest()
             ->get();
 
@@ -242,10 +257,12 @@ class CustomerController extends Controller
         $user = $request->user();
 
         return view('customers.edit', [
-            'customer' => $customer,
+            'customer' => $customer->load(['amenities', 'tags']),
             'types' => Customer::types(),
             'agents' => $this->assignableUsers($user),
             'showAgentSelect' => $user->isManager(),
+            'amenityGroups' => AmenityTagOptions::amenityGroups(),
+            'tags' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -265,6 +282,9 @@ class CustomerController extends Controller
                 }
 
                 $customer->save();
+
+                $customer->amenities()->sync($validated['amenities'] ?? []);
+                $customer->tags()->sync($validated['tags'] ?? []);
             });
 
             return redirect()
@@ -329,8 +349,9 @@ class CustomerController extends Controller
      */
     private function payload(array $validated, User $user): array
     {
-        // این دو فیلد فقط کنترل جریان درخواست‌اند و روی مدل نوشته نمی‌شوند.
-        unset($validated['assigned_user_id'], $validated['merge_target_id']);
+        // این فیلدها فقط کنترل جریان/رابط اند و روی مدل نوشته نمی‌شوند؛
+        // امکانات و برچسب‌ها از مسیر رابطه‌های چندبه‌چند sync می‌شوند.
+        unset($validated['assigned_user_id'], $validated['merge_target_id'], $validated['amenities'], $validated['tags']);
 
         return $validated;
     }

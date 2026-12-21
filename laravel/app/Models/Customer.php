@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +63,42 @@ class Customer extends Model
     public function demands(): HasMany
     {
         return $this->hasMany(Demand::class, 'customer_id');
+    }
+
+    /**
+     * @return BelongsToMany<Amenity, $this>
+     */
+    public function amenities(): BelongsToMany
+    {
+        return $this->belongsToMany(Amenity::class, 'customer_amenity');
+    }
+
+    /**
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'customer_tag');
+    }
+
+    /**
+     * @param  Builder<Customer>  $query
+     */
+    public function scopeWithAmenities(Builder $query): void
+    {
+        $query->with(['amenities' => function ($q) {
+            $q->active()->orderBy('sort_order')->orderBy('name');
+        }]);
+    }
+
+    /**
+     * @param  Builder<Customer>  $query
+     */
+    public function scopeWithTags(Builder $query): void
+    {
+        $query->with(['tags' => function ($q) {
+            $q->active()->orderBy('sort_order')->orderBy('name');
+        }]);
     }
 
     /**

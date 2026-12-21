@@ -10,7 +10,7 @@ use App\Models\PropertyImage;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\PropertyImageProcessor;
-use App\Support\AmenityGroups;
+use App\Support\AmenityTagOptions;
 use App\Support\PropertyCode;
 use App\Support\PropertyFilters;
 use App\Support\PropertyImagePaths;
@@ -46,8 +46,8 @@ class PropertyController extends Controller
             'properties' => $properties,
             'filters' => $filters,
             'sections' => PropertyOptions::listingSections(),
-            'amenityFilterGroups' => $this->amenityGroups(),
-            'tagFilters' => $this->activeTags(),
+            'amenityFilterGroups' => AmenityTagOptions::amenityGroups(),
+            'tagFilters' => AmenityTagOptions::activeTags(),
         ]);
     }
 
@@ -317,46 +317,9 @@ class PropertyController extends Controller
     private function formOptions(): array
     {
         return [
-            'amenityGroups' => $this->amenityGroups(),
-            'tags' => $this->activeTags(),
+            'amenityGroups' => AmenityTagOptions::amenityGroups(),
+            'tags' => AmenityTagOptions::activeTags(),
         ];
-    }
-
-    /**
-     * امکانات فعال، گروه‌بندی‌شده به ترتیب ثابت گروه‌ها.
-     *
-     * @return Collection<string, Collection<int, Amenity>>
-     */
-    private function amenityGroups(): Collection
-    {
-        $grouped = Amenity::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->groupBy('group');
-
-        $ordered = new Collection;
-
-        foreach (AmenityGroups::keys() as $groupKey) {
-            if ($grouped->has($groupKey)) {
-                $ordered->put($groupKey, $grouped->get($groupKey));
-            }
-        }
-
-        return $ordered;
-    }
-
-    /**
-     * @return Collection<int, Tag>
-     */
-    private function activeTags(): Collection
-    {
-        return Tag::query()
-            ->active()
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
     }
 
     /**

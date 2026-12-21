@@ -39,6 +39,22 @@ class Tag extends Model
     }
 
     /**
+     * @return BelongsToMany<Customer, $this>
+     */
+    public function customers(): BelongsToMany
+    {
+        return $this->belongsToMany(Customer::class, 'customer_tag');
+    }
+
+    /**
+     * @return BelongsToMany<Demand, $this>
+     */
+    public function demands(): BelongsToMany
+    {
+        return $this->belongsToMany(Demand::class, 'demand_tag');
+    }
+
+    /**
      * @param  Builder<Tag>  $query
      */
     public function scopeActive(Builder $query): void

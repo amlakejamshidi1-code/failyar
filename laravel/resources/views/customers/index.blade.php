@@ -65,6 +65,64 @@
                 <span>نمایش مشتریان آرشیوشده</span>
             </label>
 
+            @php
+                $moreFilterCount = count($filters->amenities) + count($filters->tags);
+            @endphp
+
+            <details class="filters__more" @if ($moreFilterCount > 0) open @endif>
+                <summary class="filters__button">
+                    <x-icon name="sliders" :size="18" />
+                    فیلتر بیشتر
+                    @if ($moreFilterCount > 0)
+                        <span class="filters__count">{{ \App\Support\Digits::toPersian($moreFilterCount) }}</span>
+                    @endif
+                </summary>
+                <div class="filters__panel">
+                    @if ($amenityFilterGroups->isNotEmpty())
+                        <fieldset class="filter-block">
+                            <legend class="filter-block__title">امکانات <span class="filter-block__hint">(همهٔ انتخاب‌ها باید موجود باشند)</span></legend>
+
+                            <div class="check-groups check-groups--compact">
+                                @foreach ($amenityFilterGroups as $groupKey => $groupAmenities)
+                                    <div class="check-group">
+                                        <p class="check-group__title">{{ \App\Support\AmenityGroups::label($groupKey) }}</p>
+                                        <div class="check-group__grid">
+                                            @foreach ($groupAmenities as $amenity)
+                                                <label class="check-chip">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="amenities[]"
+                                                        value="{{ $amenity->id }}"
+                                                        @checked(in_array((int) $amenity->id, $filters->amenities, true))
+                                                    >
+                                                    <span>{{ $amenity->name }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    @endif
+
+                    @if ($tagFilters->isNotEmpty())
+                        <fieldset class="filter-block">
+                            <legend class="filter-block__title">برچسب‌ها <span class="filter-block__hint">(دست‌کم یکی کافی است)</span></legend>
+
+                            <label class="sr-only" for="filter-tags">انتخاب برچسب‌ها</label>
+                            <select class="filters__multi" id="filter-tags" name="tags[]" multiple size="{{ min(6, max(3, $tagFilters->count())) }}">
+                                @foreach ($tagFilters as $tag)
+                                    <option value="{{ $tag->id }}" @selected(in_array((int) $tag->id, $filters->tags, true))>{{ $tag->name }}</option>
+                                @endforeach
+                            </select>
+                            <p class="filters__hint">با Ctrl (یا ⌘) چند برچسب را انتخاب کنید.</p>
+                        </fieldset>
+                    @endif
+
+                    <button class="btn btn--secondary btn--sm" type="submit">اعمال فیلتر</button>
+                </div>
+            </details>
+
             <button class="filters__submit btn btn--secondary btn--sm" type="submit">اعمال</button>
         </div>
 
