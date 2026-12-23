@@ -1821,5 +1821,1559 @@
     "ast_hash": "ded75aa048b3712e6458adf6fe779e5b",
     "semantic_hash": "ded75aa048b3712e6458adf6fe779e5b",
     "ast_empty": true
+  },
+  ".claude/settings.json": {
+    "mtime": 1797849173.4707186,
+    "seen": 1797924160.8825257,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": ""
+  },
+  "00_PROJECT/CONSTRAINTS.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8835745,
+    "ast_hash": "6a3ff3a8f99e1930a626b07489f23a56",
+    "semantic_hash": ""
+  },
+  "00_PROJECT/PROJECT.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8835788,
+    "ast_hash": "dfa83e79a82e9a965c435bac98974e82",
+    "semantic_hash": ""
+  },
+  "00_PROJECT/ROADMAP.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883582,
+    "ast_hash": "4a7e9e47a3de3b9f8fc7a996d01de856",
+    "semantic_hash": ""
+  },
+  "00_PROJECT/VISION.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883585,
+    "ast_hash": "ca393a225b845915376c46535271e5a3",
+    "semantic_hash": ""
+  },
+  "01_PRODUCT/BUSINESS_RULES.md": {
+    "mtime": 1797763954.166013,
+    "seen": 1797924160.8835876,
+    "ast_hash": "1de561262bfdcf5c6f169a5a01b426bb",
+    "semantic_hash": ""
+  },
+  "01_PRODUCT/FEATURES.md": {
+    "mtime": 1797763946.2900195,
+    "seen": 1797924160.8835905,
+    "ast_hash": "44153df085233d0757d035c9ef5bdc90",
+    "semantic_hash": ""
+  },
+  "01_PRODUCT/REQUIREMENTS.md": {
+    "mtime": 1797763939.740025,
+    "seen": 1797924160.8835928,
+    "ast_hash": "b075908c3279adc0377d795e4b317529",
+    "semantic_hash": ""
+  },
+  "01_PRODUCT/USER_STORIES.md": {
+    "mtime": 1797763970.668999,
+    "seen": 1797924160.8835957,
+    "ast_hash": "a78490e74b95633819c0141000c87bea",
+    "semantic_hash": ""
+  },
+  "02_ARCHITECTURE/API_DESIGN.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8835988,
+    "ast_hash": "f6a22fc4038cd8c5c75ad0e1d23a5a11",
+    "semantic_hash": ""
+  },
+  "02_ARCHITECTURE/DATABASE_SCHEMA.md": {
+    "mtime": 1797844080.7824454,
+    "seen": 1797924160.8836014,
+    "ast_hash": "7b45bd85969b1a4f05184340452fc376",
+    "semantic_hash": ""
+  },
+  "02_ARCHITECTURE/DECISIONS.md": {
+    "mtime": 1797843382.6720343,
+    "seen": 1797924160.8836043,
+    "ast_hash": "8056c4de1bfb660fd82f8d5dca9701aa",
+    "semantic_hash": ""
+  },
+  "02_ARCHITECTURE/SYSTEM_ARCHITECTURE.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836067,
+    "ast_hash": "b5bc72d3a0cb2244ce6f97023212aad3",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/COMPONENTS.md": {
+    "mtime": 1797764082.7939045,
+    "seen": 1797924160.8836093,
+    "ast_hash": "53107afa25fbf5b73d94736aee94e5e9",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/DESIGN_SYSTEM.md": {
+    "mtime": 1796901166.2418401,
+    "seen": 1797924160.883612,
+    "ast_hash": "e309cea9b262d299aabe918fdfc52b09",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/RTL_RULES.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836145,
+    "ast_hash": "be27c6335939f85ae624c3a9870af477",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/SCREENS.md": {
+    "mtime": 1797764052.66093,
+    "seen": 1797924160.883617,
+    "ast_hash": "267e9a591740f405a188a499877aaacc",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/CRM-UI-Handoff.html": {
+    "mtime": 1796677714.0,
+    "seen": 1797924160.88362,
+    "ast_hash": "1d1b4683f8468d371ab8c9162a441dac",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/ARCHITECT.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883623,
+    "ast_hash": "741aa5bb3e9ecb41931c617af569cb22",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/DEVELOPER.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836255,
+    "ast_hash": "b5dd2e787f6cbc2c647e815db5033c72",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/PRODUCT_MANAGER.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836281,
+    "ast_hash": "11ab884c1f5d5c614fe9fc49d26bf257",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/QA_ENGINEER.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836308,
+    "ast_hash": "419e7aaf09bf06454dc974e0ad3787b0",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/SECURITY_REVIEWER.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836334,
+    "ast_hash": "ef5f70ded6d914efe08eb651b4535df9",
+    "semantic_hash": ""
+  },
+  "04_AGENTS/UI_DESIGNER.md": {
+    "mtime": 1796678028.0,
+    "seen": 1797924160.883636,
+    "ast_hash": "e6e9e1fb2ba547c9671c70d25c18e2fe",
+    "semantic_hash": ""
+  },
+  "05_WORKFLOWS/BUG_FIX.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836386,
+    "ast_hash": "664a133f69be8144d1375e90533733dd",
+    "semantic_hash": ""
+  },
+  "05_WORKFLOWS/CODE_REVIEW.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836408,
+    "ast_hash": "54556ce82d82e87ed32dece4d4d23d03",
+    "semantic_hash": ""
+  },
+  "05_WORKFLOWS/NEW_FEATURE.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836436,
+    "ast_hash": "64d48c5a15e9ca637309e16c08925748",
+    "semantic_hash": ""
+  },
+  "05_WORKFLOWS/ORCHESTRATION.md": {
+    "mtime": 1796676302.0,
+    "seen": 1797924160.8836465,
+    "ast_hash": "825c01357bb528b1c870043e908eab3a",
+    "semantic_hash": ""
+  },
+  "05_WORKFLOWS/RELEASE.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883649,
+    "ast_hash": "33d37e8bcd2b141bbf79a0a892d30880",
+    "semantic_hash": ""
+  },
+  "06_DEPLOY/DEPLOY-TASK-014.md": {
+    "mtime": 1797367462.840345,
+    "seen": 1797924160.8836513,
+    "ast_hash": "e302772063b0b4664fe93f82b69a15ee",
+    "semantic_hash": ""
+  },
+  "06_DEPLOY/DEPLOY.md": {
+    "mtime": 1797504511.946424,
+    "seen": 1797924160.883654,
+    "ast_hash": "ca94d232dc09287f517b2a2d1a71a79c",
+    "semantic_hash": ""
+  },
+  "06_QUALITY/ACCEPTANCE_CRITERIA.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836567,
+    "ast_hash": "d699efa94c666b45aa1a3f4fc4c910f8",
+    "semantic_hash": ""
+  },
+  "06_QUALITY/EVALUATION.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8836596,
+    "ast_hash": "1db5184fa51408cf566a4e31c1e5fbef",
+    "semantic_hash": ""
+  },
+  "06_QUALITY/SECURITY.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883662,
+    "ast_hash": "81a67192add6f3ac586321f1eaf8c4bb",
+    "semantic_hash": ""
+  },
+  "06_QUALITY/TEST_PLAN.md": {
+    "mtime": 1797764091.839897,
+    "seen": 1797924160.8836644,
+    "ast_hash": "d681d2e84e6db8d172c0d0ab3e72a912",
+    "semantic_hash": ""
+  },
+  "07_TASKS/BACKLOG.md": {
+    "mtime": 1797843720.869749,
+    "seen": 1797924160.8836672,
+    "ast_hash": "f40b7e0a8c593b181998ceeca440f415",
+    "semantic_hash": ""
+  },
+  "07_TASKS/CURRENT_TASK.md": {
+    "mtime": 1797844100.5374289,
+    "seen": 1797924160.88367,
+    "ast_hash": "a7743bdb09beae4928e36ca266efb678",
+    "semantic_hash": ""
+  },
+  "07_TASKS/NEXT-ACTIONS.md": {
+    "mtime": 1797843927.284575,
+    "seen": 1797924160.883672,
+    "ast_hash": "3ff9e0a9eab8be2df6a24c5f9fc16d13",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-003.md": {
+    "mtime": 1796900324.717926,
+    "seen": 1797924160.8836746,
+    "ast_hash": "9cdd14033588eae38da7021a91533446",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-004.md": {
+    "mtime": 1796901586.2372963,
+    "seen": 1797924160.8836856,
+    "ast_hash": "c696cb2ba7cca82dc1d271b5bfd88493",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-005.md": {
+    "mtime": 1796904005.3049242,
+    "seen": 1797924160.8836884,
+    "ast_hash": "868964f6d8053b3f94f659d650aaed1f",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-006.md": {
+    "mtime": 1796906122.713791,
+    "seen": 1797924160.8836913,
+    "ast_hash": "a11f3bab5879d0df84e9caa2105be28d",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-007.md": {
+    "mtime": 1796911181.0874627,
+    "seen": 1797924160.883694,
+    "ast_hash": "5dd3c820135ef2367c0516097d9f5cba",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-008.md": {
+    "mtime": 1796969323.1972163,
+    "seen": 1797924160.883696,
+    "ast_hash": "0f892441ddeef84b84cfdfc28cf4e3d1",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-009.md": {
+    "mtime": 1797027321.0562534,
+    "seen": 1797924160.8836987,
+    "ast_hash": "acf2f5e50e8d55344e7a31627e709ed0",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-010.md": {
+    "mtime": 1797035714.312476,
+    "seen": 1797924160.8837013,
+    "ast_hash": "9d5cbde8da81741b60bf3caee0fe00bf",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-011.md": {
+    "mtime": 1797041593.5156028,
+    "seen": 1797924160.8837037,
+    "ast_hash": "0fe2f5ccd16aa80d07e463d8788c59ce",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-012.md": {
+    "mtime": 1797047395.6946993,
+    "seen": 1797924160.8837063,
+    "ast_hash": "6b9d20008922f78dcdd9bee2b5513de2",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-013.md": {
+    "mtime": 1797048946.722529,
+    "seen": 1797924160.8837092,
+    "ast_hash": "948c313b0799449c7be16454d1302cbb",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-015.md": {
+    "mtime": 1797388215.595549,
+    "seen": 1797924160.8837118,
+    "ast_hash": "17df575217c5e337fdea13419fca9c04",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-016.md": {
+    "mtime": 1797391010.9301698,
+    "seen": 1797924160.883714,
+    "ast_hash": "ba31317e2453a95e27f4963a36683916",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-017.md": {
+    "mtime": 1797631600.1912131,
+    "seen": 1797924160.8837166,
+    "ast_hash": "33a1af8d4da5e86f6a212dcecd530f41",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-018.md": {
+    "mtime": 1797738446.9926295,
+    "seen": 1797924160.8837192,
+    "ast_hash": "42570b944e98231a1161ad05ff3a09ed",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-019.md": {
+    "mtime": 1797755688.4181724,
+    "seen": 1797924160.883722,
+    "ast_hash": "23d2e78f5bf44a51f0f844e72fa7db05",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-020.md": {
+    "mtime": 1797814759.485707,
+    "seen": 1797924160.8837245,
+    "ast_hash": "cf0ce5eb30f6d5e279aa31f8732c3996",
+    "semantic_hash": ""
+  },
+  "07_TASKS/PLAN-TASK-021.md": {
+    "mtime": 1797825209.3073092,
+    "seen": 1797924160.883727,
+    "ast_hash": "c37db5f4da098ccc3e70433ce88e1e2c",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-003.md": {
+    "mtime": 1796901166.22884,
+    "seen": 1797924160.8837295,
+    "ast_hash": "4e5d4f3615b29aadf82bf3fe88815b23",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-004.md": {
+    "mtime": 1796902283.0020533,
+    "seen": 1797924160.883732,
+    "ast_hash": "09dbd9e61746f5c045bd9c4a38e43ab4",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-005.md": {
+    "mtime": 1796904462.783421,
+    "seen": 1797924160.8837345,
+    "ast_hash": "5f1ebdd9d39276e54384e4bbb3979d62",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-006.md": {
+    "mtime": 1796908282.5954292,
+    "seen": 1797924160.8837373,
+    "ast_hash": "b2d68487202a552cf2ac1992ac870167",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-007.md": {
+    "mtime": 1796913462.7898505,
+    "seen": 1797924160.88374,
+    "ast_hash": "d922d8899ac841a291cc4e0fe698bb4e",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-008.md": {
+    "mtime": 1796972302.6623707,
+    "seen": 1797924160.8837426,
+    "ast_hash": "59598a2361b03a516446ae71501d28c5",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-009.md": {
+    "mtime": 1797029862.8549678,
+    "seen": 1797924160.8837447,
+    "ast_hash": "bcf1f81884002b00e5d64116b7e2bff2",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-010.md": {
+    "mtime": 1797037092.275316,
+    "seen": 1797924160.8837473,
+    "ast_hash": "b11e8de5386688350991b81d4dbd7e8a",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-011.md": {
+    "mtime": 1797043106.8471503,
+    "seen": 1797924160.88375,
+    "ast_hash": "b30673d87cd1a86adf5de53fc744c5f6",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-012.md": {
+    "mtime": 1797047454.451048,
+    "seen": 1797924160.883753,
+    "ast_hash": "23e0ef907c18edd9469f0d2a440b95d3",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-013.md": {
+    "mtime": 1797118774.2698488,
+    "seen": 1797924160.8837554,
+    "ast_hash": "955a7179f291437153af98a9eddca660",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-016.md": {
+    "mtime": 1797505209.329813,
+    "seen": 1797924160.883758,
+    "ast_hash": "7e4b794ea8840710cc07fd0b4aed4925",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-017.md": {
+    "mtime": 1797638532.8720753,
+    "seen": 1797924160.8837607,
+    "ast_hash": "ac381bfd3de7f043712271684a1037b2",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-018.md": {
+    "mtime": 1797738414.917656,
+    "seen": 1797924160.8837633,
+    "ast_hash": "139dffd8cb237d1022610b91b00346f9",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-019.md": {
+    "mtime": 1797763518.2543802,
+    "seen": 1797924160.8837655,
+    "ast_hash": "6bdb5466d36eb1cfd46e54ecc1da7169",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-020.md": {
+    "mtime": 1797814280.1630924,
+    "seen": 1797924160.8837683,
+    "ast_hash": "6ce676d7c901f6afec8992dfaec58b3a",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-021.md": {
+    "mtime": 1797843292.86511,
+    "seen": 1797924160.883771,
+    "ast_hash": "15e6c7645578b0a02392c7056a182f7d",
+    "semantic_hash": ""
+  },
+  "07_TASKS/STEP-4-CHECKLIST.md": {
+    "mtime": 1797816962.4459367,
+    "seen": 1797924160.883773,
+    "ast_hash": "7a73066d199c24977f89fa34ab120ddb",
+    "semantic_hash": ""
+  },
+  "07_TASKS/TASK-001-INITIAL-ARCHITECTURE.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.8837757,
+    "ast_hash": "0f37cdafd6870f3de4802ca1e9d0a2fd",
+    "semantic_hash": ""
+  },
+  "07_TASKS/TASK-002-LOCAL-ENVIRONMENT.md": {
+    "mtime": 1796676324.0,
+    "seen": 1797924160.8837783,
+    "ast_hash": "db8da11b269f24538915f7370673fded",
+    "semantic_hash": ""
+  },
+  "07_TASKS/TASK-003-LOGIN-LIME-FROST.md": {
+    "mtime": 1796901608.5087845,
+    "seen": 1797924160.883781,
+    "ast_hash": "3fb87fa56485a03ac5764ed4e3938e59",
+    "semantic_hash": ""
+  },
+  "07_TASKS/TASK-014.md": {
+    "mtime": 1797367433.596579,
+    "seen": 1797924160.883783,
+    "ast_hash": "f4b8aa601268a935f82fd0242816fa88",
+    "semantic_hash": ""
+  },
+  "07_TASKS/UI-TASK-003.md": {
+    "mtime": 1796900324.7248065,
+    "seen": 1797924160.8837857,
+    "ast_hash": "86e0fc89c512e02bb08b4b3d82c0ea6c",
+    "semantic_hash": ""
+  },
+  "08_LOGS/CHANGELOG.md": {
+    "mtime": 1797843432.2589924,
+    "seen": 1797924160.883788,
+    "ast_hash": "7374cc00bd51ef4821486ee823ad7bbc",
+    "semantic_hash": ""
+  },
+  "08_LOGS/DECISIONS_LOG.md": {
+    "mtime": 1797843406.3910143,
+    "seen": 1797924160.8837905,
+    "ast_hash": "43de44d8175cac3280523185c86f2702",
+    "semantic_hash": ""
+  },
+  "08_LOGS/ERRORS.md": {
+    "mtime": 1797751961.4272358,
+    "seen": 1797924160.883793,
+    "ast_hash": "728455fa06e1b0052fc33eab17ba43a8",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797849173.4731967,
+    "seen": 1797924160.8837957,
+    "ast_hash": "d22d03f2c16e64b6f023565a28e60fd8",
+    "semantic_hash": ""
+  },
+  "ENVIRONMENT_SETUP.md": {
+    "mtime": 1796746880.0,
+    "seen": 1797924160.8837986,
+    "ast_hash": "3865f76ce45de24bd203bf0d0dbf2f04",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796501698.0,
+    "seen": 1797924160.883801,
+    "ast_hash": "cc84431e8156588248ee25359c28219d",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/deploying-to-cloud/SKILL.md": {
+    "mtime": 1797765815.4011488,
+    "seen": 1797924160.8838036,
+    "ast_hash": "9457fb410ddd7bc55c245e743bc5fa09",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/deploying-to-cloud/reference/checklists.md": {
+    "mtime": 1797765815.4009848,
+    "seen": 1797924160.883806,
+    "ast_hash": "0a902841ce1d6cd5529b79da4cda6346",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/infer-conventions/SKILL.md": {
+    "mtime": 1797765815.3997674,
+    "seen": 1797924160.8838086,
+    "ast_hash": "cf15d4e301d1a17d1b41672648a6ed5c",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/infer-conventions/references/checklist.md": {
+    "mtime": 1797765815.4005544,
+    "seen": 1797924160.883811,
+    "ast_hash": "1c13ae1393a4e3d45f91a9e8091eb16b",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/SKILL.md": {
+    "mtime": 1797765815.4018106,
+    "seen": 1797924160.8838136,
+    "ast_hash": "4b476827c29a27f808369a955058b3f6",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/advanced-queries.md": {
+    "mtime": 1797765815.4033346,
+    "seen": 1797924160.8838165,
+    "ast_hash": "afaf7726014326d87c7b4caa907e161f",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/architecture.md": {
+    "mtime": 1797765815.4047256,
+    "seen": 1797924160.8838189,
+    "ast_hash": "7ad2c1b32fb8c1704f39910c298d2e61",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/blade-views.md": {
+    "mtime": 1797765815.403405,
+    "seen": 1797924160.8838212,
+    "ast_hash": "6cbe4cb951b29e5b5a0f096102d9f6a6",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/caching.md": {
+    "mtime": 1797765815.4042544,
+    "seen": 1797924160.8838239,
+    "ast_hash": "193e9df77791aa17e0988c10bede2279",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/collections.md": {
+    "mtime": 1797765815.4046044,
+    "seen": 1797924160.8838265,
+    "ast_hash": "96ddd6d8c49ea6c4404a719c8f6bbbac",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/config.md": {
+    "mtime": 1797765815.4038577,
+    "seen": 1797924160.8838286,
+    "ast_hash": "467588b100ab65bc0a734d16504a9b87",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/db-performance.md": {
+    "mtime": 1797765815.402762,
+    "seen": 1797924160.8838315,
+    "ast_hash": "7c7ed9a7d5db732c16b81670b5cd7f18",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/eloquent.md": {
+    "mtime": 1797765815.4022813,
+    "seen": 1797924160.8838341,
+    "ast_hash": "b3b18c5c90ce27358f18c5df63e1f7f2",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/error-handling.md": {
+    "mtime": 1797765815.402356,
+    "seen": 1797924160.8838365,
+    "ast_hash": "f4fcc405e4a5e7c2e978c001404837c4",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/events-notifications.md": {
+    "mtime": 1797765815.4044645,
+    "seen": 1797924160.8838391,
+    "ast_hash": "c02777263fcbb8b9af0b3a80605e56b4",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/http-client.md": {
+    "mtime": 1797765815.4032457,
+    "seen": 1797924160.8838418,
+    "ast_hash": "be280a69193f7eee3aa982df927736c0",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/mail.md": {
+    "mtime": 1797765815.402094,
+    "seen": 1797924160.8838444,
+    "ast_hash": "e50dc4e83911a5e1406e9c6d26257ce8",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/migrations.md": {
+    "mtime": 1797765815.4041646,
+    "seen": 1797924160.8838472,
+    "ast_hash": "175c381efdbac1295574af4e6c91c0a5",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/queue-jobs.md": {
+    "mtime": 1797765815.4036262,
+    "seen": 1797924160.8838494,
+    "ast_hash": "6f52a12bdfdb3e46076152890c9d88ad",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/routing.md": {
+    "mtime": 1797765815.4021833,
+    "seen": 1797924160.8838518,
+    "ast_hash": "fe942b6f4d0d40020f891a81e073290e",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/scheduling.md": {
+    "mtime": 1797765815.4026434,
+    "seen": 1797924160.8838546,
+    "ast_hash": "d5f6a071c9b69d395644946acc9530a7",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/security.md": {
+    "mtime": 1797765815.403143,
+    "seen": 1797924160.883857,
+    "ast_hash": "3a553738afac05d4bb4851a40f30d117",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/style.md": {
+    "mtime": 1797765815.4039416,
+    "seen": 1797924160.8838592,
+    "ast_hash": "0b226bcba990eba7d0f8f925af7c633b",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/laravel-best-practices/rules/validation.md": {
+    "mtime": 1797765815.4035091,
+    "seen": 1797924160.8838615,
+    "ast_hash": "93fcc84e1c88e2221ab1fb147785c065",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/tailwindcss-development/SKILL.md": {
+    "mtime": 1797765815.4079654,
+    "seen": 1797924160.883864,
+    "ast_hash": "4d12d0074e7da97859ef7f5ba562a899",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/SKILL.md": {
+    "mtime": 1797765815.405368,
+    "seen": 1797924160.8838665,
+    "ast_hash": "9a0c8896f1c4355378aec0943917ac13",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/assertions.md": {
+    "mtime": 1797765815.4067252,
+    "seen": 1797924160.8838692,
+    "ast_hash": "803c43c117081fbe12a9b2016833f3d6",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/endpoint-tests.md": {
+    "mtime": 1797765815.406944,
+    "seen": 1797924160.8838718,
+    "ast_hash": "aa46aec145f62f92d3c0c7c7e2f4b003",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/finding-features.md": {
+    "mtime": 1797765815.4073784,
+    "seen": 1797924160.8838744,
+    "ast_hash": "ff7bd0cf6f8e5c54eaf6e5776cfb2b7d",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/isolation.md": {
+    "mtime": 1797765815.40641,
+    "seen": 1797924160.8838768,
+    "ast_hash": "974388ff36a32580b57b860f0b806f10",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/naming.md": {
+    "mtime": 1797765815.4057398,
+    "seen": 1797924160.8838794,
+    "ast_hash": "167310af18bffc52f0ef304b8f526c51",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/performance.md": {
+    "mtime": 1797765815.406015,
+    "seen": 1797924160.883882,
+    "ast_hash": "6d18fc8d6541aae3561a535bab08f3f8",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/review.md": {
+    "mtime": 1797765815.4076169,
+    "seen": 1797924160.8838844,
+    "ast_hash": "d68201209e37f214bbd3336f68be730d",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/security.md": {
+    "mtime": 1797765815.4061995,
+    "seen": 1797924160.8838873,
+    "ast_hash": "706e32b2ceea45ed0a0e186224afa199",
+    "semantic_hash": ""
+  },
+  "laravel/.agents/skills/testing-best-practices/rules/test-data.md": {
+    "mtime": 1797765815.4071505,
+    "seen": 1797924160.88389,
+    "ast_hash": "a54d830ae02d23bc428033a51152de84",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/deploying-to-cloud/SKILL.md": {
+    "mtime": 1797765815.3427117,
+    "seen": 1797924160.8838928,
+    "ast_hash": "9457fb410ddd7bc55c245e743bc5fa09",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/deploying-to-cloud/reference/checklists.md": {
+    "mtime": 1797765815.3425412,
+    "seen": 1797924160.8838952,
+    "ast_hash": "0a902841ce1d6cd5529b79da4cda6346",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/infer-conventions/SKILL.md": {
+    "mtime": 1797765815.340558,
+    "seen": 1797924160.8838975,
+    "ast_hash": "cf15d4e301d1a17d1b41672648a6ed5c",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/infer-conventions/references/checklist.md": {
+    "mtime": 1797765815.3421752,
+    "seen": 1797924160.8839,
+    "ast_hash": "1c13ae1393a4e3d45f91a9e8091eb16b",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/SKILL.md": {
+    "mtime": 1797765815.3429232,
+    "seen": 1797924160.8839025,
+    "ast_hash": "4b476827c29a27f808369a955058b3f6",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/advanced-queries.md": {
+    "mtime": 1797765815.3461175,
+    "seen": 1797924160.8839052,
+    "ast_hash": "afaf7726014326d87c7b4caa907e161f",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/architecture.md": {
+    "mtime": 1797765815.3490214,
+    "seen": 1797924160.883908,
+    "ast_hash": "7ad2c1b32fb8c1704f39910c298d2e61",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/blade-views.md": {
+    "mtime": 1797765815.3461895,
+    "seen": 1797924160.8839104,
+    "ast_hash": "6cbe4cb951b29e5b5a0f096102d9f6a6",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/caching.md": {
+    "mtime": 1797765815.3481002,
+    "seen": 1797924160.8839133,
+    "ast_hash": "193e9df77791aa17e0988c10bede2279",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/collections.md": {
+    "mtime": 1797765815.3488986,
+    "seen": 1797924160.8839161,
+    "ast_hash": "96ddd6d8c49ea6c4404a719c8f6bbbac",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/config.md": {
+    "mtime": 1797765815.3470814,
+    "seen": 1797924160.8839188,
+    "ast_hash": "467588b100ab65bc0a734d16504a9b87",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/db-performance.md": {
+    "mtime": 1797765815.3448822,
+    "seen": 1797924160.8839214,
+    "ast_hash": "7c7ed9a7d5db732c16b81670b5cd7f18",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/eloquent.md": {
+    "mtime": 1797765815.3439472,
+    "seen": 1797924160.8839238,
+    "ast_hash": "b3b18c5c90ce27358f18c5df63e1f7f2",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/error-handling.md": {
+    "mtime": 1797765815.3440256,
+    "seen": 1797924160.883926,
+    "ast_hash": "f4fcc405e4a5e7c2e978c001404837c4",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/events-notifications.md": {
+    "mtime": 1797765815.3487785,
+    "seen": 1797924160.8839285,
+    "ast_hash": "c02777263fcbb8b9af0b3a80605e56b4",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/http-client.md": {
+    "mtime": 1797765815.3459947,
+    "seen": 1797924160.8839312,
+    "ast_hash": "be280a69193f7eee3aa982df927736c0",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/mail.md": {
+    "mtime": 1797765815.3437207,
+    "seen": 1797924160.883934,
+    "ast_hash": "e50dc4e83911a5e1406e9c6d26257ce8",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/migrations.md": {
+    "mtime": 1797765815.3479724,
+    "seen": 1797924160.883937,
+    "ast_hash": "175c381efdbac1295574af4e6c91c0a5",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/queue-jobs.md": {
+    "mtime": 1797765815.3463593,
+    "seen": 1797924160.8839395,
+    "ast_hash": "6f52a12bdfdb3e46076152890c9d88ad",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/routing.md": {
+    "mtime": 1797765815.3438466,
+    "seen": 1797924160.8839421,
+    "ast_hash": "fe942b6f4d0d40020f891a81e073290e",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/scheduling.md": {
+    "mtime": 1797765815.3447099,
+    "seen": 1797924160.8839447,
+    "ast_hash": "d5f6a071c9b69d395644946acc9530a7",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/security.md": {
+    "mtime": 1797765815.3458252,
+    "seen": 1797924160.883947,
+    "ast_hash": "3a553738afac05d4bb4851a40f30d117",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/style.md": {
+    "mtime": 1797765815.347204,
+    "seen": 1797924160.8839495,
+    "ast_hash": "0b226bcba990eba7d0f8f925af7c633b",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/laravel-best-practices/rules/validation.md": {
+    "mtime": 1797765815.3462727,
+    "seen": 1797924160.8839524,
+    "ast_hash": "93fcc84e1c88e2221ab1fb147785c065",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/tailwindcss-development/SKILL.md": {
+    "mtime": 1797765815.3571575,
+    "seen": 1797924160.883955,
+    "ast_hash": "4d12d0074e7da97859ef7f5ba562a899",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/SKILL.md": {
+    "mtime": 1797765815.349473,
+    "seen": 1797924160.8839574,
+    "ast_hash": "9a0c8896f1c4355378aec0943917ac13",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/assertions.md": {
+    "mtime": 1797765815.3537092,
+    "seen": 1797924160.8839598,
+    "ast_hash": "803c43c117081fbe12a9b2016833f3d6",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/endpoint-tests.md": {
+    "mtime": 1797765815.3546093,
+    "seen": 1797924160.8839626,
+    "ast_hash": "aa46aec145f62f92d3c0c7c7e2f4b003",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/finding-features.md": {
+    "mtime": 1797765815.3561149,
+    "seen": 1797924160.8839653,
+    "ast_hash": "ff7bd0cf6f8e5c54eaf6e5776cfb2b7d",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/isolation.md": {
+    "mtime": 1797765815.3528178,
+    "seen": 1797924160.883968,
+    "ast_hash": "974388ff36a32580b57b860f0b806f10",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/naming.md": {
+    "mtime": 1797765815.3503864,
+    "seen": 1797924160.8839703,
+    "ast_hash": "167310af18bffc52f0ef304b8f526c51",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/performance.md": {
+    "mtime": 1797765815.3513496,
+    "seen": 1797924160.883973,
+    "ast_hash": "6d18fc8d6541aae3561a535bab08f3f8",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/review.md": {
+    "mtime": 1797765815.3569047,
+    "seen": 1797924160.8839755,
+    "ast_hash": "d68201209e37f214bbd3336f68be730d",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/security.md": {
+    "mtime": 1797765815.3520722,
+    "seen": 1797924160.883978,
+    "ast_hash": "706e32b2ceea45ed0a0e186224afa199",
+    "semantic_hash": ""
+  },
+  "laravel/.claude/skills/testing-best-practices/rules/test-data.md": {
+    "mtime": 1797765815.3553143,
+    "seen": 1797924160.8839805,
+    "ast_hash": "a54d830ae02d23bc428033a51152de84",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/deploying-to-cloud/SKILL.md": {
+    "mtime": 1797765815.3759198,
+    "seen": 1797924160.8839831,
+    "ast_hash": "9457fb410ddd7bc55c245e743bc5fa09",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/deploying-to-cloud/reference/checklists.md": {
+    "mtime": 1797765815.3757703,
+    "seen": 1797924160.883986,
+    "ast_hash": "0a902841ce1d6cd5529b79da4cda6346",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/infer-conventions/SKILL.md": {
+    "mtime": 1797765815.3747165,
+    "seen": 1797924160.8839886,
+    "ast_hash": "cf15d4e301d1a17d1b41672648a6ed5c",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/infer-conventions/references/checklist.md": {
+    "mtime": 1797765815.3754268,
+    "seen": 1797924160.883991,
+    "ast_hash": "1c13ae1393a4e3d45f91a9e8091eb16b",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/SKILL.md": {
+    "mtime": 1797765815.3761032,
+    "seen": 1797924160.8839936,
+    "ast_hash": "4b476827c29a27f808369a955058b3f6",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/advanced-queries.md": {
+    "mtime": 1797765815.3777368,
+    "seen": 1797924160.8839962,
+    "ast_hash": "afaf7726014326d87c7b4caa907e161f",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/architecture.md": {
+    "mtime": 1797765815.3790977,
+    "seen": 1797924160.8839989,
+    "ast_hash": "7ad2c1b32fb8c1704f39910c298d2e61",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/blade-views.md": {
+    "mtime": 1797765815.3778055,
+    "seen": 1797924160.8840017,
+    "ast_hash": "6cbe4cb951b29e5b5a0f096102d9f6a6",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/caching.md": {
+    "mtime": 1797765815.3786597,
+    "seen": 1797924160.8840332,
+    "ast_hash": "193e9df77791aa17e0988c10bede2279",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/collections.md": {
+    "mtime": 1797765815.3789773,
+    "seen": 1797924160.8840358,
+    "ast_hash": "96ddd6d8c49ea6c4404a719c8f6bbbac",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/config.md": {
+    "mtime": 1797765815.3782043,
+    "seen": 1797924160.8840384,
+    "ast_hash": "467588b100ab65bc0a734d16504a9b87",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/db-performance.md": {
+    "mtime": 1797765815.3770945,
+    "seen": 1797924160.8840406,
+    "ast_hash": "7c7ed9a7d5db732c16b81670b5cd7f18",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/eloquent.md": {
+    "mtime": 1797765815.3766687,
+    "seen": 1797924160.8840427,
+    "ast_hash": "b3b18c5c90ce27358f18c5df63e1f7f2",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/error-handling.md": {
+    "mtime": 1797765815.3767393,
+    "seen": 1797924160.8840451,
+    "ast_hash": "f4fcc405e4a5e7c2e978c001404837c4",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/events-notifications.md": {
+    "mtime": 1797765815.3788962,
+    "seen": 1797924160.8840475,
+    "ast_hash": "c02777263fcbb8b9af0b3a80605e56b4",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/http-client.md": {
+    "mtime": 1797765815.3776488,
+    "seen": 1797924160.8840501,
+    "ast_hash": "be280a69193f7eee3aa982df927736c0",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/mail.md": {
+    "mtime": 1797765815.3764133,
+    "seen": 1797924160.8840528,
+    "ast_hash": "e50dc4e83911a5e1406e9c6d26257ce8",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/migrations.md": {
+    "mtime": 1797765815.3785625,
+    "seen": 1797924160.8840554,
+    "ast_hash": "175c381efdbac1295574af4e6c91c0a5",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/queue-jobs.md": {
+    "mtime": 1797765815.3779688,
+    "seen": 1797924160.8840578,
+    "ast_hash": "6f52a12bdfdb3e46076152890c9d88ad",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/routing.md": {
+    "mtime": 1797765815.376561,
+    "seen": 1797924160.8840604,
+    "ast_hash": "fe942b6f4d0d40020f891a81e073290e",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/scheduling.md": {
+    "mtime": 1797765815.376982,
+    "seen": 1797924160.8840632,
+    "ast_hash": "d5f6a071c9b69d395644946acc9530a7",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/security.md": {
+    "mtime": 1797765815.3774447,
+    "seen": 1797924160.8840663,
+    "ast_hash": "3a553738afac05d4bb4851a40f30d117",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/style.md": {
+    "mtime": 1797765815.3782911,
+    "seen": 1797924160.8840685,
+    "ast_hash": "0b226bcba990eba7d0f8f925af7c633b",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/laravel-best-practices/rules/validation.md": {
+    "mtime": 1797765815.3778863,
+    "seen": 1797924160.884071,
+    "ast_hash": "93fcc84e1c88e2221ab1fb147785c065",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/tailwindcss-development/SKILL.md": {
+    "mtime": 1797765815.3819368,
+    "seen": 1797924160.8840742,
+    "ast_hash": "4d12d0074e7da97859ef7f5ba562a899",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/SKILL.md": {
+    "mtime": 1797765815.3794603,
+    "seen": 1797924160.8840766,
+    "ast_hash": "9a0c8896f1c4355378aec0943917ac13",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/assertions.md": {
+    "mtime": 1797765815.3808346,
+    "seen": 1797924160.8840792,
+    "ast_hash": "803c43c117081fbe12a9b2016833f3d6",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/endpoint-tests.md": {
+    "mtime": 1797765815.3810594,
+    "seen": 1797924160.8840814,
+    "ast_hash": "aa46aec145f62f92d3c0c7c7e2f4b003",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/finding-features.md": {
+    "mtime": 1797765815.3815465,
+    "seen": 1797924160.884084,
+    "ast_hash": "ff7bd0cf6f8e5c54eaf6e5776cfb2b7d",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/isolation.md": {
+    "mtime": 1797765815.3805792,
+    "seen": 1797924160.8840868,
+    "ast_hash": "974388ff36a32580b57b860f0b806f10",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/naming.md": {
+    "mtime": 1797765815.3798492,
+    "seen": 1797924160.8840897,
+    "ast_hash": "167310af18bffc52f0ef304b8f526c51",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/performance.md": {
+    "mtime": 1797765815.3801224,
+    "seen": 1797924160.8840919,
+    "ast_hash": "6d18fc8d6541aae3561a535bab08f3f8",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/review.md": {
+    "mtime": 1797765815.3817472,
+    "seen": 1797924160.8840942,
+    "ast_hash": "d68201209e37f214bbd3336f68be730d",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/security.md": {
+    "mtime": 1797765815.3803058,
+    "seen": 1797924160.8840969,
+    "ast_hash": "706e32b2ceea45ed0a0e186224afa199",
+    "semantic_hash": ""
+  },
+  "laravel/.grok/skills/testing-best-practices/rules/test-data.md": {
+    "mtime": 1797765815.3812666,
+    "seen": 1797924160.8840992,
+    "ast_hash": "a54d830ae02d23bc428033a51152de84",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/deploying-to-cloud/SKILL.md": {
+    "mtime": 1797765815.3929465,
+    "seen": 1797924160.8841016,
+    "ast_hash": "9457fb410ddd7bc55c245e743bc5fa09",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/deploying-to-cloud/reference/checklists.md": {
+    "mtime": 1797765815.3927965,
+    "seen": 1797924160.8841045,
+    "ast_hash": "0a902841ce1d6cd5529b79da4cda6346",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/infer-conventions/SKILL.md": {
+    "mtime": 1797765815.3917131,
+    "seen": 1797924160.884116,
+    "ast_hash": "cf15d4e301d1a17d1b41672648a6ed5c",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/infer-conventions/references/checklist.md": {
+    "mtime": 1797765815.3924189,
+    "seen": 1797924160.8841188,
+    "ast_hash": "1c13ae1393a4e3d45f91a9e8091eb16b",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/SKILL.md": {
+    "mtime": 1797765815.3931267,
+    "seen": 1797924160.8841214,
+    "ast_hash": "4b476827c29a27f808369a955058b3f6",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/advanced-queries.md": {
+    "mtime": 1797765815.3947341,
+    "seen": 1797924160.8841236,
+    "ast_hash": "afaf7726014326d87c7b4caa907e161f",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/architecture.md": {
+    "mtime": 1797765815.3960776,
+    "seen": 1797924160.8841262,
+    "ast_hash": "7ad2c1b32fb8c1704f39910c298d2e61",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/blade-views.md": {
+    "mtime": 1797765815.3948069,
+    "seen": 1797924160.884129,
+    "ast_hash": "6cbe4cb951b29e5b5a0f096102d9f6a6",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/caching.md": {
+    "mtime": 1797765815.3956492,
+    "seen": 1797924160.8841317,
+    "ast_hash": "193e9df77791aa17e0988c10bede2279",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/collections.md": {
+    "mtime": 1797765815.3959637,
+    "seen": 1797924160.8841343,
+    "ast_hash": "96ddd6d8c49ea6c4404a719c8f6bbbac",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/config.md": {
+    "mtime": 1797765815.3951974,
+    "seen": 1797924160.8841372,
+    "ast_hash": "467588b100ab65bc0a734d16504a9b87",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/db-performance.md": {
+    "mtime": 1797765815.3940778,
+    "seen": 1797924160.8841398,
+    "ast_hash": "7c7ed9a7d5db732c16b81670b5cd7f18",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/eloquent.md": {
+    "mtime": 1797765815.3936849,
+    "seen": 1797924160.8841424,
+    "ast_hash": "b3b18c5c90ce27358f18c5df63e1f7f2",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/error-handling.md": {
+    "mtime": 1797765815.393756,
+    "seen": 1797924160.8841453,
+    "ast_hash": "f4fcc405e4a5e7c2e978c001404837c4",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/events-notifications.md": {
+    "mtime": 1797765815.395887,
+    "seen": 1797924160.8841476,
+    "ast_hash": "c02777263fcbb8b9af0b3a80605e56b4",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/http-client.md": {
+    "mtime": 1797765815.3946304,
+    "seen": 1797924160.8841503,
+    "ast_hash": "be280a69193f7eee3aa982df927736c0",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/mail.md": {
+    "mtime": 1797765815.393424,
+    "seen": 1797924160.884153,
+    "ast_hash": "e50dc4e83911a5e1406e9c6d26257ce8",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/migrations.md": {
+    "mtime": 1797765815.3955495,
+    "seen": 1797924160.884155,
+    "ast_hash": "175c381efdbac1295574af4e6c91c0a5",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/queue-jobs.md": {
+    "mtime": 1797765815.3949654,
+    "seen": 1797924160.8841577,
+    "ast_hash": "6f52a12bdfdb3e46076152890c9d88ad",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/routing.md": {
+    "mtime": 1797765815.393574,
+    "seen": 1797924160.8841605,
+    "ast_hash": "fe942b6f4d0d40020f891a81e073290e",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/scheduling.md": {
+    "mtime": 1797765815.3939643,
+    "seen": 1797924160.884163,
+    "ast_hash": "d5f6a071c9b69d395644946acc9530a7",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/security.md": {
+    "mtime": 1797765815.3944657,
+    "seen": 1797924160.8841653,
+    "ast_hash": "3a553738afac05d4bb4851a40f30d117",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/style.md": {
+    "mtime": 1797765815.3952827,
+    "seen": 1797924160.8841681,
+    "ast_hash": "0b226bcba990eba7d0f8f925af7c633b",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/laravel-best-practices/rules/validation.md": {
+    "mtime": 1797765815.3948827,
+    "seen": 1797924160.8841708,
+    "ast_hash": "93fcc84e1c88e2221ab1fb147785c065",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/tailwindcss-development/SKILL.md": {
+    "mtime": 1797765815.3989184,
+    "seen": 1797924160.8841736,
+    "ast_hash": "4d12d0074e7da97859ef7f5ba562a899",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/SKILL.md": {
+    "mtime": 1797765815.396417,
+    "seen": 1797924160.8841765,
+    "ast_hash": "9a0c8896f1c4355378aec0943917ac13",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/assertions.md": {
+    "mtime": 1797765815.3977768,
+    "seen": 1797924160.8841789,
+    "ast_hash": "803c43c117081fbe12a9b2016833f3d6",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/endpoint-tests.md": {
+    "mtime": 1797765815.3980453,
+    "seen": 1797924160.8841815,
+    "ast_hash": "aa46aec145f62f92d3c0c7c7e2f4b003",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/finding-features.md": {
+    "mtime": 1797765815.3984892,
+    "seen": 1797924160.8841844,
+    "ast_hash": "ff7bd0cf6f8e5c54eaf6e5776cfb2b7d",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/isolation.md": {
+    "mtime": 1797765815.3974574,
+    "seen": 1797924160.8841865,
+    "ast_hash": "974388ff36a32580b57b860f0b806f10",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/naming.md": {
+    "mtime": 1797765815.396799,
+    "seen": 1797924160.8841894,
+    "ast_hash": "167310af18bffc52f0ef304b8f526c51",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/performance.md": {
+    "mtime": 1797765815.397085,
+    "seen": 1797924160.8841922,
+    "ast_hash": "6d18fc8d6541aae3561a535bab08f3f8",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/review.md": {
+    "mtime": 1797765815.398726,
+    "seen": 1797924160.8841949,
+    "ast_hash": "d68201209e37f214bbd3336f68be730d",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/security.md": {
+    "mtime": 1797765815.3972588,
+    "seen": 1797924160.8841975,
+    "ast_hash": "706e32b2ceea45ed0a0e186224afa199",
+    "semantic_hash": ""
+  },
+  "laravel/.pi/skills/testing-best-practices/rules/test-data.md": {
+    "mtime": 1797765815.3982549,
+    "seen": 1797924160.8841999,
+    "ast_hash": "a54d830ae02d23bc428033a51152de84",
+    "semantic_hash": ""
+  },
+  "laravel/AGENTS.md": {
+    "mtime": 1797765815.2860851,
+    "seen": 1797924160.8842027,
+    "ast_hash": "387aab0738a5fe048040cf00917f05de",
+    "semantic_hash": ""
+  },
+  "laravel/CLAUDE.md": {
+    "mtime": 1797765815.2824447,
+    "seen": 1797924160.8842053,
+    "ast_hash": "387aab0738a5fe048040cf00917f05de",
+    "semantic_hash": ""
+  },
+  "laravel/README.md": {
+    "mtime": 1790738804.0,
+    "seen": 1797924160.8842077,
+    "ast_hash": "d2661a31fed7f254f5b7d3b6fe19330a",
+    "semantic_hash": ""
+  },
+  "laravel/public/google59c89f0c4b446d24.html": {
+    "mtime": 1797408035.0119753,
+    "seen": 1797924160.8842103,
+    "ast_hash": "aa3b1777370c46234611c63b580483fa",
+    "semantic_hash": ""
+  },
+  "laravel/public/robots.txt": {
+    "mtime": 1790738804.0,
+    "seen": 1797924160.8842127,
+    "ast_hash": "b6216d61c03e6ce0c9aea6ca7808f7ca",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/01-login.png": {
+    "mtime": 1796677726.0,
+    "seen": 1797924160.8842154,
+    "ast_hash": "26294697c441d944e3751f9d48dedea0",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/02-dashboard.png": {
+    "mtime": 1796677732.0,
+    "seen": 1797924160.8842182,
+    "ast_hash": "825ae0ebbe9c51a1dab8bdc7d86cd9cd",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/02b-dashboard-collapsed.png": {
+    "mtime": 1796677738.0,
+    "seen": 1797924160.8842206,
+    "ast_hash": "0313d567a5257b03bbec9dadec7495f8",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/03-properties.png": {
+    "mtime": 1796677744.0,
+    "seen": 1797924160.8842235,
+    "ast_hash": "4517e4c737cdbad78e0f35a80ca6aa7f",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/04-property-detail.png": {
+    "mtime": 1796677748.0,
+    "seen": 1797924160.884226,
+    "ast_hash": "9f83277afc893ae61f5f18dff7b6b0ea",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/05-property-form.png": {
+    "mtime": 1796677756.0,
+    "seen": 1797924160.8842285,
+    "ast_hash": "33a5a3bd4c043aff6a8d83d8899f77a3",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/06-customers.png": {
+    "mtime": 1796677762.0,
+    "seen": 1797924160.884231,
+    "ast_hash": "f8ddcee88d526469931aea320deb9623",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/07-demands.png": {
+    "mtime": 1796677768.0,
+    "seen": 1797924160.884234,
+    "ast_hash": "6d4baacbfa3e749af9d59338cf07a3dc",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/08-matching.png": {
+    "mtime": 1796677774.0,
+    "seen": 1797924160.8842368,
+    "ast_hash": "36755e465be10f4dfaea65ecbc1d478e",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/09-calendar.png": {
+    "mtime": 1796677780.0,
+    "seen": 1797924160.8842394,
+    "ast_hash": "8c862a6d9e6e8567a5c7f7c476a7007e",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/10-settings.png": {
+    "mtime": 1796677786.0,
+    "seen": 1797924160.8842418,
+    "ast_hash": "14ff917ab73e7a29934ed70f9f3b6105",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/desktop/11-dialog.png": {
+    "mtime": 1796677792.0,
+    "seen": 1797924160.8842447,
+    "ast_hash": "824fbb549b8438f984d6e62f998d79c0",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/01-login.png": {
+    "mtime": 1796677798.0,
+    "seen": 1797924160.884247,
+    "ast_hash": "2c777d63312065cb2d8a84bca4b3b38a",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/02-dashboard.png": {
+    "mtime": 1796677804.0,
+    "seen": 1797924160.8842497,
+    "ast_hash": "62a04f03ea8c24375720cc3af459fb97",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/02c-drawer-open.png": {
+    "mtime": 1796677810.0,
+    "seen": 1797924160.884252,
+    "ast_hash": "bd7d4862aa92a67a38f54767e8852b84",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/03-properties.png": {
+    "mtime": 1796677816.0,
+    "seen": 1797924160.8842652,
+    "ast_hash": "6040cbf0a62d9f5b254b6b49056873c0",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/04-property-detail.png": {
+    "mtime": 1796677822.0,
+    "seen": 1797924160.884269,
+    "ast_hash": "288aa4342ca7bbc019a295d0d0686328",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/05-property-form.png": {
+    "mtime": 1796677828.0,
+    "seen": 1797924160.8842726,
+    "ast_hash": "5df2aa99610e5dddf8c720905c5a7261",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/06-customers.png": {
+    "mtime": 1796677834.0,
+    "seen": 1797924160.8842764,
+    "ast_hash": "1ebb8b83c4d6390d06ae02d53638cc5e",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/07-demands.png": {
+    "mtime": 1796677840.0,
+    "seen": 1797924160.8842807,
+    "ast_hash": "6c2c144c57e4eede3453321843e6f8d0",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/08-matching.png": {
+    "mtime": 1796677848.0,
+    "seen": 1797924160.8842843,
+    "ast_hash": "e75117463c667b23f99e0a81937ff102",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/09-calendar.png": {
+    "mtime": 1796677854.0,
+    "seen": 1797924160.884288,
+    "ast_hash": "d34571211a3328e0e0272fbd00420c85",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/10-settings.png": {
+    "mtime": 1796677942.0,
+    "seen": 1797924160.884292,
+    "ast_hash": "4a27ed0a58ddfed6d923a4a87601c170",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/mobile/11-dialog.png": {
+    "mtime": 1796677944.0,
+    "seen": 1797924160.8842957,
+    "ast_hash": "0981b18f870f42160695245d174b14e8",
+    "semantic_hash": ""
+  },
+  "03_DESIGN/references/ui-kit.png": {
+    "mtime": 1796677710.0,
+    "seen": 1797924160.8842998,
+    "ast_hash": "cb4b5e02ccce3be40fa6e132e8f79e36",
+    "semantic_hash": ""
+  },
+  "laravel/public/images/landing/customers.webp": {
+    "mtime": 1797423340.5330665,
+    "seen": 1797924160.884303,
+    "ast_hash": "8497cb55f051eece4da68239cd73b5ff",
+    "semantic_hash": ""
+  },
+  "laravel/public/images/landing/dashboard.webp": {
+    "mtime": 1797423339.9290636,
+    "seen": 1797924160.8843055,
+    "ast_hash": "6eb5af53af45fac86fafdd30ceec37f4",
+    "semantic_hash": ""
+  },
+  "laravel/public/images/landing/matching.webp": {
+    "mtime": 1797423340.3450656,
+    "seen": 1797924160.8843088,
+    "ast_hash": "3256a9f7bd0c9fd59b7b1a42765e0c7a",
+    "semantic_hash": ""
+  },
+  "laravel/public/images/landing/properties.webp": {
+    "mtime": 1797423340.1540647,
+    "seen": 1797924160.884312,
+    "ast_hash": "ae96ad351d4a859fec7bcda8931dc777",
+    "semantic_hash": ""
   }
 }

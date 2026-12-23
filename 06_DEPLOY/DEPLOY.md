@@ -293,3 +293,25 @@ $code = $kernel->call('migrate', ['--force' => true]);
 
 ⚠️ چون `SMS_OTP_ENABLED=false` است، مسیر حمله روی سرور امروز اصلاً اجرا نمی‌شود؛ اصلاح پیش از روشن‌شدن کلید آنجا نشسته است.
 
+## ✅ استقرار گام ۹ — TASK-017 تا TASK-021 (انجام‌شده — ۲۰۲۶-۱۲-۲۲)
+
+پنج وظیفه در یک بستهٔ استقرار با `06_DEPLOY/server/deploy-files.ts` از طریق cPanel UAPI (SSH بسته است) به `failyar.ir` رفت، سپس ۵ migration بدون SSH اجرا شد:
+
+| وظیفه | موضوع | migration |
+|---|---|---|
+| TASK-017 | بازگردانی مشتری و تقاضا | ندارد |
+| TASK-018 | ادغام کامل مشتری | ۱ (`merged_into_id`) |
+| TASK-019 | تطبیق معکوس و امتیازدهی | ندارد |
+| TASK-020 | آیتم‌های UX گام ۹ | ندارد |
+| TASK-021 | امکانات و برچسب مشتری/تقاضا | ۴ (`CREATE TABLE`) |
+
+**فایل‌های آپلود شده:** ۵۹ فایل (`laravel/app/...` ۱۳ ، `laravel/resources/views/...` ۲۴ ، `laravel/public/...` ۷ ، migrations ۵ ، `laravel/routes/web.php`، `laravel/public/css/app.css`). ابزار و پیکربندی توسعه (`laravel/.claude`، `.agents`، `.grok`، `.pi`، `composer.json/lock`، `.mcp.json`، `boost.json`، `AGENTS.md`) روی سرور **نرفته‌اند**. قبل از آپلود、`laravel/database/database.sqlite` بکاپ گرفته شد و تست‌های محلی (۵۹۳/۵۹۳، ۲۲۳۹ assert) سبز بودند.
+
+**بکاپ + migration روی سرور:** فایل PHP موقت توکنی در `public` (حذف‌خود با `unlink(__FILE__)`) که `backup:run --keep=7` و `migrate --force` را اجرا می‌کرد:
+- بکاپ: `db-20261222-083911.sql.gz`، ۷ نسخه نگه‌داری، EXIT=0
+- migrations: ۵ موردbatch 3، همه DONE، EXIT=0
+- `migrate:status` همه Ran؛ `view:clear` EXIT=0
+- درخواست دوم ۴۰۴ → فایل موقت پاک شده
+
+**شاهد زنده (۲۰۲۶-۱۲-۲۲):** `/` ۲۰۰؛ `/login` ۲۰۰؛ `/up` ۲۰۰؛ `/dashboard` ۳۰۲ به `/login`؛ `/forgot-password` ۲۰۰؛ مسیرهای جدید (`/customers/1/merge`، `/properties/1/matching`، `/demands/1/matching`، `/settings/amenities`...) ۳۰۲ به `/login` (رت.exists). دارایی‌های تازه (`js/settings-sort.js`، `js/customers.js`، `js/amenities-tags.js`، `css/app.css`) هر کدام ۲۰۰. کش‌های مسیر/پیکربندی روی سرور وجود نداشته‌اند؛ `packages.php` پاک شد.
+

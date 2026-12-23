@@ -13,6 +13,24 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-24 - بازنشانی رمز مدیر روی `failyar.ir`
+- **شناسه وظیفه یا خطا:** درخواست کاربر — «رمز قبلی کار نمی‌کند و وارد سیستم نمی‌شوم»
+- **نوع تغییر:** عملیات روی داده (رمز کاربر) / سرور — بدون تغییر کد مخزن
+- **خلاصه:** رمز کاربر مدیر (`09928384029`، `users.id=1`، آژانس ۱ «املاک جمشیدی») با فایل PHP موقت توکنی در `public/` و از طریق cPanel UAPI `Fileman/upload_files` بازنشانی شد. اسکریپت با cast `hashed` مدل `User` رمز تازه را ذخیره کرد، با `Hash::check` تأیید کرد و سپس `unlink(__FILE__)` خود را حذف کرد. فایل موقت لوکال و فایل‌های رمز موقت هم پاک شدند. هیچ مقدار رمزی در این سند یا روی سرور نوشته نشد.
+- **فایل‌های تغییرکرده:** `07_TASKS/STEP-4-CHECKLIST.md` (بخش ۱ ورود)، همین فایل
+- **آزمون یا شواهد:** خروجی اسکریپت: `user=1`, `status_before=active`, `active_before=1`, `agency=1:1`, `password_verified=yes`, `rehashed=no`; درخواست دوم به فایل موقت → **۴۰۴** (پاک شده). ورود واقعی با HTTP روی `https://failyar.ir/login` (CSRF + POST) → **۲۰۰ روی `/dashboard`**؛ `GET /dashboard` → ۲۰۰، ۱۹۶۸۹ بایت، نام مدیر و دکمهٔ خروج دیده شد. (ورود هم‌زمان با مرورگر واقعی انجام نشد.)
+- **وضعیت:** انجام‌شده — **زنده روی `failyar.ir`** (۲۰۲۶-۱۲-۲۴). رمز تازه فقط به کاربر اعلام شد؛ از او خواسته شد پس از ورود از `/account/password` عوضش کند.
+
+
+### 2026-12-22 - استقرار: TASK-017 تا TASK-021 روی `failyar.ir`
+- **شناسه وظیفه یا خطا:** استقرار بستهٔ پنج‌وظیفه‌ای (TASK-017، TASK-018، TASK-019، TASK-020، TASK-021)
+- **نوع تغییر:** استقرار / مهاجرت داده (غیرمخرب: ۱ ستون + ۴ جدول) / مستندات
+- **خلاصه:** ۵۹ فایل با `06_DEPLOY/server/deploy-files.ts` از طریق cPanel UAPI آپلود شد (۱۳ فایل `app/`، ۲۴ ویو، ۷ دارایی `public/`، ۵ migration، `routes/web.php` و `app.css`). ابزار توسعه (`laravel/.claude`، `.agents`، `.grok`، `.pi`، `composer.json/lock`، `.mcp.json`، `boost.json`، `AGENTS.md`) عمداً روی سرور نرفت. سپس با فایل PHP موقت توکنی در `public` (خودحذف با `unlink(__FILE__)`) بکاپ دیتابیس و `migrate --force` اجرا شد. کش‌های `routes-v7.php` و `config.php` روی سرور نبودند؛ `packages.php` پاک شد.
+- **فایل‌های تغییرکرده:** `06_DEPLOY/DEPLOY.md` (بخش «استقرار گام ۹»)، همین فایل، `07_TASKS/{STATE.yaml,CURRENT_TASK,BACKLOG,NEXT-ACTIONS}.md`
+- **آزمون یا شواهد:** تست لوکال پیش از آپلود: **۵۹۳ تست / ۲۲۳۹ assert، EXIT=0**. روی سرور: `backup:run --keep=7` → `db-20261222-083911.sql.gz`، EXIT=0؛ `migrate --force` → ۵ migration در batch 3 همه DONE، EXIT=0؛ `migrate:status` همه Ran؛ `view:clear` EXIT=0؛ `customer_amenity`/`customer_tag`/`demand_amenity`/`demand_tag` و ستون `customers.merged_into_id` موجود؛ درخواست دوم به فایل موقت → ۴۰۴ (پاک شده). زنده: `/`، `/login`، `/up`، `/forgot-password` → ۲۰۰؛ `/dashboard` → ۳۰۲ به `/login`؛ مسیرهای تازه (`/customers/{id}/merge`، `/properties/{id}/matching`، `/demands/{id}/matching`، `/settings/amenities`، `/settings/tags`) → ۳۰۲ به `/login`؛ `js/settings-sort.js`، `js/customers.js`، `js/amenities-tags.js`، `css/app.css` → ۲۰۰.
+- **وضعیت:** انجام‌شده — **مستقر روی `failyar.ir`** (۲۰۲۶-۱۲-۲۲). تأیید بصری با نشست واقعی در مرورگر انجام نشد (رمز مدیر در دسترس نبود)؛ مسیرهای محافظت‌شده فقط با کد ۳۰۲ وجودشان تأیید شد.
+
+
 ### 2026-12-21 - TASK-021: امکانات و برچسب برای مشتری و تقاضا (تصمیم ۵۸، گام ۹ آیتم ۳)
 - **شناسه وظیفه یا خطا:** TASK-021 — پیاده‌سازی و بازبینی دور ۱ (تصمیم ۵۸، گام ۹ آیتم ۳ از `NEXT-ACTIONS`)
 - **نوع تغییر:** قابلیت / مهاجرت داده (غیرمخرب، فقط چهار `CREATE TABLE`) / آزمون / مستندات
