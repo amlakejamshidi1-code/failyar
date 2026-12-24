@@ -34,6 +34,8 @@ use Illuminate\Support\Facades\Auth;
     'area_name',
     'notes',
     'status',
+    'close_reason',
+    'close_note',
 ])]
 class Demand extends Model
 {
@@ -170,6 +172,11 @@ class Demand extends Model
     public function statusLabel(): string
     {
         return DemandOptions::statusLabel($this->status);
+    }
+
+    public function closeReasonLabel(): string
+    {
+        return DemandOptions::closeReasonLabel($this->close_reason);
     }
 
     /**

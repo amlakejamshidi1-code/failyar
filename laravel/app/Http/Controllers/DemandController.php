@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CloseDemandRequest;
 use App\Http\Requests\StoreDemandRequest;
 use App\Http\Requests\UpdateDemandRequest;
 use App\Models\Customer;
@@ -149,11 +150,15 @@ class DemandController extends Controller
             ->with('status', 'تغییرات تقاضا ذخیره شد.');
     }
 
-    public function close(Demand $demand): RedirectResponse
+    public function close(CloseDemandRequest $request, Demand $demand): RedirectResponse
     {
         $this->authorize('close', $demand);
 
+        $validated = $request->validated();
+
         $demand->status = Demand::STATUS_CLOSED;
+        $demand->close_reason = $validated['close_reason'];
+        $demand->close_note = $validated['close_note'] ?? null;
         $demand->save();
 
         return back()->with('status', 'تقاضا بسته شد.');
@@ -164,9 +169,34 @@ class DemandController extends Controller
         $this->authorize('reopen', $demand);
 
         $demand->status = Demand::STATUS_ACTIVE;
+        $demand->close_reason = null;
+        $demand->close_note = null;
         $demand->save();
 
         return back()->with('status', 'تقاضا باز شد.');
+    }
+
+    /**
+     * تغییر دلیل بستن یک تقاضای از قبل بسته‌شده (تصمیم ۵۹).
+     *
+     * وضعیت تقاضا بسته می‌ماند و فقط دلیل/توضیح به‌روزرسانی می‌شود.
+     * برای تقاضای فعال ۴۰۰ برمی‌گرداند چون دلیل بستن فقط روی تقاضای بسته معنا دارد.
+     */
+    public function closeReason(CloseDemandRequest $request, Demand $demand): RedirectResponse
+    {
+        $this->authorize('close', $demand);
+
+        if (! $demand->isClosed()) {
+            return back()->withErrors(['close_reason' => 'فقط می‌توانید دلیل یک تقاضای بسته‌شده را تغییر دهید.'])->withInput();
+        }
+
+        $validated = $request->validated();
+
+        $demand->close_reason = $validated['close_reason'];
+        $demand->close_note = $validated['close_note'] ?? null;
+        $demand->save();
+
+        return back()->with('status', 'دلیل بستن تقاضا به‌روزرسانی شد.');
     }
 
     public function destroy(Demand $demand): RedirectResponse
@@ -212,7 +242,14 @@ class DemandController extends Controller
         // این فیلد فقط کنترل جریان درخواست است و روی مدل نوشته نمی‌شود؛
         // وضعیت هم فقط از مسیرهای بستن/باز کردن تغییر می‌کند و امکانات/برچسب‌ها
         // از مسیر رابطه‌های چندبه‌چند sync می‌شوند.
-        unset($validated['assigned_user_id'], $validated['amenities'], $validated['tags']);
+        unset(
+            $validated['assigned_user_id'],
+            $validated['amenities'],
+            $validated['tags'],
+            $validated['close_reason'],
+            $validated['close_note'],
+            $validated['status']
+        );
 
         return $validated;
     }

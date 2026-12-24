@@ -56,4 +56,20 @@ class DemandOptionsTest extends TestCase
         $this->assertNull(DemandOptions::priceBounds(''));
         $this->assertSame([5_000_000_000, 15_000_000_000], DemandOptions::priceBounds('5-15'));
     }
+
+    public function test_close_reasons_list_and_labels(): void
+    {
+        $this->assertSame(
+            ['sold', 'rented', 'cancelled', 'expired', 'duplicate', 'other'],
+            DemandOptions::closeReasonKeys()
+        );
+        $this->assertSame('ملک پیدا شد و معامله انجام شد', DemandOptions::closeReasonLabel('sold'));
+        $this->assertSame('سایر', DemandOptions::closeReasonLabel('other'));
+    }
+
+    public function test_unknown_close_reason_label_falls_back_to_dash(): void
+    {
+        $this->assertSame('—', DemandOptions::closeReasonLabel(null));
+        $this->assertSame('—', DemandOptions::closeReasonLabel('made-up'));
+    }
 }

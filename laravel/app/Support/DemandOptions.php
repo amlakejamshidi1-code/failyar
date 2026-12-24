@@ -19,6 +19,25 @@ final class DemandOptions
     ];
 
     /**
+     * دلیل‌های ثابت بستن تقاضا (تصمیم ۵۹). کلید در `demands.close_reason` ذخیره می‌شود.
+     *
+     * @var array<string, string>
+     */
+    public const CLOSE_REASONS = [
+        'sold' => 'ملک پیدا شد و معامله انجام شد',
+        'rented' => 'ملک پیدا شد و رهن/اجاره انجام شد',
+        'cancelled' => 'مشتری منصرف شد',
+        'expired' => 'مهلت تقاضا گذشت',
+        'duplicate' => 'تقاضای تکراری',
+        'other' => 'سایر',
+    ];
+
+    /**
+     * کلید گزینه‌ای که توضیح متنی را اجباری می‌کند.
+     */
+    public const CLOSE_REASON_OTHER = 'other';
+
+    /**
      * بازه‌های آمادهٔ صفحهٔ تطبیق (تومان).
      *
      * @var array<string, string>
@@ -77,6 +96,27 @@ final class DemandOptions
     public static function statusLabel(?string $key): string
     {
         return self::STATUSES[$key ?? ''] ?? '—';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function closeReasons(): array
+    {
+        return self::CLOSE_REASONS;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function closeReasonKeys(): array
+    {
+        return array_keys(self::CLOSE_REASONS);
+    }
+
+    public static function closeReasonLabel(?string $key): string
+    {
+        return self::CLOSE_REASONS[$key ?? ''] ?? '—';
     }
 
     /**

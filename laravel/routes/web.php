@@ -151,6 +151,7 @@ Route::middleware(['auth', 'account.active'])->group(function (): void {
         Route::put('/{demand}', [DemandController::class, 'update'])->name('update');
         Route::patch('/{demand}/close', [DemandController::class, 'close'])->name('close');
         Route::patch('/{demand}/reopen', [DemandController::class, 'reopen'])->name('reopen');
+        Route::patch('/{demand}/close-reason', [DemandController::class, 'closeReason'])->name('close-reason');
         Route::delete('/{demand}', [DemandController::class, 'destroy'])->name('destroy');
 
         // بازگردانی تقاضای حذف‌شده؛ withTrashed تا binding رکورد آرشیوشده را پیدا کند.

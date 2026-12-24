@@ -78,18 +78,38 @@
     @if ($demand->isClosed())
         <div class="demand-hint demand-hint--warning" role="status">
             <x-icon name="info" :size="16" />
-            <span>
-                این تقاضا بسته شده است و اتصال تازه نمی‌پذیرد.
-                @can('reopen', $demand)
-                    <button class="link-button" type="button" form="reopen-demand-form">باز کردن تقاضا</button>
-                    <form id="reopen-demand-form" method="POST" action="{{ route('demands.reopen', $demand) }}" hidden>
-                        @csrf
-                        @method('PATCH')
-                    </form>
-                @else
-                    برای اتصال، از مدیر آژانس بخواهید تقاضا را باز کند.
+            <div class="demand-close-reason">
+                <p class="demand-close-reason__line">
+                    این تقاضا بسته شده است — دلیل:
+                    <strong>{{ $demand->closeReasonLabel() }}</strong>.
+                    اتصال تازه نمی‌پذیرد.
+                </p>
+                @if ($demand->close_note)
+                    <p class="demand-close-reason__note">{{ $demand->close_note }}</p>
+                @endif
+                <p class="demand-close-reason__line">
+                    @can('reopen', $demand)
+                        <button class="link-button" type="button" form="reopen-demand-form">باز کردن تقاضا</button>
+                        <form id="reopen-demand-form" method="POST" action="{{ route('demands.reopen', $demand) }}" hidden>
+                            @csrf
+                            @method('PATCH')
+                        </form>
+                    @else
+                        برای اتصال، از مدیر آژانس بخواهید تقاضا را باز کند.
+                    @endcan
+                </p>
+
+                @can('close', $demand)
+                    <details class="close-demand" @if ((int) old('_close_target', 0) === (int) $demand->id && ($errors->has('close_reason') || $errors->has('close_note'))) open @endif>
+                        <summary class="link-button">تغییر دلیل بستن</summary>
+                        @include('demands.partials._close_form', [
+                            'demand' => $demand,
+                            'closeMode' => 'edit',
+                            'closeAction' => route('demands.close-reason', $demand),
+                        ])
+                    </details>
                 @endcan
-            </span>
+            </div>
         </div>
     @endif
 

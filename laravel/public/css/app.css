@@ -4234,6 +4234,19 @@ button.gallery__tile {
   cursor: pointer;
 }
 
+/* فرم بازشدهٔ بستن/تغییر دلیل روی کارت تمام عرض ردیف را می‌گیرد */
+.demand-card__actions > details.close-demand[open] {
+  flex-basis: 100%;
+}
+
+.demand-card__actions > details.close-demand > .close-demand__form {
+  text-align: start;
+}
+
+.close-demand summary.demand-card__action::before {
+  content: none;
+}
+
 .demand-card__action:hover {
   color: var(--color-primary-dark);
 }
@@ -4284,6 +4297,114 @@ button.gallery__tile {
   color: inherit;
   font-weight: 700;
   text-decoration: underline;
+}
+
+/* --- دلیل بستن تقاضا (کارت و صفحهٔ تطبیق) — TASK-022 --- */
+
+.demand-close-reason {
+  min-width: 0;
+}
+
+.demand-close-reason__line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.demand-card--closed .demand-close-reason__line {
+  padding: 8px 10px;
+  color: #92400e;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+}
+
+.demand-close-reason__label {
+  color: var(--color-muted);
+}
+
+.demand-close-reason__note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--color-text);
+  white-space: pre-line;
+}
+
+/* --- فرم بستن/تغییر دلیل بستن (details) --- */
+
+.close-demand summary {
+  list-style: none;
+}
+
+.close-demand summary::-webkit-details-marker {
+  display: none;
+}
+
+.close-demand summary::before {
+  content: "+";
+  margin-inline-end: 4px;
+  font-weight: 700;
+}
+
+.close-demand[open] summary::before {
+  content: "−";
+}
+
+.close-demand__form {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 10px;
+  padding: 10px;
+  text-align: start;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.close-demand__form .form-group {
+  margin-bottom: 0;
+}
+
+.close-demand__form .form-input {
+  padding: 8px 10px;
+  font-size: 13px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+}
+
+.close-demand__form .form-select {
+  padding-inline-end: 30px;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #64748b 50%), linear-gradient(135deg, #64748b 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: left 14px center, left 19px center;
+  background-size: 5px 5px, 5px 5px;
+}
+
+.close-demand__form .form-textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.close-demand__form .btn {
+  justify-self: start;
+}
+
+.demand-hint .close-demand {
+  margin-block-start: 6px;
+}
+
+.demand-hint .close-demand__form {
+  margin-block-start: 8px;
+}
+
+/* --- --- */
+
+.demand-hint[hidden] {
+  display: none;
 }
 
 /* --- خلاصهٔ تقاضا در صفحهٔ تطبیق --- */

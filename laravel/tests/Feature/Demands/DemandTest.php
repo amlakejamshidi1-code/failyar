@@ -230,16 +230,18 @@ class DemandTest extends TestCase
         $demand = $this->makeDemand();
 
         $this->actingAs($this->manager)
-            ->patch(route('demands.close', $demand))
+            ->patch(route('demands.close', $demand), ['close_reason' => 'sold'])
             ->assertRedirect();
 
         $this->assertSame(Demand::STATUS_CLOSED, $demand->fresh()->status);
+        $this->assertSame('sold', $demand->fresh()->close_reason);
 
         $this->actingAs($this->manager)
             ->patch(route('demands.reopen', $demand))
             ->assertRedirect();
 
         $this->assertSame(Demand::STATUS_ACTIVE, $demand->fresh()->status);
+        $this->assertNull($demand->fresh()->close_reason);
     }
 
     /** @test */

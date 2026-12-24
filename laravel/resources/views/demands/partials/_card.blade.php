@@ -84,6 +84,18 @@
         @endif
     </dl>
 
+    @if ($isClosed && ! $isArchived)
+        <div class="demand-close-reason">
+            <p class="demand-close-reason__line">
+                <span class="demand-close-reason__label">دلیل بستن:</span>
+                {{ $demand->closeReasonLabel() }}
+            </p>
+            @if ($demand->close_note)
+                <p class="demand-close-reason__note">{{ $demand->close_note }}</p>
+            @endif
+        </div>
+    @endif
+
     @if ($demand->tags->isNotEmpty() || $demand->amenities->isNotEmpty())
         <div class="demand-card__tags">
             @foreach ($demand->tags->take(3) as $tag)
@@ -137,12 +149,28 @@
                 @endcan
 
                 @can('close', $demand)
+                    @php
+                        $closeFormOpen = (int) old('_close_target', 0) === (int) $demand->id
+                            && ($errors->has('close_reason') || $errors->has('close_note'));
+                    @endphp
                     @if (! $isClosed)
-                        <form method="POST" action="{{ route('demands.close', $demand) }}" data-confirm="این تقاضا بسته شود؟ بعداً می‌توانید بازش کنید.">
-                            @csrf
-                            @method('PATCH')
-                            <button class="demand-card__action" type="submit">بستن تقاضا</button>
-                        </form>
+                        <details class="close-demand" @if ($closeFormOpen) open @endif>
+                            <summary class="demand-card__action">بستن تقاضا</summary>
+                            @include('demands.partials._close_form', [
+                                'demand' => $demand,
+                                'closeMode' => 'close',
+                                'closeAction' => route('demands.close', $demand),
+                            ])
+                        </details>
+                    @else
+                        <details class="close-demand" @if ($closeFormOpen) open @endif>
+                            <summary class="demand-card__action">تغییر دلیل بستن</summary>
+                            @include('demands.partials._close_form', [
+                                'demand' => $demand,
+                                'closeMode' => 'edit',
+                                'closeAction' => route('demands.close-reason', $demand),
+                            ])
+                        </details>
                     @endif
                 @endcan
 

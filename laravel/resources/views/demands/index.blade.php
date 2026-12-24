@@ -29,10 +29,10 @@
         </p>
     @endif
 
-    @if (session('errors') && session('errors')->has('matching'))
+    @if ($errors->any())
         <p class="flash flash--danger" role="alert">
             <x-icon name="alert-circle" :size="18" />
-            {{ session('errors')->first('matching') }}
+            {{ $errors->first() }}
         </p>
     @endif
 
