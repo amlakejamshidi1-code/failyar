@@ -1822,9 +1822,9 @@
     "ast_empty": true
   },
   ".claude/settings.json": {
-    "mtime": 1797849173.4707186,
-    "seen": 1797924160.8825257,
-    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "mtime": 1798152798.96751,
+    "seen": 1798153218.7139091,
+    "ast_hash": "abc3ad255e1725f72a5f0ff87e686aeb",
     "semantic_hash": ""
   },
   "00_PROJECT/CONSTRAINTS.md": {
@@ -3409,6 +3409,12 @@
     "mtime": 1798152126.6768916,
     "seen": 1798152134.6741977,
     "ast_hash": "e1ea4d7ce1a6c6fde724566e8452bde8",
+    "semantic_hash": ""
+  },
+  ".claude/hooks/graphify-hook-guard.sh": {
+    "mtime": 1798152794.3895164,
+    "seen": 1798153218.7139022,
+    "ast_hash": "b8130d2631873433a97913791b745f90",
     "semantic_hash": ""
   }
 }
