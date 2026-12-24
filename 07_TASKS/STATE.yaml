@@ -1,21 +1,21 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
-current_task: TASK-021
-task_status: done
-current_stage: review
-iteration: 1
+current_task: TASK-022
+task_status: awaiting_approval
+current_stage: approve
+iteration: 0
 max_iterations: 3
-last_review_result: PASS
-last_ui_review_result: PASS
+last_review_result: null
+last_ui_review_result: null
 open_errors: []
-awaiting_human: false
-human_question: null
+awaiting_human: true
+human_question: "پلن TASK-022 (دلیل بستن تقاضا — ستون close_reason/close_note روی demands) در 07_TASKS/PLAN-TASK-022.md آماده است. شش پرسش باز در بخش پایانی همان فایل است؛ تأیید یا اصلاح شما پیش‌نیاز شروع است چون migration دارد."
 roles:
   plan: [crm-architect, crm-designer]
   develop: crm-developer
   review: [crm-designer, crm-reviewer]
-plan_file: 07_TASKS/PLAN-TASK-021.md
+plan_file: 07_TASKS/PLAN-TASK-022.md
 ui_file: 03_DESIGN/SCREENS.md
-review_file: 07_TASKS/REVIEW-TASK-021.md
-acceptance_criteria: [19/19]
-test_evidence: "2026-12-21: 593 tests / 2239 assertions EXIT=0 (baseline 564/2112 from TASK-020; +29 tests, no test removed or weakened). pint passed; browser 1440/390 overflow:false, consoleErrors:[]; migrate:rollback --step=4 + migrate OK"
-updated_at: 2026-12-21
+review_file: null
+acceptance_criteria: [0/16]
+test_evidence: "—"
+updated_at: 2026-12-24
