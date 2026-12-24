@@ -42,9 +42,9 @@
     "semantic_hash": "29f0fd9acfe9b03e1aa383e0325e1b43"
   },
   "07_TASKS/STATE.yaml": {
-    "mtime": 1798142426.2805886,
-    "seen": 1798142429.9558284,
-    "ast_hash": "49d632c3aae51b5d096db438fba7194b",
+    "mtime": 1798152126.6768916,
+    "seen": 1798152134.6730309,
+    "ast_hash": "ab3eec31f287e71be6d0a36e61abc68a",
     "semantic_hash": ""
   },
   "composer.json": {
@@ -169,10 +169,10 @@
     "semantic_hash": "fafa11e258605a127a4046ac1e35328b"
   },
   "laravel/app/Http/Controllers/DemandController.php": {
-    "mtime": 1797837693.7968323,
-    "seen": 1797848746.1932924,
-    "ast_hash": "391ea555ab7c9a3b7670321d595c988e",
-    "semantic_hash": "391ea555ab7c9a3b7670321d595c988e"
+    "mtime": 1798152126.6783063,
+    "seen": 1798152134.6731522,
+    "ast_hash": "0525649274faa7d438050c6d6a50a411",
+    "semantic_hash": ""
   },
   "laravel/app/Http/Controllers/DemandMatchingController.php": {
     "mtime": 1797760520.1526034,
@@ -415,10 +415,10 @@
     "semantic_hash": "95747417680f6ff9fc4fc92e067b947a"
   },
   "laravel/app/Models/Demand.php": {
-    "mtime": 1797825754.7208707,
-    "seen": 1797848746.195225,
-    "ast_hash": "815ec18f1da5836f166eb5a94c3f0140",
-    "semantic_hash": "815ec18f1da5836f166eb5a94c3f0140"
+    "mtime": 1798152126.6813064,
+    "seen": 1798152134.673276,
+    "ast_hash": "2f7ea57ba9d43851c04329a743d0c252",
+    "semantic_hash": ""
   },
   "laravel/app/Models/DemandPropertyMatch.php": {
     "mtime": 1797049745.2919345,
@@ -613,10 +613,10 @@
     "semantic_hash": "b98fd45d4d32b3c0f652732756c7ada8"
   },
   "laravel/app/Support/DemandOptions.php": {
-    "mtime": 1797036270.377008,
-    "seen": 1797848746.196397,
-    "ast_hash": "de98669794d1fbed4a73df95b2807bcb",
-    "semantic_hash": "de98669794d1fbed4a73df95b2807bcb"
+    "mtime": 1798152126.6813064,
+    "seen": 1798152134.6733687,
+    "ast_hash": "258d09a7108875b1dfde60481b318805",
+    "semantic_hash": ""
   },
   "laravel/app/Support/Digits.php": {
     "mtime": 1796906495.1125586,
@@ -992,11 +992,10 @@
     "semantic_hash": "59ec21ff5f1f5b3acb8f2f82c8b6dc77"
   },
   "laravel/public/css/app.css": {
-    "mtime": 1797841200.8348744,
-    "seen": 1797848746.1985164,
-    "ast_hash": "bb62375accb6f121974b26193981f1cd",
-    "semantic_hash": "bb62375accb6f121974b26193981f1cd",
-    "ast_empty": true
+    "mtime": 1798152126.6823063,
+    "seen": 1798152134.6735578,
+    "ast_hash": "3d75ca3bab5bdcf3d0ab3794e1fd0919",
+    "semantic_hash": ""
   },
   "laravel/public/index.php": {
     "mtime": 1790738804.0,
@@ -1210,22 +1209,22 @@
     "semantic_hash": "c2e6976c2cfe9cc3540329084b6f87ec"
   },
   "laravel/resources/views/demands/index.blade.php": {
-    "mtime": 1797837588.1729214,
-    "seen": 1797848746.2002926,
-    "ast_hash": "c03f422514d011cd4c7bf15a0d083324",
-    "semantic_hash": "c03f422514d011cd4c7bf15a0d083324"
+    "mtime": 1798152126.6823063,
+    "seen": 1798152134.6736634,
+    "ast_hash": "dc301c6cbe92b6bcae5acbf41e3b1469",
+    "semantic_hash": ""
   },
   "laravel/resources/views/demands/matching.blade.php": {
-    "mtime": 1797757274.3808687,
-    "seen": 1797848746.2003608,
-    "ast_hash": "312bc0e2142ae64a2448a501a251fd3e",
-    "semantic_hash": "312bc0e2142ae64a2448a501a251fd3e"
+    "mtime": 1798152126.6833062,
+    "seen": 1798152134.6736658,
+    "ast_hash": "aa047003f5179981a36a40337aafbc23",
+    "semantic_hash": ""
   },
   "laravel/resources/views/demands/partials/_card.blade.php": {
-    "mtime": 1797837626.9478889,
-    "seen": 1797848746.2004185,
-    "ast_hash": "674fecf5d670de8844ef96d707d9e2ea",
-    "semantic_hash": "674fecf5d670de8844ef96d707d9e2ea"
+    "mtime": 1798152126.6833062,
+    "seen": 1798152134.6736689,
+    "ast_hash": "ffc12796854ae93f5985e029b1c4ccf5",
+    "semantic_hash": ""
   },
   "laravel/resources/views/demands/partials/_form.blade.php": {
     "mtime": 1797826748.469072,
@@ -1450,10 +1449,10 @@
     "semantic_hash": "2822112f9cacf0481df8fd83306d049e"
   },
   "laravel/routes/web.php": {
-    "mtime": 1797810761.1459203,
-    "seen": 1797848746.2033935,
-    "ast_hash": "f36a3f87e7981e5d80148c8efacd9645",
-    "semantic_hash": "f36a3f87e7981e5d80148c8efacd9645"
+    "mtime": 1798152126.6833062,
+    "seen": 1798152134.6737819,
+    "ast_hash": "6c29e6f9b623888063a0410731ce95da",
+    "semantic_hash": ""
   },
   "laravel/tests/Concerns/BuildsPropertyData.php": {
     "mtime": 1796906985.4830718,
@@ -1564,10 +1563,10 @@
     "semantic_hash": "93d3886c7d3eecb893e6f5f897a80ec8"
   },
   "laravel/tests/Feature/Demands/DemandTest.php": {
-    "mtime": 1797811090.9071414,
-    "seen": 1797848746.2048168,
-    "ast_hash": "8157a8e75548191e2cc9c58a3c9f4ecd",
-    "semantic_hash": "8157a8e75548191e2cc9c58a3c9f4ecd"
+    "mtime": 1798152126.6843064,
+    "seen": 1798152134.673843,
+    "ast_hash": "59c55ec1808541867cf9a8782aab8106",
+    "semantic_hash": ""
   },
   "laravel/tests/Feature/ExampleTest.php": {
     "mtime": 1797454999.2742596,
@@ -1756,10 +1755,10 @@
     "semantic_hash": "c17d96444696c5f7ac1d0091e5aa50f4"
   },
   "laravel/tests/Unit/DemandOptionsTest.php": {
-    "mtime": 1797036270.3880079,
-    "seen": 1797848746.2069066,
-    "ast_hash": "8218b08aa08af3795570226caff4dbc0",
-    "semantic_hash": "8218b08aa08af3795570226caff4dbc0"
+    "mtime": 1798152126.6843064,
+    "seen": 1798152134.673937,
+    "ast_hash": "b1450cdd2a149e1b5d813b6447e7c40d",
+    "semantic_hash": ""
   },
   "laravel/tests/Unit/DigitsTest.php": {
     "mtime": 1796906948.8260334,
@@ -1883,15 +1882,15 @@
     "semantic_hash": ""
   },
   "02_ARCHITECTURE/DATABASE_SCHEMA.md": {
-    "mtime": 1797844080.7824454,
-    "seen": 1797924160.8836014,
-    "ast_hash": "7b45bd85969b1a4f05184340452fc376",
+    "mtime": 1798152126.673502,
+    "seen": 1798152134.6739957,
+    "ast_hash": "3539b85c52b431eba55e818a65a0c582",
     "semantic_hash": ""
   },
   "02_ARCHITECTURE/DECISIONS.md": {
-    "mtime": 1797843382.6720343,
-    "seen": 1797924160.8836043,
-    "ast_hash": "8056c4de1bfb660fd82f8d5dca9701aa",
+    "mtime": 1798152126.674765,
+    "seen": 1798152134.6739984,
+    "ast_hash": "6622b3148de8f8529e6de61faea12fe1",
     "semantic_hash": ""
   },
   "02_ARCHITECTURE/SYSTEM_ARCHITECTURE.md": {
@@ -1919,9 +1918,9 @@
     "semantic_hash": ""
   },
   "03_DESIGN/SCREENS.md": {
-    "mtime": 1797764052.66093,
-    "seen": 1797924160.883617,
-    "ast_hash": "267e9a591740f405a188a499877aaacc",
+    "mtime": 1798152126.674925,
+    "seen": 1798152134.6740134,
+    "ast_hash": "0c557d3cadd09ea65898e00bc5bcb695",
     "semantic_hash": ""
   },
   "03_DESIGN/references/CRM-UI-Handoff.html": {
@@ -2033,21 +2032,21 @@
     "semantic_hash": ""
   },
   "07_TASKS/BACKLOG.md": {
-    "mtime": 1797843720.869749,
-    "seen": 1797924160.8836672,
-    "ast_hash": "f40b7e0a8c593b181998ceeca440f415",
+    "mtime": 1798152126.6753075,
+    "seen": 1798152134.6740685,
+    "ast_hash": "b033570b8a972729ee5043711454ba9a",
     "semantic_hash": ""
   },
   "07_TASKS/CURRENT_TASK.md": {
-    "mtime": 1798069215.7784123,
-    "seen": 1798142429.9569933,
-    "ast_hash": "b8fa870e796be86ab01fafe45c4e698c",
+    "mtime": 1798152126.6753075,
+    "seen": 1798152134.6740716,
+    "ast_hash": "0c683822e7507c711f349c29fffdb736",
     "semantic_hash": ""
   },
   "07_TASKS/NEXT-ACTIONS.md": {
-    "mtime": 1798069215.7794125,
-    "seen": 1798142429.9569967,
-    "ast_hash": "e786ec0bfbff693c4e4fe90a059548ec",
+    "mtime": 1798152126.6753075,
+    "seen": 1798152134.6740742,
+    "ast_hash": "aa39010dbf181560ffd43687838198ae",
     "semantic_hash": ""
   },
   "07_TASKS/PLAN-TASK-003.md": {
@@ -2297,15 +2296,15 @@
     "semantic_hash": ""
   },
   "08_LOGS/CHANGELOG.md": {
-    "mtime": 1798069215.7804124,
-    "seen": 1798142429.9571784,
-    "ast_hash": "345ca9d50c3a630cf5e7a0b36b673753",
+    "mtime": 1798152126.6773064,
+    "seen": 1798152134.67422,
+    "ast_hash": "f06468411ea195daa7ca6c3a08c19b58",
     "semantic_hash": ""
   },
   "08_LOGS/DECISIONS_LOG.md": {
-    "mtime": 1797843406.3910143,
-    "seen": 1797924160.8837905,
-    "ast_hash": "43de44d8175cac3280523185c86f2702",
+    "mtime": 1798152126.6773064,
+    "seen": 1798152134.6742227,
+    "ast_hash": "46a42e168b5a8f558b1ba719ab8601a7",
     "semantic_hash": ""
   },
   "08_LOGS/ERRORS.md": {
@@ -3377,9 +3376,39 @@
     "semantic_hash": ""
   },
   "07_TASKS/PLAN-TASK-022.md": {
-    "mtime": 1798142426.2795887,
-    "seen": 1798142429.9570873,
-    "ast_hash": "941300d54e0e1b2c77680a7059abe252",
+    "mtime": 1798152126.6753075,
+    "seen": 1798152134.6741438,
+    "ast_hash": "c3425d2df2919041820ef390102265f2",
+    "semantic_hash": ""
+  },
+  "laravel/app/Http/Requests/CloseDemandRequest.php": {
+    "mtime": 1798152126.6783063,
+    "seen": 1798152134.6732202,
+    "ast_hash": "f740ca02dbd240afe5e3204ad02866e6",
+    "semantic_hash": ""
+  },
+  "laravel/database/migrations/2026_12_24_000011_add_close_reason_to_demands_table.php": {
+    "mtime": 1798152126.6813064,
+    "seen": 1798152134.6735454,
+    "ast_hash": "bd701ac4f3826480bf90f0f0aee7710c",
+    "semantic_hash": ""
+  },
+  "laravel/resources/views/demands/partials/_close_form.blade.php": {
+    "mtime": 1798152126.6833062,
+    "seen": 1798152134.6736717,
+    "ast_hash": "f29d91d5c119b30f9fb590aae19c779e",
+    "semantic_hash": ""
+  },
+  "laravel/tests/Feature/Demands/DemandCloseReasonTest.php": {
+    "mtime": 1798152126.6843064,
+    "seen": 1798152134.6738343,
+    "ast_hash": "a5d41cdc4dd275bcd99a80140a54f90a",
+    "semantic_hash": ""
+  },
+  "07_TASKS/REVIEW-TASK-022.md": {
+    "mtime": 1798152126.6768916,
+    "seen": 1798152134.6741977,
+    "ast_hash": "e1ea4d7ce1a6c6fde724566e8452bde8",
     "semantic_hash": ""
   }
 }
