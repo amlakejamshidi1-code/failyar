@@ -1,6 +1,75 @@
 # Current Task: وظیفه جاری
 
 ## شناسه
+TASK-022 — **Done (PASS)**
+
+## عنوان
+دلیل بستن برای تقاضاهای بسته‌شده — گام ۹ آیتم ۶
+
+## وضعیت
+**تکمیل‌شده — PASS دور ۱ (۲۰۲۶-۱۲-۲۵).**
+> ۶۱۶ تست / ۲۳۴۳ assert، EXIT=0 (پایهٔ ۵۹۳/۲۲۳۹ — ۲۳ آزمون تازه، هیچ آزمونی حذف یا تضعیف نشد). `pint --dirty` پاس. گزارش: `07_TASKS/REVIEW-TASK-022.md`؛ پلن: `07_TASKS/PLAN-TASK-022.md`؛ تصمیم ۵۹.
+> مرورگر واقعی (Chrome headless + CDP، روی کپی DB توسعه): باز کردن `<details>`، ثبت واقعی دلیل «sold» + توضیح، نمایش دلیل/توضیح روی کارت بسته و صفحهٔ تطبیق، خطای «سایر» بدون توضیح با باز‌ماندن فرم، ذخیرهٔ «سایر» + توضیح، reopen و پاک‌شدن دلیل؛ `overflow:false` در ۱۴۴۰ و ۳۹۰؛ `consoleErrors:[]`.
+> migration غیرمخرب (دو `addColumn` nullable) فقط روی پایگاه توسعه لوکال اجرا/rollback شد؛ **روی `failyar.ir` مستقر نشده** — در بستهٔ استقرار بعدی `php artisan migrate --force`.
+
+## هدف
+مشاور هنگام بستن تقاضا دلیل بستن را از فهرست ثابت انتخاب و توضیح اختیاری ثبت کند؛ دلیل روی کارت تقاضای بسته و صفحهٔ تطبیق دیده شود و بعداً قابل تغییر باشد — با همان قواعد جداسازی آژانس و مجوزها.
+
+## منابع
+- `07_TASKS/PLAN-TASK-022.md` — پلن، شش تصمیم اجرا و ۱۶ معیار پذیرش
+- `07_TASKS/REVIEW-TASK-022.md` — گزارش بازبینی
+- `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۵۹ (این وظیفه)، ۵۶ (تطبیق)، ۵۴ (بایگانی)، ۱۵ (دامنهٔ دسترسی)
+
+## تصمیم‌های تأییدشدهٔ کاربر («با پیشنهادات خودت کار و پیش ببر»)
+- دلیل بستن اجباری از فهرست شش‌گانه (`sold`, `rented`, `cancelled`, `expired`, `duplicate`, `other`) + توضیح آزاد اختیاری (اجباری برای «سایر»، حداکثر ۱۰۰۰ کاراکتر).
+- دو ستون nullable `close_reason` (VARCHAR(30)) و `close_note` (TEXT) روی `demands`؛ بدون ایندکس و بدون backfill.
+- `reopen` هر دو ستون را null می‌کند.
+- روت جدا `PATCH /demands/{demand}/close-reason` فقط روی تقاضای بسته؛ روی فعال خطای اعتبارسنجی.
+- فرم بستن `<details>` روی کارت + همان partial روی صفحهٔ تطبیق؛ `store`/`update` نمی‌نویسند.
+- برچسب‌های فارسی جدول پلن.
+
+## چه ساخته شد
+| فایل | نقش |
+|---|---|
+| `laravel/database/migrations/2026_12_24_000011_add_close_reason_to_demands_table.php` (جدید) | افزودن `close_reason`/`close_note` (nullable) + `down()` |
+| `laravel/app/Models/Demand.php` | `close_reason`/`close_note` در `#[Fillable]` + `closeReasonLabel()` |
+| `laravel/app/Support/DemandOptions.php` | `CLOSE_REASONS`، `CLOSE_REASON_OTHER`، `closeReasons()`، `closeReasonKeys()`، `closeReasonLabel()` |
+| `laravel/app/Http/Requests/CloseDemandRequest.php` (جدید) | اعتبارسنجی/مجوز مشترک؛ `other` با توضیح اجباری؛ حذف `agency_id`/`status`/`deleted_at` |
+| `laravel/app/Http/Controllers/DemandController.php` | `close(CloseDemandRequest)`، `reopen()` پاک‌کننده، `closeReason()`، `payload()` مصون |
+| `laravel/routes/web.php` | `PATCH /demands/{demand}/close-reason` (`demands.close-reason`) |
+| `laravel/resources/views/demands/partials/_close_form.blade.php` (جدید) | فرم مشترک با `_close_target` برای جلوگیری از نشت `old()`/خطا به کارت‌های دیگر |
+| `laravel/resources/views/demands/partials/_card.blade.php` | بلوک دلیل روی کارت بسته + `<details>` بستن/تغییر دلیل |
+| `laravel/resources/views/demands/matching.blade.php` | دلیل/توضیح در هشدار بسته + فرم تغییر دلیل |
+| `laravel/resources/views/demands/index.blade.php` | فلش خطای عمومی `$errors->any()`/`$errors->first()` |
+| `laravel/public/css/app.css` | کلاس‌های `.demand-close-reason*` و `.close-demand*` |
+| `laravel/tests/Feature/Demands/DemandCloseReasonTest.php` (جدید) | ۲۱ آزمون |
+| `laravel/tests/Feature/Demands/DemandTest.php` | به‌روزرسانی `test_close_and_reopen_flip_status` (با دلیل، تقویت‌شده) |
+| `laravel/tests/Unit/DemandOptionsTest.php` | +۲ آزمون برچسب دلیل |
+
+## شاهد پذیرش
+| معیار | شاهد |
+|---|---|
+| ۱–۴. دلیل اجباری/معتبر، `other` + توضیح، سقف ۱۰۰۰، کلید نامعتبر | ✅ آزمون‌های `DemandCloseReasonTest` (بخش ۳ گزارش) |
+| ۵–۶. reopen پاک‌کننده؛ مسیر `close-reason` فقط روی بسته و اعتبارسنجی یکسان | ✅ آزمون + مرورگر: «دلیل بستن تقاضا به‌روزرسانی شد.» و reopen → `close_reason=null` |
+| ۷–۹. نمایش کارت/تطبیق، آرشیو بدون بلوک، escape متن | ✅ آزمون + اسکرین‌شات‌های `03`–`06`؛ اسکریپت: `reason: 'دلیل بستن: سایر'` |
+| ۱۰–۱۲. مجوز/جداسازی، جعل `agency_id`/`status`، `store`/`update` مصون | ✅ پنج آزمون مجوز + آزمون جعل + آزمون store/update |
+| ۱۳–۱۴. مجموعهٔ سبز، Pint | ✅ ۶۱۶ / ۲۳۴۳، EXIT=0؛ `{"tool":"pint","result":"passed"}` |
+| ۱۵. مرورگر واقعی ۱۴۴۰/۳۹۰ | ✅ بخش ۴ گزارش؛ `overflow:false` همه‌جا، `consoleErrors:[]` |
+| ۱۶. `migrate`/`migrate:rollback` | ✅ بخش ۵ گزارش؛ DONE، DONE، DONE؛ `[11] Ran` |
+
+## نکات باز
+- استقرار روی `failyar.ir` انجام نشده؛ migration فقط دو `addColumn` nullable است و در بستهٔ بعدی می‌رود.
+- تقاضاهای بستهٔ قدیمی `close_reason=NULL` دارند و در UI «—» نشان داده می‌شوند (backfill نشد؛ تصمیم ۵۹).
+- فیلتر/گزارش بر اساس دلیل بستن خارج از دامنه است (تصمیم ۵۹).
+
+## گام بعدی
+گام ۹ کامل شد. از `07_TASKS/NEXT-ACTIONS.md`: گام ۱۰ (تحقیق بازار — تنها آیتم باز MVP) یا گام ۴ (آژانس خودت به‌عنوان مشتری صفر) یا استقرار این migration همراه بستهٔ بعدی.
+
+---
+
+# وظیفهٔ قبلی
+
+## شناسه
 TASK-021 — **Done (PASS)**
 
 ## عنوان

@@ -143,11 +143,13 @@
 | `area_name` | VARCHAR(255), nullable | محدوده موردنظر |
 | `notes` | TEXT, nullable | توضیحات |
 | `status` | VARCHAR(20) | فعال یا بسته‌شده |
+| `close_reason` | VARCHAR(30), nullable | کلید دلیل بستن از `DemandOptions::CLOSE_REASONS` (`sold`، `rented`، `cancelled`، `expired`، `duplicate`، `other`)؛ فقط روی تقاضای بسته معنا دارد و `reopen` آن را null می‌کند (تصمیم ۵۹) |
+| `close_note` | TEXT, nullable | توضیح آزاد دلیل بستن، حداکثر ۱۰۰۰ کاراکتر در اعتبارسنجی؛ برای `other` اجباری (تصمیم ۵۹) |
 | `created_at` | TIMESTAMP | زمان ایجاد |
 | `updated_at` | TIMESTAMP | زمان آخرین تغییر |
 | `deleted_at` | TIMESTAMP, nullable | زمان حذف نرم |
 
-اعتبارسنجی می‌کند که حداقل بودجه از حداکثر و حداقل متراژ از حداکثر بیشتر نباشد؛ در تقاضای فروش، `min_rent`/`max_rent` خالی ذخیره می‌شوند. ایندکس‌های پیاده‌شده: `(agency_id, status)`, `(agency_id, customer_id)`, `(agency_id, listing_section, deal_type)`, `(agency_id, assigned_user_id)`, `(agency_id, deleted_at)`. `agency_id` و `customer_id` با `restrictOnDelete` و `assigned_user_id` با `nullOnDelete` بسته شده‌اند.
+اعتبارسنجی می‌کند که حداقل بودجه از حداکثر و حداقل متراژ از حداکثر بیشتر نباشد؛ در تقاضای فروش، `min_rent`/`max_rent` خالی ذخیره می‌شوند. ایندکس‌های پیاده‌شده: `(agency_id, status)`, `(agency_id, customer_id)`, `(agency_id, listing_section, deal_type)`, `(agency_id, assigned_user_id)`, `(agency_id, deleted_at)`. `agency_id` و `customer_id` با `restrictOnDelete` و `assigned_user_id` با `nullOnDelete` بسته شده‌اند. دو ستون `close_reason`/`close_note` در migration `laravel/database/migrations/2026_12_24_000011_add_close_reason_to_demands_table.php` اضافه شدند (تصمیم ۵۹)؛ بدون ایندکس و بدون backfill — تقاضای بستهٔ قدیمی `close_reason=NULL` دارد و در UI «—» نشان داده می‌شود.
 
 ## روابط اصلی
 - هر آژانس چند کاربر، ملک، مشتری و تقاضا دارد.
