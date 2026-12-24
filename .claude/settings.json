@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard search",
+            "command": "/bin/sh \"/home/mohamad-jamshidi/Opencode Projects/CRM Harness/.claude/hooks/graphify-hook-guard.sh\" search",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard read",
+            "command": "/bin/sh \"/home/mohamad-jamshidi/Opencode Projects/CRM Harness/.claude/hooks/graphify-hook-guard.sh\" read",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard compact",
+            "command": "/bin/sh \"/home/mohamad-jamshidi/Opencode Projects/CRM Harness/.claude/hooks/graphify-hook-guard.sh\" compact",
             "timeout": 10
           }
         ]
