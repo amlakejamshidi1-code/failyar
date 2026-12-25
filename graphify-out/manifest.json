@@ -3422,5 +3422,11 @@
     "seen": 1798191022.6602888,
     "ast_hash": "905a29af3f81521acf69069be9dad053",
     "semantic_hash": ""
+  },
+  "laravel/public/.t022-g6f5zv3azvuxyt.php": {
+    "mtime": 1798194621.7111533,
+    "seen": 1798194625.4339352,
+    "ast_hash": "f23b31c4b2d8d186ee6e4f1fba16e242",
+    "semantic_hash": ""
   }
 }
