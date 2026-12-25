@@ -1,12 +1,13 @@
 # فایل وضعیت ماشین‌خوان — فقط هماهنگ‌کننده (crm-lead) این فایل را تغییر می‌دهد
 current_task: TASK-022
-task_status: done
-current_stage: review
+task_status: deployed
+current_stage: deployed
 iteration: 1
 max_iterations: 3
 last_review_result: PASS
 last_ui_review_result: PASS
 open_errors: []
+deployed: "failyar.ir — 2026-12-25 (11 files + migration 2026_12_24_000011; backup db-20261225-102356.sql.gz; live Chrome verification; test record customer 1 + demand 1 left on server pending decision)"
 awaiting_human: false
 human_question: null
 roles:

@@ -315,3 +315,21 @@ $code = $kernel->call('migrate', ['--force' => true]);
 
 **شاهد زنده (۲۰۲۶-۱۲-۲۲):** `/` ۲۰۰؛ `/login` ۲۰۰؛ `/up` ۲۰۰؛ `/dashboard` ۳۰۲ به `/login`؛ `/forgot-password` ۲۰۰؛ مسیرهای جدید (`/customers/1/merge`، `/properties/1/matching`، `/demands/1/matching`، `/settings/amenities`...) ۳۰۲ به `/login` (رت.exists). دارایی‌های تازه (`js/settings-sort.js`، `js/customers.js`، `js/amenities-tags.js`، `css/app.css`) هر کدام ۲۰۰. کش‌های مسیر/پیکربندی روی سرور وجود نداشته‌اند؛ `packages.php` پاک شد.
 
+
+## ✅ استقرار TASK-022 (انجام‌شده — ۲۰۲۶-۱۲-۲۵)
+
+یک وظیفه با `06_DEPLOY/server/deploy-files.ts` از طریق cPanel UAPI روی `failyar.ir` رفت و migration تازه با فایل PHP موقت توکنی در `public` اجرا شد (SSH بسته است).
+
+**فایل‌های آپلود شده (۱۱ فایل):** `database/migrations/2026_12_24_000011_add_close_reason_to_demands_table.php` (تازه)، `app/Models/Demand.php`، `app/Support/DemandOptions.php`، `app/Http/Requests/CloseDemandRequest.php` (تازه)، `app/Http/Controllers/DemandController.php`، `routes/web.php`، `resources/views/demands/index.blade.php`، `resources/views/demands/partials/_close_form.blade.php` (تازه)، `resources/views/demands/partials/_card.blade.php`، `resources/views/demands/matching.blade.php`، `public/css/app.css`. تست‌ها روی سرور نرفتند. `bootstrap/cache/packages.php` پاک شد؛ `routes-v7.php` و `config.php` روی سرور نبودند.
+
+**بکاپ + migration روی سرور (فایل PHP موقت، خودحذف با `unlink(__FILE__)`):**
+- بکاپ: `db-20261225-102356.sql.gz`، ۷ نسخه نگه‌داری، EXIT=0
+- migration: `2026_12_24_000011_add_close_reason_to_demands_table ... 84.62ms DONE`، EXIT=0
+- ستون‌ها: `close_reason=yes`، `close_note=yes`
+- درخواست دوم به فایل موقت → ۴۰۴ (خودش را پاک کرده بود)
+
+**شاهد زنده (۲۰۲۶-۱۲-۲۵، Chrome 159 headless + CDP):** ورود مدیر واقعی؛ ساخت مشتری «مشتری آزمون ۰۲۲» و تقاضایش از فرم‌های واقعی سایت؛ بستن تقاضا با دلیل `sold` + توضیح → فلش «تقاضا بسته شد.» و کارت بسته «دلیل بستن: ملک پیدا شد و معامله انجام شد» + توضیح + «تغییر دلیل بستن»؛ صفحهٔ تطبیق: «این تقاضا بسته شده است — دلیل: سایر. اتصال تازه نمی‌پذیرد.» + فرم تغییر دلیل؛ خطای «برای گزینهٔ سایر، توضیح دلیل را بنویسید.» با بازماندن `<details>` و بی‌اثرماندن دلیل ذخیره‌شده؛ ذخیرهٔ «سایر» + توضیح → «دلیل بستن تقاضا به‌روزرسانی شد.»؛ reopen → «تقاضا باز شد.» و حذف بلوک دلیل. سرریز افقی: `1440/1440` و `390/390` (تنها عنصر بیرون‌زدهٔ ۳۹۰ منوی کشویی بستهٔ طراحی‌شده است). `consoleErrors: []` در همهٔ صفحات. اسکرین‌شات‌ها: `/tmp/crm-022-live/live-01..12`.
+
+> ⚠️ **نکتهٔ اجرا:** `bootstrap/app.php` رضایت‌مند به `vendor/autoload.php` نیست؛ فایل موقت باید خودش `require __DIR__.'/../vendor/autoload.php'` را صدا بزند وگرنه `Class "Illuminate\Foundation\Application" not found` می‌دهد.
+
+> نکته: پیش از این استقرار پایگاه زنده ۰ مشتری/۰ تقاضا داشت؛ رکورد آزمایشی «مشتری آزمون ۰۲۲» + تقاضای ۱ باقی مانده تا تصمیم محمد دربارهٔ حذف/نگه‌داشتن.
