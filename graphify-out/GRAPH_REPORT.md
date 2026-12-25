@@ -1,17 +1,17 @@
 # Graph Report - CRM Harness  (2026-12-25)
 
 ## Corpus Check
-- 310 files · ~312,523 words
+- 312 files · ~312,638 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 18, .ttf 3, .example 2)
 
 ## Summary
-- 2446 nodes · 5626 edges · 214 communities (50 shown, 164 thin omitted)
+- 2448 nodes · 5626 edges · 216 communities (50 shown, 166 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 149 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `11cd9750`
+- Built from commit: `ea9af71e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -211,7 +211,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (214 total, 164 thin omitted)
+## Communities (216 total, 166 thin omitted)
 
 ### Community 1 - "UserSettingsTest"
 Cohesion: 0.11
@@ -415,23 +415,23 @@ Nodes (3): layouts.app, settings._tabs, settings.users.partials._form
 
 ## Knowledge Gaps
 - **77 isolated node(s):** `eslint:recommended`, `plugin:vue/vue3-recommended`, `php`, `php`, `layouts.app` (+72 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 729 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 731 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **166 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `User` connect `UserSettingsTest` to `TestCase`, `CustomerFactory`, `Property`, `Customer`, `Illuminate\Support\Collection`, `PasswordResetTest`, `Illuminate\Http\RedirectResponse`, `BackupRetentionTest`, `Demand`, `.createAgency`, `AgencyIsolationTest`, `Controller`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Illuminate\Http\RedirectResponse`, `DemandTest`, `Demand`, `CustomerMergeTest`, `NavigationTest`, `.propertyPayload`, `Illuminate\Validation\Validator`, `.normalize`, `PropertyMatchingTest`, `FollowUp`, `PropertyController.php`, `DemandMatchingTest`, `DemandMatchingController.php`, `OtpService`, `Amenity`, `FollowUpTest`, `CustomerAmenitiesTagsTest`, `DemandAmenitiesTagsTest`, `.isManager`, `AmenitySettingsTest`, `PropertyImagePersistTest`, `Tag`, `PropertyMatching`, `FollowUpController`, `UpdateUserRequest`, `TagSettingsTest`, `CustomerMergeController.php`, `UserController`, `LoginRequest`, `CustomerPolicy`, `PropertyPolicy`, `PropertyFilterTest`, `User.php`, `LandingPageTest`, `PasswordResetController`, `DatabaseSeeder.php`, `CalendarTest`?**
-  _High betweenness centrality (0.180) - this node is a cross-community bridge._
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
 - **What connects `eslint:recommended`, `plugin:vue/vue3-recommended`, `php` to the rest of the system?**
   _77 weakly-connected nodes found - possible missing edges._
 - **Should `UserSettingsTest` be split into smaller, more focused modules?**
   _Cohesion score 0.10984848484848485 - nodes in this community are weakly interconnected._
 - **Why does `TestCase` connect `TestCase` to `OtpLoginTest`, `UserSettingsTest`, `CustomerTest`, `PropertyImageProcessor`, `Property`, `Customer`, `PasswordResetTest`, `BackupRetentionTest`, `Demand`, `.createAgency`, `AgencyIsolationTest`, `CustomerFilters`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `DemandTest`, `Digits`, `SmsDriverTest`, `SmsDriverTest.php`, `CustomerMergeTest`, `Jalali`, `NavigationTest`, `.propertyPayload`, `PropertyOptions`, `PropertyMatchingTest`, `DemandMatchingTest`, `.toPersian`, `FollowUpTest`, `CustomerAmenitiesTagsTest`, `DemandAmenitiesTagsTest`, `AmenitySettingsTest`, `PropertyImagePersistTest`, `LoginPageTest`, `ForceHttpsTest`, `DemandRestoreTest`, `TagSettingsTest`, `LogoutOtherDevicesTest`, `PropertyFilterTest`, `AssetVersioningTest`, `LandingPageTest`, `MobileSidebarCssTest`, `CalendarTest`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Should `TestCase` be split into smaller, more focused modules?**
   _Cohesion score 0.06861239119303636 - nodes in this community are weakly interconnected._
 - **Why does `Demand` connect `Demand` to `UserSettingsTest`, `TestCase`, `Customer`, `Illuminate\Database\Eloquent\Builder`, `Illuminate\Support\Collection`, `Illuminate\Http\RedirectResponse`, `AgencyIsolationTest`, `Controller`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `Illuminate\Http\RedirectResponse`, `DemandTest`, `Demand`, `Illuminate\Validation\Validator`, `DemandOptions`, `PropertyMatchingTest`, `DemandMatchingTest`, `DemandMatchingController.php`, `DemandFilters`, `DemandAmenitiesTagsTest`, `.isManager`, `PropertyMatching`, `DemandRestoreTest`, `CustomerMergeController.php`, `DemandFilters.php`, `Illuminate\Database\Eloquent\Relations\BelongsToMany`, `DemandFactory`, `PropertyMatchingController.php`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `deploy-https-via-cpanel.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06558441558441558 - nodes in this community are weakly interconnected._
