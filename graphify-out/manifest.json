@@ -42,9 +42,9 @@
     "semantic_hash": "29f0fd9acfe9b03e1aa383e0325e1b43"
   },
   "07_TASKS/STATE.yaml": {
-    "mtime": 1798152126.6768916,
-    "seen": 1798152134.6730309,
-    "ast_hash": "ab3eec31f287e71be6d0a36e61abc68a",
+    "mtime": 1798198227.6232738,
+    "seen": 1798198231.5217009,
+    "ast_hash": "4e818a86defb0c29dd732241faeb1fb4",
     "semantic_hash": ""
   },
   "composer.json": {
@@ -2002,9 +2002,9 @@
     "semantic_hash": ""
   },
   "06_DEPLOY/DEPLOY.md": {
-    "mtime": 1798069215.7784123,
-    "seen": 1798142429.9569676,
-    "ast_hash": "e44bd67f2b8d1f4652e5d54b75e7e4ca",
+    "mtime": 1798198227.621274,
+    "seen": 1798198231.5224147,
+    "ast_hash": "6b0b0a5ce62ac9464ab941c853d89b78",
     "semantic_hash": ""
   },
   "06_QUALITY/ACCEPTANCE_CRITERIA.md": {
@@ -2032,21 +2032,21 @@
     "semantic_hash": ""
   },
   "07_TASKS/BACKLOG.md": {
-    "mtime": 1798191019.5760276,
-    "seen": 1798191022.660217,
-    "ast_hash": "dbc37aaaf2bf06919713bd4c24fffc7c",
+    "mtime": 1798198227.621274,
+    "seen": 1798198231.5224226,
+    "ast_hash": "d3e66a7d660c8076c9bdad3a5fdce6c2",
     "semantic_hash": ""
   },
   "07_TASKS/CURRENT_TASK.md": {
-    "mtime": 1798152126.6753075,
-    "seen": 1798152134.6740716,
-    "ast_hash": "0c683822e7507c711f349c29fffdb736",
+    "mtime": 1798198227.622274,
+    "seen": 1798198231.5224242,
+    "ast_hash": "f8c509e4f4797395e22586c54f3d03e1",
     "semantic_hash": ""
   },
   "07_TASKS/NEXT-ACTIONS.md": {
-    "mtime": 1798191019.5770278,
-    "seen": 1798191022.6602201,
-    "ast_hash": "9b17374359da77c3e3c07787f51752e0",
+    "mtime": 1798198227.622274,
+    "seen": 1798198231.522426,
+    "ast_hash": "ad7e3097f481f449f4cc0ec1a4daa504",
     "semantic_hash": ""
   },
   "07_TASKS/PLAN-TASK-003.md": {
@@ -2296,9 +2296,9 @@
     "semantic_hash": ""
   },
   "08_LOGS/CHANGELOG.md": {
-    "mtime": 1798191019.5780277,
-    "seen": 1798191022.660284,
-    "ast_hash": "4d79c431062509ff14aa768ceec1ca70",
+    "mtime": 1798198227.624274,
+    "seen": 1798198231.5224953,
+    "ast_hash": "261b6e432aaa52d67c3d551de460ce92",
     "semantic_hash": ""
   },
   "08_LOGS/DECISIONS_LOG.md": {
@@ -3406,9 +3406,9 @@
     "semantic_hash": ""
   },
   "07_TASKS/REVIEW-TASK-022.md": {
-    "mtime": 1798152126.6768916,
-    "seen": 1798152134.6741977,
-    "ast_hash": "e1ea4d7ce1a6c6fde724566e8452bde8",
+    "mtime": 1798198227.622274,
+    "seen": 1798198231.522484,
+    "ast_hash": "656af409ba04453c1f7b87b622127d39",
     "semantic_hash": ""
   },
   ".claude/hooks/graphify-hook-guard.sh": {
@@ -3421,24 +3421,6 @@
     "mtime": 1798191019.5790277,
     "seen": 1798191022.6602888,
     "ast_hash": "905a29af3f81521acf69069be9dad053",
-    "semantic_hash": ""
-  },
-  "laravel/public/.t022-g6f5zv3azvuxyt.php": {
-    "mtime": 1798194621.7111533,
-    "seen": 1798194625.4339352,
-    "ast_hash": "f23b31c4b2d8d186ee6e4f1fba16e242",
-    "semantic_hash": ""
-  },
-  "laravel/public/.t022-counts.php": {
-    "mtime": 1798196419.4287207,
-    "seen": 1798196423.8127608,
-    "ast_hash": "2bf352b93e71c4762d9c1b1927514a23",
-    "semantic_hash": ""
-  },
-  "laravel/public/.t022-tc.php": {
-    "mtime": 1798196419.4287207,
-    "seen": 1798196423.8127713,
-    "ast_hash": "dcb3d7389555d8239468b7132ff41b5f",
     "semantic_hash": ""
   }
 }
