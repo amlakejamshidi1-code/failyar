@@ -62,7 +62,8 @@ final class PropertyFilters
 
             $query->where(function (Builder $inner) use ($like): void {
                 $inner->where('code', 'like', $like)
-                    ->orWhere('title', 'like', $like);
+                    ->orWhere('title', 'like', $like)
+                    ->orWhere('area_name', 'like', $like);
             });
         }
 

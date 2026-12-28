@@ -25,14 +25,14 @@
     <form class="filters" method="GET" action="{{ route('properties.index') }}" data-filters>
         <div class="filters__row">
             <div class="filters__search">
-                <label class="sr-only" for="filter-q">جست‌وجوی کد فایل یا عنوان</label>
+                <label class="sr-only" for="filter-q">جست‌وجوی کد فایل، عنوان یا محدوده</label>
                 <span class="filters__leading" aria-hidden="true"><x-icon name="search" :size="18" /></span>
                 <input
                     id="filter-q"
                     name="q"
                     type="search"
                     value="{{ $filters->q }}"
-                    placeholder="جست‌وجوی کد فایل یا عنوان…"
+                    placeholder="جست‌وجوی کد فایل، عنوان یا محدوده…"
                 >
             </div>
 

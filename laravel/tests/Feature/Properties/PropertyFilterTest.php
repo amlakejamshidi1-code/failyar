@@ -100,6 +100,16 @@ class PropertyFilterTest extends TestCase
             ->assertDontSee('آپارتمان نیاوران');
     }
 
+    public function test_search_q_includes_area_name(): void
+    {
+        $this->actingAs($this->manager)
+            ->get('/properties?q='.urlencode('ونک'))
+            ->assertOk()
+            ->assertSee('اجارهٔ ونک')
+            ->assertDontSee('آپارتمان نیاوران')
+            ->assertDontSee('مغازهٔ تجریش');
+    }
+
     public function test_filter_by_price_range_uses_sale_and_deposit(): void
     {
         $this->actingAs($this->manager)
