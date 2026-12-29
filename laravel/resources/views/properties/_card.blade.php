@@ -73,10 +73,25 @@
     </div>
 
     <footer class="property-card__footer">
-        <span class="property-card__more">
-            جزئیات
-            <x-icon name="chevron-left" :size="16" />
-        </span>
-        <x-status-badge :status="$property->status" />
+        @if ($isArchived)
+            @can('restore', $property)
+                <form method="POST" action="{{ route('properties.restore', $property) }}" data-confirm="این ملک به فهرست فعال بازگردانده شود؟">
+                    @csrf
+                    @method('PATCH')
+                    <button class="btn btn--secondary btn--block" type="submit">
+                        <x-icon name="rotate" :size="16" />
+                        بازگردانی
+                    </button>
+                </form>
+            @else
+                <span class="btn btn--secondary btn--block is-disabled" aria-disabled="true">بازگردانی</span>
+            @endcan
+        @else
+            <span class="property-card__more">
+                جزئیات
+                <x-icon name="chevron-left" :size="16" />
+            </span>
+            <x-status-badge :status="$property->status" />
+        @endif
     </footer>
 </article>
