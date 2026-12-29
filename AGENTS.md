@@ -43,6 +43,12 @@
 - گزینه‌های دستورهای artisan باید مستند باشند؛ در صورت تردید `php artisan help <command>` را اجرا کنید.
 - تصمیم‌های معماری در `02_ARCHITECTURE/DECISIONS.md` ثبت شوند؛ `08_LOGS/DECISIONS_LOG.md` برای نمایه کوتاه تصمیم‌هاست.
 
+## تسک‌های Todoist
+- همهٔ تسک‌های فعال پروژهٔ فایلیار در Todoist فقط در پروژهٔ `Failyar.ir` (projectId: `6jGphx4XQMp428C3`) نگهداری می‌شوند؛ سکشن قدیمی `Failyar.ir` در Inbox حذف و تسک‌هایش به همین پروژه منتقل شده‌اند.
+- برای دیدن یا انتخاب تسک‌ها همیشه `find-tasks` را با فیلتر `projectId: "6jGphx4XQMp428C3"` صدا بزن و در صورت وجود `next_cursor` صفحه‌بندی را کامل کن. بدون فیلتر پروژه، تسک‌های Inbox و پروژه‌های دیگر هم برمی‌گردند و نباید پیشنهاد شوند.
+- پیشنهاد تسک یا انتخاب تسک برای انجام باید فقط از تسک‌های همین پروژه باشد، نه Inbox یا سایر پروژه‌ها.
+- نام ابزار MCP درست `find-tasks` (با خط تیره) است: `mcp` با `action: "call"`، `server: "todoist"` و `tool: "find-tasks"`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
