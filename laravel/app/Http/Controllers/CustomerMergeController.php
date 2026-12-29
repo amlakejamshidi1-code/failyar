@@ -8,6 +8,7 @@ use App\Models\Demand;
 use App\Models\FollowUp;
 use App\Models\Property;
 use App\Models\User;
+use App\Support\Digits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -127,12 +128,12 @@ class CustomerMergeController extends Controller
     private function successMessage(string $dropName, string $keepName, array $counts): string
     {
         return sprintf(
-            'مشتری «%s» در «%s» ادغام شد؛ %d ملک، %d تقاضا و %d پیگیری منتقل شد.',
+            'مشتری «%s» در «%s» ادغام شد؛ %s ملک، %s تقاضا و %s پیگیری منتقل شد.',
             $dropName,
             $keepName,
-            $counts['properties'],
-            $counts['demands'],
-            $counts['follow_ups'],
+            Digits::toPersian($counts['properties']),
+            Digits::toPersian($counts['demands']),
+            Digits::toPersian($counts['follow_ups']),
         );
     }
 
