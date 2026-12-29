@@ -62,7 +62,7 @@
 
             <label class="checkbox">
                 <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
-                <span>نمایش مشتریان آرشیوشده</span>
+                <span>شامل آرشیوها</span>
             </label>
 
             @php

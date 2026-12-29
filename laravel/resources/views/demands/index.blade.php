@@ -74,7 +74,7 @@
 
             <label class="checkbox">
                 <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
-                <span>نمایش تقاضاهای آرشیوشده</span>
+                <span>نمایش تقاضاهای شامل آرشیوها</span>
             </label>
 
             @php

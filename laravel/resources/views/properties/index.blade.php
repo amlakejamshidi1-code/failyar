@@ -107,7 +107,7 @@
 
                     <label class="checkbox">
                         <input type="checkbox" name="archived" value="1" @checked($filters->showArchived)>
-                        <span>نمایش فایل‌های آرشیوشده</span>
+                        <span>شامل آرشیوها</span>
                     </label>
 
                     @if ($amenityFilterGroups->isNotEmpty())
