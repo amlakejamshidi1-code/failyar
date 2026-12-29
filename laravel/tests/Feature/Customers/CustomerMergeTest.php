@@ -369,7 +369,7 @@ class CustomerMergeTest extends TestCase
 
         $this->actingAs($manager)
             ->post(route('customers.merge.store', $keep), $this->payload($drop, ['name_source' => 'other']))
-            ->assertSessionHas('status', 'مشتری «نام بازنده» در «نام ماندگار» ادغام شد؛ 1 ملک، 1 تقاضا و 0 پیگیری منتقل شد.');
+            ->assertSessionHas('status', 'مشتری «نام بازنده» در «نام ماندگار» ادغام شد؛ ۱ ملک، ۱ تقاضا و ۰ پیگیری منتقل شد.');
     }
 
     public function test_second_submission_after_merge_does_not_move_relations_twice(): void
