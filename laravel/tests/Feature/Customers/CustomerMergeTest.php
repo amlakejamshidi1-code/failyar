@@ -131,7 +131,7 @@ class CustomerMergeTest extends TestCase
 
         $this->actingAs($manager)
             ->post(route('customers.merge.store', $keep), $this->payload($drop))
-            ->assertRedirect(route('customers.show', $keep))
+            ->assertRedirect(route('customers.index'))
             ->assertSessionHas('status');
 
         $this->assertSame($keep->id, $property->fresh()->owner_customer_id);
@@ -231,7 +231,7 @@ class CustomerMergeTest extends TestCase
         $this->actingAs($manager)->post(
             route('customers.merge.store', $current),
             $this->payload($other, ['survivor' => 'other', 'name_source' => 'other']),
-        )->assertRedirect(route('customers.show', $other));
+        )->assertRedirect(route('customers.index'));
 
         $this->assertSame($other->id, $demand->fresh()->customer_id);
         $this->assertSame('09120000012', $other->fresh()->phone);
@@ -394,7 +394,7 @@ class CustomerMergeTest extends TestCase
 
         $this->actingAs($manager)
             ->post(route('customers.merge.store', $keep), $this->payload($drop))
-            ->assertRedirect(route('customers.show', $keep));
+            ->assertRedirect(route('customers.index'));
 
         // ارسال تکراری همان فرم نباید دوباره انتقال یا دوبارهٔ شمارش انجام دهد.
         $this->actingAs($manager)
@@ -418,7 +418,7 @@ class CustomerMergeTest extends TestCase
 
         $this->actingAs($agent)
             ->post(route('customers.merge.store', $keep), $this->payload($drop))
-            ->assertRedirect(route('customers.show', $keep));
+            ->assertRedirect(route('customers.index'));
 
         $this->assertNotNull($drop->fresh()->deleted_at);
         $this->assertSame($keep->id, $drop->fresh()->merged_into_id);
@@ -570,7 +570,7 @@ class CustomerMergeTest extends TestCase
 
         $this->actingAs($manager)
             ->post(route('customers.merge.store', $keep), $this->payload($drop))
-            ->assertRedirect(route('customers.show', $keep));
+            ->assertRedirect(route('customers.index'));
 
         $amenities = $keep->fresh()->amenities()->pluck('amenities.id')->sort()->values()->all();
         $tags = $keep->fresh()->tags()->pluck('tags.id')->sort()->values()->all();

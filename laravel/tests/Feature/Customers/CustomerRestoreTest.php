@@ -199,7 +199,7 @@ class CustomerRestoreTest extends TestCase
                 'assigned_user_id' => 'keep',
                 'confirm' => '1',
             ])
-            ->assertRedirect(route('customers.show', $keep));
+            ->assertRedirect(route('customers.index'));
 
         $this->assertSoftDeleted('customers', ['id' => $drop->id]);
 

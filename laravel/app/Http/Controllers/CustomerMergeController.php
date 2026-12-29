@@ -118,7 +118,7 @@ class CustomerMergeController extends Controller
         });
 
         return redirect()
-            ->route('customers.show', $keep)
+            ->route('customers.index')
             ->with('status', $this->successMessage($dropNameBefore, $keepNameBefore, $counts));
     }
 
