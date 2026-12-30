@@ -2,9 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Amenity;
 use App\Models\Agency;
 use App\Models\User;
-use App\Support\PhoneNumber;
+use App\Support\AmenityGroups;
+use App\Support\SortOrder;
+use App\Models\Tag;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -93,6 +96,36 @@ class CreateAgency extends Command
             $user->agency()->associate($agency);
             $user->save();
 
+            // Create default amenities for the new agency
+            foreach (AmenityGroups::keys() as $group) {
+                Amenity::create([
+                    'name' => AmenityGroups::label($group),
+                    'group' => $group,
+                    'agency_id' => $agency->id,
+                    'sort_order' => 0,
+                    'is_active' => true,
+                ]);
+            }
+
+            // Create default tags for the new agency
+            // Based on common real estate tags
+            $defaultTags = [
+                ['name' => 'فوری', 'slug' => 'fori'],
+                ['name' => 'ویژه', 'slug' => 'khasi'],
+                ['name' => 'در حال مذاکره', 'slug' => 'mokhare'],
+                ['name' => 'اجاره', 'slug' => 'ejareh'],
+                ['name' => 'رهن', 'slug' => 'rahn'],
+            ];
+            foreach ($defaultTags as $tagData) {
+                Tag::create([
+                    'name' => $tagData['name'],
+                    'slug' => $tagData['slug'],
+                    'agency_id' => $agency->id,
+                    'sort_order' => 0,
+                    'is_active' => true,
+                ]);
+            }
+
             return [$agency, $user];
         });
 
@@ -101,6 +134,7 @@ class CreateAgency extends Command
         $this->info('آژانس ساخته شد: '.$agency->name.' (شناسه '.$agency->id.')');
         $this->info('مدیر آژانس ساخته شد: '.$user->name.' (شناسه '.$user->id.'، موبایل '.$user->phone.')');
         $this->comment('ورود با همین شماره موبایل و رمز عبور انجام می‌شود.');
+        $this->comment('امکانات و برچسب‌های پیش‌فرض برای آژانس ساخته شدند.');
 
         return self::SUCCESS;
     }
