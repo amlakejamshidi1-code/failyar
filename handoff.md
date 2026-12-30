@@ -96,7 +96,11 @@
 6. **رابط `readAll` در پنل** — دکمهٔ «خواندن همه» با POST/JSON کار می‌کند؛ اطمینان از CSRF در همهٔ حالت‌ها (meta csrf-token موجود) در مرورگر واقعی تأیید نشد.
 7. **پوشش نمونه‌های `read_at` تنوع زمانی** — `travel(2)->minutes()` در تست idempotent استفاده می‌شود؛ هر تغییر `now()` باید همین را بازبینی کند.
 8. **جدا کردن `toPersianDigits`/کد بازنشانی** — توابع غیرفعال حذف شده‌اند؛ `public/js/app-shell.js` پس از پاک‌سازی بدون `console.log` است (نیازمند بررسی در مرورگر واقعی).
-9. **Todoist** — تسک 1-مرکز-اعلان (`6jGM3HhCcRpM4X5x` و زیرتسک) باید با `find-tasks`/`update` در Todoist به Done برود؛ ابزار MCP در این محیط به `filter` معتبر دسترسی نداشت (HTTP 400 `INVALID_SEARCH_QUERY`)؛ به دستیار/کاربر داده شد.
+9. **Todoist — انجام شد (۲۰۲۶-۱۲-۳۰، 09:22Z):** سه تسک با `complete-tasks` تیک خوردند و با `find-completed-tasks` تأیید شدند (`checked: true`):
+   - `6jGM3HhCcRpM4X5x` — ۱. مرکز اعلان درون‌برنامه‌ای
+   - `6jGM3Pj2cq3c8PHx` — ۴. نهایی‌کردن سطح دسترسی مدیر/مشاور
+   - `6jGM3cr4RFHx3FHQ` — ۶. `package-lock.json` (تصمیم: commit در `acd6e0e`)
+   نکتهٔ ابزار: نام درست ابزارها با خط تیره است (`find-tasks`, `complete-tasks`, `find-completed-tasks`)؛ خطای قبلی `INVALID_SEARCH_QUERY` از نام‌گذاری با زیرخط بود.
 
 ---
 
@@ -107,6 +111,8 @@ php artisan test --filter=NotificationCenterTest   # 18 passed
 php artisan test                                    # 648 passed / 2501
 ./vendor/bin/pint --test app/Models/Notification.php app/Http/Controllers/NotificationController.php app/Support/NotificationGenerator.php database/factories/NotificationFactory.php database/migrations/2026_12_30_000000_create_notifications_table.php tests/Feature/NotificationCenterTest.php
 ```
+
+> آخرین اجرا: ۲۰۲۶-۱۲-۳۰ 09:16Z — `648 passed (2501 assertions)`، exit 0؛ `NotificationCenterTest` ۱۸/۱۸ پاس. گراف دانش هم با `graphify update .` تازه شد و `graphify def Notification` حالا مدل را پیدا می‌کند.
 
 ## 📦 فایل‌های تغییر/جدید (خلاصه)
 **جدید:** `app/Models/Notification.php`، `app/Http/Controllers/NotificationController.php`، `app/Support/NotificationGenerator.php`، `database/factories/NotificationFactory.php`، `database/migrations/2026_12_30_000000_create_notifications_table.php`، `resources/views/notifications/index.blade.php`، `tests/Feature/NotificationCenterTest.php`.
