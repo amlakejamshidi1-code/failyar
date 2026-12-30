@@ -56,6 +56,57 @@ class DemandRestoreTest extends TestCase
             ->assertSee('آرشیوشده');
     }
 
+    public function test_archived_count_is_shown_next_to_the_archived_filter(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+        $customer = Customer::factory()->forAgency($agency->id)->buyer()->create();
+        $first = $this->makeDemand($agency->id, $customer->id, $manager->id);
+        $second = $this->makeDemand($agency->id, $customer->id, $manager->id);
+        $first->delete();
+        $second->delete();
+
+        $this->actingAs($manager)
+            ->get(route('demands.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 2)
+            ->assertSee('شامل آرشیوها')
+            ->assertSee('(۲)');
+    }
+
+    public function test_archived_count_is_agency_and_visibility_scoped(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+        $agent = $this->createUser($agency, ['role' => User::ROLE_AGENT, 'access_scope' => User::ACCESS_OWN]);
+        $otherAgency = $this->createAgency();
+        $otherManager = $this->createUser($otherAgency, ['role' => User::ROLE_MANAGER]);
+        $customer = Customer::factory()->forAgency($agency->id)->buyer()->create();
+        $otherCustomer = Customer::factory()->forAgency($otherAgency->id)->buyer()->create();
+
+        $otherAgentDemand = $this->makeDemand($agency->id, $customer->id, $otherManager->id);
+        $otherAgentDemand->assigned_user_id = User::factory()->create([
+            'agency_id' => $agency->id,
+            'role' => User::ROLE_AGENT,
+            'status' => User::STATUS_ACTIVE,
+        ])->id;
+        $otherAgentDemand->save();
+        $otherAgentDemand->delete();
+
+        $this->makeDemand($otherAgency->id, $otherCustomer->id, $otherManager->id)->delete();
+
+        $this->actingAs($manager)
+            ->get(route('demands.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 1);
+
+        $this->actingAs($agent)
+            ->get(route('demands.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 0)
+            ->assertSee('(۰)');
+    }
+
     public function test_agent_owner_can_restore_own_demand(): void
     {
         $agency = $this->createAgency();

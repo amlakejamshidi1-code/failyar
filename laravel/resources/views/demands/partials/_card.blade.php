@@ -175,7 +175,7 @@
                 @endcan
 
                 @can('delete', $demand)
-                    <form method="POST" action="{{ route('demands.destroy', $demand) }}" data-confirm="این تقاضا به آرشیو منتقل شود؟ بعداً از فیلتر «نمایش تقاضاهای آرشیوشده» قابل بازگردانی است.">
+                    <form method="POST" action="{{ route('demands.destroy', $demand) }}" data-confirm="این تقاضا به آرشیو منتقل شود؟ بعداً از فیلتر «شامل آرشیوها» قابل بازگردانی است.">
                         @csrf
                         @method('DELETE')
                         <button class="demand-card__action demand-card__action--danger" type="submit">حذف</button>

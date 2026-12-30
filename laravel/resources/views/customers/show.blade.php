@@ -23,7 +23,7 @@
             @endcan
 
             @can('delete', $customer)
-                <form method="POST" action="{{ route('customers.destroy', $customer) }}" data-confirm="این مشتری به آرشیو منتقل شود؟ بعداً از فیلتر «نمایش مشتریان آرشیوشده» در فهرست مشتریان قابل بازگردانی است.">
+                <form method="POST" action="{{ route('customers.destroy', $customer) }}" data-confirm="این مشتری به آرشیو منتقل شود؟ بعداً از فیلتر «شامل آرشیوها» در فهرست مشتریان قابل بازگردانی است.">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn--danger btn--sm" type="submit">

@@ -152,6 +152,22 @@ class PropertyFilterTest extends TestCase
             ->assertSee('پاک کردن فیلترها');
     }
 
+    public function test_search_accepts_persian_area_terms_like_saadat_and_returns_200(): void
+    {
+        $this->actingAs($this->manager)
+            ->get('/properties?q='.urlencode('سعادت'))
+            ->assertOk()
+            ->assertDontSee('آپارتمان نیاوران');
+    }
+
+    public function test_search_accepts_persian_area_terms_like_adat_and_returns_200(): void
+    {
+        $this->actingAs($this->manager)
+            ->get('/properties?q='.urlencode('عادت'))
+            ->assertOk()
+            ->assertDontSee('آپارتمان نیاوران');
+    }
+
     public function test_empty_agency_state_is_explicit(): void
     {
         $emptyManager = $this->createUser($this->createAgency(), ['role' => User::ROLE_MANAGER]);

@@ -50,9 +50,14 @@ class DemandController extends Controller
 
         $demands = $query->latest()->paginate(20)->withQueryString();
 
+        $archivedCount = Demand::onlyTrashed()
+            ->visibleTo($user)
+            ->count();
+
         return view('demands.index', [
             'demands' => $demands,
             'filters' => $filters,
+            'archivedCount' => $archivedCount,
             'sections' => PropertyOptions::listingSections(),
             'statuses' => DemandOptions::statuses(),
             'activeCount' => $activeCount,

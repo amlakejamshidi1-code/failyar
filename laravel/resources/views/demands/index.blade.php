@@ -74,7 +74,8 @@
 
             <label class="checkbox">
                 <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
-                <span>نمایش تقاضاهای شامل آرشیوها</span>
+                <span>شامل آرشیوها</span>
+                <span class="checkbox__count">({{ \App\Support\Digits::toPersian($archivedCount) }})</span>
             </label>
 
             @php
