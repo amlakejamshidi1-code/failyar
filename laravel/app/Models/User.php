@@ -76,6 +76,22 @@ class User extends Authenticatable
     }
 
     /**
+     * برچسب فارسی دامنهٔ دسترسی برای نمایش در فهرست کاربران.
+     *
+     * مدیر آژانس همیشه سراسری است، حتی اگر مقدار ستون چیز دیگری باشد.
+     */
+    public function accessScopeLabel(): string
+    {
+        if ($this->isManager()) {
+            return 'دسترسی سراسری آژانس';
+        }
+
+        return $this->access_scope === self::ACCESS_AGENCY
+            ? 'فراگیر آژانس'
+            : 'فقط رکوردهای خود';
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

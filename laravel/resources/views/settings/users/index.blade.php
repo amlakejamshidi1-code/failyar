@@ -54,7 +54,7 @@
                         @endif
 
                         <span class="badge badge--outline">
-                            {{ $user->hasAgencyWideAccess() ? 'همهٔ آژانس' : 'فقط خودش' }}
+                            {{ $user->accessScopeLabel() }}
                         </span>
 
                         @unless ($user->isActive())

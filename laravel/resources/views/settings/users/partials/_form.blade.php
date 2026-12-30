@@ -1,7 +1,7 @@
 @php
     $isEdit = isset($user);
     $selectedRole = old('role', $user->role ?? 'agent');
-    $selectedScope = old('access_scope', $user->access_scope ?? 'own');
+    $selectedScope = old('access_scope', ($isEdit && $user->isManager()) ? 'agency' : ($user->access_scope ?? 'own'));
     $selectedStatus = old('status', $user->status ?? 'active');
     $isSelf = $isEdit && $user->id === auth()->id();
 @endphp
@@ -90,12 +90,18 @@
             class="form-input form-select @error('access_scope') is-invalid @enderror"
             id="access_scope"
             name="access_scope"
+            @disabled($isSelf)
         >
             @foreach ($scopes as $value => $label)
                 <option value="{{ $value }}" @selected($selectedScope === $value)>{{ $label }}</option>
             @endforeach
         </select>
-        <p class="form-hint">مدیر آژانس همیشه به همهٔ رکوردهای آژانس دسترسی دارد.</p>
+        @if ($isSelf)
+            <input type="hidden" name="access_scope" value="{{ $selectedScope }}">
+            <p class="form-hint">دامنهٔ دسترسی خودتان را نمی‌توانید تغییر دهید.</p>
+        @else
+            <p class="form-hint">مدیر آژانس همیشه به همهٔ رکوردهای آژانس دسترسی دارد.</p>
+        @endif
         @error('access_scope')
             <p class="form-error">{{ $message }}</p>
         @enderror

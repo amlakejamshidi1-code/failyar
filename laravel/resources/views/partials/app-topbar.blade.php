@@ -1,6 +1,9 @@
 @php
     $topbarUser = auth()->user();
     $topbarInitial = $topbarUser ? mb_substr($topbarUser->name, 0, 1) : 'م';
+    $unreadCount = $topbarUser
+        ? \App\Models\Notification::query()->where('user_id', $topbarUser->id)->unread()->count()
+        : 0;
 @endphp
 
 <header class="app-topbar">
@@ -27,15 +30,54 @@
             >
         </label>
 
-        <button
-            class="icon-btn"
-            type="button"
-            disabled
-            title="اعلان‌ها پس از فعال‌شدن در دسترس می‌شوند"
-            aria-label="اعلان‌ها (به‌زودی)"
+        <div
+            class="notification-bell"
+            data-notification-bell
+            data-notifications-url="{{ route('notifications.latest') }}"
+            data-notification-read-url="{{ url('/notifications/__ID__/read') }}"
+            data-notification-read-all-url="{{ route('notifications.read-all') }}"
         >
-            <x-icon name="bell" />
-        </button>
+            <button
+                class="icon-btn notification-bell__trigger"
+                type="button"
+                data-notification-toggle
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="notification-panel"
+                aria-label="{{ $unreadCount > 0 ? 'اعلان‌ها، ' . $unreadCount . ' ناخوانده' : 'اعلان‌ها' }}"
+            >
+                <x-icon name="bell" />
+                <span
+                    class="notification-bell__badge"
+                    data-notification-badge
+                    @if ($unreadCount === 0) hidden @endif
+                >{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+            </button>
+
+            <div
+                class="notification-panel"
+                id="notification-panel"
+                role="menu"
+                aria-label="اعلان‌ها"
+                data-notification-panel
+                hidden
+            >
+                <div class="notification-panel__head">
+                    <span class="notification-panel__title">اعلان‌ها</span>
+                    <button
+                        class="notification-panel__action"
+                        type="button"
+                        data-notification-read-all
+                    >خواندن همه</button>
+                </div>
+
+                <div class="notification-panel__list" data-notification-list>
+                    <p class="notification-panel__empty">در حال بارگذاری…</p>
+                </div>
+
+                <a class="notification-panel__footer" href="{{ route('notifications.index') }}">همهٔ اعلان‌ها</a>
+            </div>
+        </div>
 
         <button
             class="icon-btn"

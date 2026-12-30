@@ -204,4 +204,234 @@
 
     syncDrawerAccessibility();
     refreshToggleState();
+
+    /* ==========================================================================
+     * زنگ اعلان‌های سرصفحه
+     *
+     * فهرست تازه از `/notifications/latest` خوانده می‌شود؛ نشان ناخوانده
+     * از همان پاسخ به‌روز می‌شود. اگر درخواست شکست بخورد، همان شمارش
+     * سرور در HTML می‌ماند و چیزی خراب نمی‌شود.
+     * ========================================================================== */
+    var bell = document.querySelector('[data-notification-bell]');
+    var bellToggle = document.querySelector('[data-notification-toggle]');
+    var bellPanel = document.querySelector('[data-notification-panel]');
+    var bellBadge = document.querySelector('[data-notification-badge]');
+    var bellList = document.querySelector('[data-notification-list]');
+    var bellReadAll = document.querySelector('[data-notification-read-all]');
+    var latestUrl = bell ? bell.getAttribute('data-notifications-url') : null;
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+    function setBadge(count) {
+        if (!bellBadge) {
+            return;
+        }
+
+        if (count > 0) {
+            bellBadge.textContent = count > 99 ? '99+' : String(count);
+            bellBadge.hidden = false;
+        } else {
+            bellBadge.textContent = '';
+            bellBadge.hidden = true;
+        }
+
+        if (bellToggle) {
+            bellToggle.setAttribute('aria-label', count > 0 ? 'اعلان‌ها، ' + count + ' ناخوانده' : 'اعلان‌ها');
+        }
+    }
+
+    function renderNotificationItem(item) {
+        var row = document.createElement('div');
+        row.className = 'notification-entry' + (item.unread ? ' notification-entry--unread' : '');
+
+        var title = document.createElement('p');
+        title.className = 'notification-entry__title';
+        title.textContent = item.title;
+        row.appendChild(title);
+
+        var body = document.createElement('p');
+        body.className = 'notification-entry__text';
+        body.textContent = item.body;
+        row.appendChild(body);
+
+        var meta = document.createElement('div');
+        meta.className = 'notification-entry__meta';
+
+        var type = document.createElement('span');
+        type.className = 'notification-entry__type';
+        type.textContent = item.type_label;
+        meta.appendChild(type);
+
+        if (item.link) {
+            var link = document.createElement('a');
+            link.className = 'notification-entry__link';
+            link.href = item.link;
+            link.textContent = 'مشاهده';
+            meta.appendChild(link);
+        }
+
+        var readButton = document.createElement('button');
+        readButton.type = 'button';
+        readButton.className = 'notification-entry__action';
+        readButton.textContent = item.unread ? 'خوانده شد' : 'خوانده‌شده';
+        readButton.disabled = !item.unread;
+        readButton.addEventListener('click', function () {
+            markRead(item.id, function () {
+                row.classList.remove('notification-entry--unread');
+                readButton.textContent = 'خوانده‌شده';
+                readButton.disabled = true;
+                refreshBell();
+            });
+        });
+        meta.appendChild(readButton);
+
+        row.appendChild(meta);
+        return row;
+    }
+
+    function renderList(items) {
+        if (!bellList) {
+            return;
+        }
+
+        bellList.textContent = '';
+
+        if (!items || items.length === 0) {
+            var empty = document.createElement('p');
+            empty.className = 'notification-panel__empty';
+            empty.textContent = 'اعلانی ندارید.';
+            bellList.appendChild(empty);
+            return;
+        }
+
+        items.forEach(function (item) {
+            bellList.appendChild(renderNotificationItem(item));
+        });
+    }
+
+    function refreshBell() {
+        if (!latestUrl) {
+            return;
+        }
+
+        window.fetch(latestUrl, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('notification fetch failed');
+                }
+                return response.json();
+            })
+            .then(function (payload) {
+                setBadge(payload.unread_count || 0);
+                renderList(payload.items || []);
+            })
+            .catch(function () {
+                /* شمارش سرور در HTML باقی می‌ماند؛ خطا به کاربر نشان داده نمی‌شود. */
+            });
+    }
+
+    function markRead(id, done) {
+        if (!bell || !csrfToken) {
+            return;
+        }
+
+        window.fetch(bell.getAttribute('data-notification-read-url').replace('__ID__', String(id)), {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: JSON.stringify({}),
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('notification read failed');
+                }
+                if (done) {
+                    done();
+                }
+            })
+            .catch(function () {
+                /* شکست شبکه وضعیت خوانده‌نشده را تغییر نمی‌دهد. */
+            });
+    }
+
+    function openBell() {
+        if (!bellPanel || !bellToggle) {
+            return;
+        }
+
+        bellPanel.hidden = false;
+        bellToggle.setAttribute('aria-expanded', 'true');
+        refreshBell();
+    }
+
+    function closeBell() {
+        if (!bellPanel || !bellToggle) {
+            return;
+        }
+
+        bellPanel.hidden = true;
+        bellToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    if (bell && bellToggle && bellPanel) {
+        bellToggle.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (bellPanel.hidden) {
+                openBell();
+            } else {
+                closeBell();
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (bellPanel.hidden) {
+                return;
+            }
+            if (!bell.contains(event.target)) {
+                closeBell();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !bellPanel.hidden) {
+                closeBell();
+                bellToggle.focus();
+            }
+        });
+
+        if (bellReadAll) {
+            bellReadAll.addEventListener('click', function () {
+                var readAllUrl = bell.getAttribute('data-notification-read-all-url');
+                if (!readAllUrl || !csrfToken) {
+                    return;
+                }
+
+                window.fetch(readAllUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('notification read-all failed');
+                        }
+                        setBadge(0);
+                        refreshBell();
+                    })
+                    .catch(function () {
+                        /* وضعیت ناخوانده دست‌نخورده می‌ماند. */
+                    });
+            });
+        }
+    }
 })();

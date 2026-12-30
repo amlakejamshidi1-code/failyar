@@ -11,6 +11,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\PropertyImageProcessor;
 use App\Support\AmenityTagOptions;
+use App\Support\NotificationGenerator;
 use App\Support\PropertyCode;
 use App\Support\PropertyFilters;
 use App\Support\PropertyImagePaths;
@@ -88,6 +89,10 @@ class PropertyController extends Controller
 
             return $property;
         });
+
+        // اعلان درون‌برنامه‌ای برای تقاضاهای سازگار؛ پس از commit تا
+        // خطای اعلان، ثبت ملک را برنگرداند.
+        NotificationGenerator::propertyMatched($property);
 
         return redirect()
             ->route('properties.show', $property)

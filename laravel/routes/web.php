@@ -14,6 +14,7 @@ use App\Http\Controllers\DemandMatchingController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MatchingOverviewController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PropertyArchiveController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyImageController;
@@ -64,6 +65,17 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'account.active'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // مرکز اعلان درون‌برنامه‌ای (TASK-023). هر پاسخ فقط اعلان‌های
+    // کاربر جاری را برمی‌گرداند؛ اعلان آژانس دیگر ۴۰۴ می‌شود.
+    Route::prefix('notifications')->name('notifications.')->group(function (): void {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::get('/latest', [NotificationController::class, 'latest'])->name('latest');
+        Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
+        Route::patch('/{notification}/read', [NotificationController::class, 'read'])
+            ->whereNumber('notification')
+            ->name('read');
+    });
 
     // آپلود موقت تصاویر پیش از ذخیرهٔ فرم ملک.
     Route::post('/properties/images/pending', [PropertyImagePendingController::class, 'store'])

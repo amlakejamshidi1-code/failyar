@@ -52,6 +52,7 @@ final class Navigation
             self::item('demands', 'درخواست‌ها', 'list', route: 'demands.index', activePattern: 'demands.*'),
             self::item('calendar', 'تقویم و پیگیری', 'calendar', route: 'calendar.index', activePattern: 'calendar.*'),
             self::item('matching', 'تطبیق', 'matching', route: 'matching.index', activePattern: 'matching.*'),
+            self::item('notifications', 'اعلان‌ها', 'bell', route: 'notifications.index', activePattern: 'notifications.*'),
         ];
     }
 

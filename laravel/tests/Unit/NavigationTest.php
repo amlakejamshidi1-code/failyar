@@ -16,11 +16,11 @@ class NavigationTest extends TestCase
         ));
 
         $this->assertSame(
-            ['dashboard', 'properties', 'customers', 'demands', 'calendar', 'matching'],
+            ['dashboard', 'properties', 'customers', 'demands', 'calendar', 'matching', 'notifications'],
             array_column($enabled, 'key')
         );
         $this->assertSame(
-            ['dashboard', 'properties.index', 'customers.index', 'demands.index', 'calendar.index', 'matching.index'],
+            ['dashboard', 'properties.index', 'customers.index', 'demands.index', 'calendar.index', 'matching.index', 'notifications.index'],
             array_column($enabled, 'route')
         );
     }
@@ -59,6 +59,7 @@ class NavigationTest extends TestCase
             'درخواست‌ها',
             'تقویم و پیگیری',
             'تطبیق',
+            'اعلان‌ها',
             'تغییر رمز عبور',
             'تنظیمات',
         ], $labels);

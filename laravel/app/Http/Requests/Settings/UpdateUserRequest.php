@@ -84,10 +84,16 @@ class UpdateUserRequest extends FormRequest
             $role = (string) $this->input('role');
             $status = (string) $this->input('status');
 
-            // قفل خود: مدیر نمی‌تواند نقش خودش را عوض کند یا خودش را غیرفعال کند.
+            // قفل خود: مدیر نمی‌تواند نقش خودش را عوض کند، دامنهٔ دسترسی‌اش را تغییر دهد یا خودش را غیرفعال کند.
             if ($actor->id === $target->id) {
                 if ($role !== User::ROLE_MANAGER) {
                     $validator->errors()->add('role', 'نقش خودتان را نمی‌توانید تغییر دهید.');
+                }
+
+                $requestedScope = $this->input('access_scope');
+
+                if ($requestedScope !== null && (string) $requestedScope !== User::ACCESS_AGENCY) {
+                    $validator->errors()->add('access_scope', 'دامنهٔ دسترسی خودتان را نمی‌توانید تغییر دهید.');
                 }
 
                 if ($status !== User::STATUS_ACTIVE) {
