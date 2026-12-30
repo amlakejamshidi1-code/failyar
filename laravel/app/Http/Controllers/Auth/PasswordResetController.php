@@ -15,6 +15,7 @@ use App\Support\UserSessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -40,6 +41,12 @@ class PasswordResetController extends Controller
     /** پیام وقتی نشست بازیابی وجود ندارد یا منقضی‌شده است. */
     public const NOT_VERIFIED_MESSAGE = 'برای تغییر رمز، اول کد پیامکی را تأیید کنید.';
 
+    /**
+     * تأخیر ساختگی (میلی‌ثانیه) برای شمارهٔ ناموجود؛ هم‌اندازه با تأخیر شبکهٔ
+     * مسیر ارسال واقعی تا زمان پاسخ برای شمارهٔ موجود و ناموجود یکسان باشد.
+     */
+    public const DUMMY_SEND_DELAY_MS = 200;
+
     public function __construct(private readonly OtpService $otp) {}
 
     public function showRequestForm(Request $request): View
@@ -64,6 +71,11 @@ class PasswordResetController extends Controller
 
         try {
             $this->otp->assertEnabledOrFail();
+            if ($user === null) {
+                // شمارهٔ ناموجود: ارسال واقعی انجام نمی‌شود، اما زمان پاسخ باید
+                // با شمارهٔ موجود یکی باشد (بستن کانال زمان پاسخ، یافتهٔ F2).
+                Sleep::for(self::DUMMY_SEND_DELAY_MS)->milliseconds();
+            }
             $this->otp->send(
                 phone: $phone,
                 purpose: OtpCode::PURPOSE_PASSWORD_RESET,

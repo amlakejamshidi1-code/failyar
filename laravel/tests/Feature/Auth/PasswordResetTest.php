@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Models\Agency;
 use App\Models\OtpCode;
 use App\Models\User;
@@ -9,6 +10,7 @@ use App\Sms\FakeSender;
 use App\Sms\OtpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
@@ -110,6 +112,34 @@ class PasswordResetTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(0, $this->sender->count());
+    }
+
+    public function test_unknown_number_waits_the_delivery_delay_to_hide_its_existence(): void
+    {
+        // یافتهٔ F2: برای شمارهٔ ناموجود ارسال واقعی انجام نمی‌شود، پس بدون
+        // تأخیر ساختگی زمان پاسخ کوتاه‌تر بود و فهرست کاربران لو می‌رفت.
+        Sleep::fake();
+
+        $this->requestCode('09120000000')
+            ->assertRedirect('/forgot-password')
+            ->assertSessionHasNoErrors();
+
+        Sleep::assertSequence([
+            Sleep::for(PasswordResetController::DUMMY_SEND_DELAY_MS)->milliseconds(),
+        ]);
+    }
+
+    public function test_existing_number_does_not_take_the_synthetic_delay(): void
+    {
+        // مسیر شمارهٔ موجود خودش از مسیر ارسال می‌رود؛ نباید تأخیر ساختگی هم بخورد.
+        Sleep::fake();
+
+        $user = $this->createUser($this->createAgency());
+
+        $this->requestCode($user->phone)->assertSessionHasNoErrors();
+
+        Sleep::assertNeverSlept();
+        $this->assertSame(1, $this->sender->count());
     }
 
     public function test_inactive_user_gets_no_code_and_the_same_message(): void

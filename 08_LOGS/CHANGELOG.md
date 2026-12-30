@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-30 - بستن کانال زمان پاسخ ارسال کد بازیابی رمز (یافتهٔ F2)
+- **شناسه وظیفه یا خطا:** یافتهٔ F2 بازبینی TASK-016 (تسک Todoist «بستن کانال زمانی بازیابی رمز»)
+- **نوع تغییر:** اصلاح امنیتی کد + آزمون + مستندات (بدون migration، بدون پکیج، بدون تغییر `.env`)
+- **خلاصه:** در `PasswordResetController::sendCode` برای شمارهٔ ناموجود، پیش از `OtpService::send` تأخیر ساختگی ثابت `Sleep::for(DUMMY_SEND_DELAY_MS)->milliseconds()` با `DUMMY_SEND_DELAY_MS = 200` اعمال می‌شود تا زمان پاسخ با شمارهٔ موجود یکی باشد. `deliver: $user !== null` دست‌نخورده ماند، پس پیامک واقعی به شمارهٔ ناموجود نمی‌رود.
+- **فایل‌های تغییرکرده:** `laravel/app/Http/Controllers/Auth/PasswordResetController.php`، `laravel/tests/Feature/Auth/PasswordResetTest.php`، `02_ARCHITECTURE/DECISIONS.md` (تصمیم ۶۱)، `08_LOGS/DECISIONS_LOG.md`، `07_TASKS/BACKLOG.md`، همین فایل
+- **آزمون یا شواهد:** `php artisan test --filter=PasswordResetTest` → ۳۱ پاس (۱۶۰ assert، دو آزمون تازه با `Sleep::fake()`: تأخیر ساختگی برای ناموجود، بدون تأخیر برای موجود)؛ `php artisan test` → ۶۱۷ پاس / ۲ خطای از پیش موجود `SessionLifetimeTest` (لوکال `SESSION_LIFETIME=120`، پایه)؛ `./vendor/bin/pint --test` روی دو فایل → PASS.
+- **وضعیت:** انجام‌شده (آمادهٔ استقرار همراه بستهٔ بعدی؛ با `SMS_OTP_ENABLED=false` روی سرور مسیر فعال نیست).
+
 ### 2026-12-27 - بررسی فقط‌خواندنی cPanel برای ERR-2026-004 (۴۰۳ در Access Log؛ بدون ابزار WAF در حساب)
 - **شناسه وظیفه یا خطا:** ERR-2026-004 و ERR-2026-006 (`08_LOGS/ERRORS.md`) — ادامهٔ بازآزمایی
 - **نوع تغییر:** مستندات / لاگ خطا؛ بررسی فقط‌خواندنی cPanel از نشست باز کاربر (بدون تغییر تنظیمات، کد، migration، پکیج یا `07_TASKS/STATE.yaml`)
@@ -158,7 +166,7 @@
 - **خلاصه:** `/` دیگر به `/dashboard` ریدایرکت نمی‌کند. `LandingController` مهمان را به صفحهٔ معرفی می‌برد و کاربر واردشده را به داشبورد. صفحه هشت بخش دارد: سرصفحه با قاب مرورگر و تصویر واقعی داشبورد، سه تصویر دیگر پنل (فایل‌ها، تطبیق، مشتریان)، «یک روز کاری» در چهار گام، جدول مقایسه با دفترچه/اکسل و نرم‌افزار نصبی، تعرفهٔ شفاف (رایگان + ۳۰۰ هزار تومان ماهانه برای کل آژانس)، مالکیت داده، شش پرسش متداول و فراخوان پایانی. تصاویر WebP از پنل واقعی با دادهٔ نمونه گرفته شدند، نه ماکاپ. فراخوان به `mailto:hello@failyar.ir` و `/login` می‌رود چون مسیر ثبت‌نام عمومی وجود ندارد. در پرسش‌های متداول صریح نوشته شد که قرارداد و مبایعه‌نامه، گزارش مالی و گزارش عملکرد **هنوز ساخته نشده‌اند**.
 - **فایل‌های تغییرکرده:** `laravel/app/Http/Controllers/LandingController.php` (جدید)، `laravel/resources/views/landing.blade.php` (جدید)، `laravel/public/css/app.css` (بخش `.lp-*`، ۱۱۲۳ خط)، `laravel/public/images/landing/{dashboard,properties,matching,customers}.webp` (جدید)، `laravel/routes/web.php`، `laravel/tests/Feature/LandingPageTest.php` (جدید)، `laravel/tests/Feature/{ExampleTest,Auth/AccessControlTest}.php`، `02_ARCHITECTURE/DECISIONS.md`، `08_LOGS/{CHANGELOG,DECISIONS_LOG}.md`
 - **آزمون یا شواهد:** `php artisan test` → **۴۴۳ تست / ۱۶۲۹ assert، EXIT=0** (۸ آزمون تازه در `LandingPageTest`؛ دو آزمون قدیمی که ریدایرکت `/` را قفل می‌کردند به رفتار تازه به‌روز شدند). در مرورگر واقعی (Chrome 159 headless از طریق CDP) در چهار عرض ۱۴۴۰، ۱۰۲۴، ۷۶۸ و ۳۹۰: `scrollWidth == clientWidth` و `scrollX == 0` در همه، هیچ عنصری از کادر بیرون نزده، هر چهار تصویر با ابعاد طبیعی بارگذاری شدند، فونت ایران یکان اعمال شد، جدول در ۳۹۰ به کارت‌های عمودی تبدیل می‌شود. تصاویر در `/tmp/opencode/landing/`.
-- **وضعیت:** انجام‌شده — PASS. **استقرار انجام نشد** (TASK-016 فاز B هنوز روی سرور نیست؛ لندینگ عمداً از آن جدا نگه داشته شد).
+> تاریخ استقرار لندینگ (۲۰۲۶-۱۲-۱۷) و تأیید زندهٔ آن (۲۰۲۶-۱۲-۳۰) در بخش «تأیید زندهٔ صفحهٔ عمومی» در `06_DEPLOY/DEPLOY.md` ثبت شده است.
 
 ### 2026-12-16 - TASK-016 فاز B: ورود با کد پیامکی
 - **شناسه وظیفه یا خطا:** TASK-016 (تصمیم ۵۱)

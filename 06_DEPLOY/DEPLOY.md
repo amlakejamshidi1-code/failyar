@@ -332,4 +332,49 @@ $code = $kernel->call('migrate', ['--force' => true]);
 
 > ⚠️ **نکتهٔ اجرا:** `bootstrap/app.php` رضایت‌مند به `vendor/autoload.php` نیست؛ فایل موقت باید خودش `require __DIR__.'/../vendor/autoload.php'` را صدا بزند وگرنه `Class "Illuminate\Foundation\Application" not found` می‌دهد.
 
-> نکته: پیش از این استقرار پایگاه زنده ۰ مشتری/۰ تقاضا داشت؛ رکورد آزمایشی «مشتری آزمون ۰۲۲» + تقاضای ۱ **به تصمیم محمد (۲۰۲۶-۱۲-۲۵) فعلاً نگه داشته می‌شود**.
+> نکته: پیش از این استقرار پایگاه زنده ۰ مشتری/۰ تقاضا داشت؛ رکورد آزمایشی «مشتری آزمون ۰۲۲» + تقاضای ۱ **به تصمیم محمد (۲۰۲۶-۱۲-۲۵) فعلاً نگه داشته می‌شود».
+
+## ✅ تأیید زندهٔ صفحهٔ عمومی (۲۰۲۶-۱۲-۳۰ — تسک 6jGM3X5WMVGgqCVQ)
+
+**انگیزه:** یادداشت‌های قدیمی (`07_TASKS/NEXT-ACTIONS.md` ضمیمهٔ صفحهٔ عمومی و `08_LOGS/CHANGELOG.md` ۲۰۲۶-۱۲-۱۷) می‌گفتند «استقرار انجام نشد»؛ این یادداشت‌ها با شاهد زنده اصلاح شدند.
+
+**دستورها و خروجی واقعی (از این محیط، ۲۰۲۶-۱۲-۳۰ ~۰۰:۲۳ UTC):**
+
+- `curl -sS -o /dev/null -w "%{http_code} %{url_effective}" -L https://failyar.ir` → `200 https://failyar.ir/`
+- `curl -sS -D - https://failyar.ir/ -o ...` → `HTTP/2 200`، `server: Apache`، `strict-transport-security: max-age=31536000; includeSubDomains`، کوکی‌ها `secure; httponly; samesite=lax`، `content-type: text/html; charset=utf-8`، حجم HTML `۲۸٬۶۵۸` بایت.
+- `<html lang="fa" dir="rtl">` ✅؛ `<title>فایلیار | CRM املاک برای آژانس‌های ایرانی</title>` ✅؛ H1 `.lp-hero__title` ✅.
+- تصاویر ارجاع‌شده در HTML زنده: `images/landing/dashboard.webp` (۲۰۰، 45,604 بایت)، `properties.webp` (۲۰۰، 42,406)، `customers.webp` (۲۰۰، 18,664)، `matching.webp` (۲۰۰، 28,644) — همه `image/webp`.
+- `https://failyar.ir/css/app.css?v=1798193621` → ۲۰۰ (113,553 بایت، text/css) — نسخه‌دار ✅.
+- پیوندهای `/login` در HTML زنده (ناوبری و فراخوان‌ها) و `curl https://failyar.ir/login` → ۲۰۰ (15,299 بایت) ✅.
+- محتوای هشت بخش لندینگ در HTML زنده هست: `lp-hero`، `#screens`، `#day`، `#compare`، `#price`، `#data`، `#faq`، `lp-final`، `lp-footer`؛ صفحهٔ خطا نیست.
+- `php artisan test --filter=LandingPageTest` (از `laravel/`) → **8 passed (26 assertions)**، EXIT=0.
+
+**بازبینی مستقل (همان روز، ۰۰:۴۲–۰۰:۴۴ UTC، اجرای دوبارهٔ دستورها):**
+
+```
+curl -sS -o verif_index.html -L https://failyar.ir/ -w "HTTP_CODE:%{http_code} SIZE:%{size_download}"
+  → HTTP_CODE:200 SIZE:28658
+grep -o '<html[^>]*>' → <html lang="fa" dir="rtl">
+grep -o '<title>[^<]*</title>' → <title>فایلیار | CRM املاک برای آژانس‌های ایرانی</title>
+grep -o 'images/landing/[a-zA-Z0-9._-]*' | sort -u
+  → customers.webp, dashboard.webp, matching.webp, properties.webp
+grep -o 'css/app\.css?v=[0-9]*' → css/app.css?v=1798193621
+grep -o 'href="[^"]*login[^"]*"' → href="https://failyar.ir/login"
+```
+
+کدهای وضعیت (همه با `curl -sS -o /dev/null -L -w "%{http_code} %{content_type} %{size_download}"`):
+
+| نشانی | کد | نوع | بایت |
+|---|---|---|---|
+| `https://failyar.ir/` | 200 | text/html; charset=utf-8 | 28658 |
+| `https://failyar.ir/login` | 200 | text/html; charset=utf-8 | 15299 |
+| `https://failyar.ir/css/app.css?v=1798193621` | 200 | text/css | 113553 |
+| `https://failyar.ir/images/landing/dashboard.webp` | 200 | image/webp | 45604 |
+| `https://failyar.ir/images/landing/properties.webp` | 200 | image/webp | 42406 |
+| `https://failyar.ir/images/landing/customers.webp` | 200 | image/webp | 18664 |
+| `https://failyar.ir/images/landing/matching.webp` | 200 | image/webp | 28644 |
+| `https://failyar.ir/up` | 200 | text/html; charset=utf-8 | 1829 |
+
+هشت بخش لندینگ در HTML زنده شمرده شد (`lp-hero` ×۵، `#screens`، `#day`، `#compare`، `#price`، `#data`، `#faq` هر یک ×۱، `lp-final` ×۴، `lp-footer` ×۵). جست‌وجوی نشانه‌های صفحهٔ خطا (`Whoops`، `Server Error`، `traceback`، `exception`) در HTML هیچ نتیجه‌ای نداشت.
+
+**نتیجه:** صفحهٔ عمومی `/` واقعاً مستقر است و از `https://failyar.ir/` با ۲۰۰، فارسی و RTL سرو می‌شود؛ تصاویر و CSS نسخه‌دار و پیوند ورود همه ۲۰۰ هستند.
