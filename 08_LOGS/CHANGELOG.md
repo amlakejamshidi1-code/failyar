@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-30 - نشان آرشیو، شمارندهٔ آرشیو و پیوند پس از ادغام مشتری
+- **شناسه وظیفه یا خطا:** TASK-020 / پنج عضو «چه چیزی اذیت کرد» (گام ۴) — کامیت `837b690`
+- **نوع تغییر:** قابلیت / UI / RTL / آزمون (بدون migration، بدون پکیج)
+- **خلاصه:** (۱) نشان «آرشیوشده» روی کارت ملک در فهرست آرشیو (`properties/_card.blade.php`)؛ (۲) شمارندهٔ آرشیو با ارقام فارسی کنار چک‌باکس «شامل آرشیوها» در فهرست ملک‌ها و مشتریان (`properties/index.blade.php:111`، `customers/index.blade.php:72`، هر دو از `Digits::toPersian`)؛ (۳) دکمهٔ «بازگردانی» روی کارت آرشیوی در فهرست؛ (۴) ارقام فارسی در `successMessage` ادغام مشتری (`CustomerMergeController:135–137`)؛ (۵) پیوند «مشاهدهٔ مشتری» در پیام فلش موفقیت ادغام. همهٔ کوئری‌ها با `visibleTo($user)` به آژانس کاربر محدودند.
+- **فایل‌های تغییرکرده:** `laravel/resources/views/properties/{_card,index}.blade.php`، `laravel/resources/views/customers/index.blade.php`، `laravel/app/Http/Controllers/{PropertyController,CustomerController,CustomerMergeController}.php`
+- **آزمون یا شواهد:** `php artisan test` → ۶۵۳ پاس / ۲۵۲۲ assert، EXIT=0؛ `php artisan test --filter=PropertyFilterTest` → پاس (شامل `test_search_q_includes_area_name`)؛ `./vendor/bin/pint --test` → PASS.
+- **وضعیت:** انجام‌شده — درخت محلی کامیت شده، بدون push.
+
 ### 2026-12-30 - بستن کانال زمان پاسخ ارسال کد بازیابی رمز (یافتهٔ F2)
 - **شناسه وظیفه یا خطا:** یافتهٔ F2 بازبینی TASK-016 (تسک Todoist «بستن کانال زمانی بازیابی رمز»)
 - **نوع تغییر:** اصلاح امنیتی کد + آزمون + مستندات (بدون migration، بدون پکیج، بدون تغییر `.env`)
