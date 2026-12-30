@@ -45,9 +45,14 @@ class CustomerController extends Controller
 
         $customers = $query->latest()->paginate(20)->withQueryString();
 
+        $archivedCount = Customer::onlyTrashed()
+            ->visibleTo($user)
+            ->count();
+
         return view('customers.index', [
             'customers' => $customers,
             'filters' => $filters,
+            'archivedCount' => $archivedCount,
             'types' => Customer::types(),
             'agents' => $agents,
             'showAgentFilter' => $user->hasAgencyWideAccess(),

@@ -43,9 +43,15 @@ class PropertyController extends Controller
 
         $properties = $query->latest()->paginate(20)->withQueryString();
 
+        $archivedCount = Property::query()
+            ->visibleTo($user)
+            ->archived()
+            ->count();
+
         return view('properties.index', [
             'properties' => $properties,
             'filters' => $filters,
+            'archivedCount' => $archivedCount,
             'sections' => PropertyOptions::listingSections(),
             'amenityFilterGroups' => AmenityTagOptions::amenityGroups(),
             'tagFilters' => AmenityTagOptions::activeTags(),

@@ -74,8 +74,12 @@
 
     <footer class="property-card__footer">
         @if ($isArchived)
+            <span class="badge badge--muted property-card__archived-badge">
+                <span class="badge__dot"></span>
+                آرشیوشده
+            </span>
             @can('restore', $property)
-                <form method="POST" action="{{ route('properties.restore', $property) }}" data-confirm="این ملک به فهرست فعال بازگردانده شود؟">
+                <form class="property-card__restore" method="POST" action="{{ route('properties.restore', $property) }}" data-confirm="این ملک به فهرست فعال بازگردانده شود؟">
                     @csrf
                     @method('PATCH')
                     <button class="btn btn--secondary btn--block" type="submit">
@@ -84,7 +88,7 @@
                     </button>
                 </form>
             @else
-                <span class="btn btn--secondary btn--block is-disabled" aria-disabled="true">بازگردانی</span>
+                <span class="btn btn--secondary btn--block is-disabled property-card__restore" aria-disabled="true">بازگردانی</span>
             @endcan
         @else
             <span class="property-card__more">

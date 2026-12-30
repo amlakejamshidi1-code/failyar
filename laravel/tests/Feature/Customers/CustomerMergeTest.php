@@ -584,4 +584,24 @@ class CustomerMergeTest extends TestCase
             $tags,
         );
     }
+
+    public function test_merge_redirects_with_survivor_view_link(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $keep = Customer::factory()->forAgency($agency->id)->owner()->create(['name' => 'ماندگار']);
+        $drop = Customer::factory()->forAgency($agency->id)->buyer()->create(['name' => 'بازنده']);
+
+        $this->actingAs($manager)
+            ->post(route('customers.merge.store', $keep), $this->payload($drop))
+            ->assertRedirect(route('customers.index'))
+            ->assertSessionHas('view_merge_survivor', $keep->id);
+
+        $this->actingAs($manager)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertSee('مشاهدهٔ مشتری')
+            ->assertSee('href="'.route('customers.show', $keep).'"', false);
+    }
 }

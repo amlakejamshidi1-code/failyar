@@ -172,6 +172,34 @@ class PropertyFilterTest extends TestCase
             ->assertSee('پاک کردن فیلترها');
     }
 
+    public function test_archived_count_is_shown_next_to_the_archived_filter(): void
+    {
+        $this->actingAs($this->manager)
+            ->get('/properties')
+            ->assertOk()
+            ->assertViewHas('archivedCount', 1)
+            ->assertSee('شامل آرشیوها')
+            ->assertSee('(۱)');
+    }
+
+    public function test_archived_count_is_agency_and_visibility_scoped(): void
+    {
+        $otherAgency = $this->createAgency();
+        $otherManager = $this->createUser($otherAgency, ['role' => User::ROLE_MANAGER]);
+
+        Property::factory()->archived()->create([
+            'title' => 'آرشیو آژانس دیگر',
+            'code' => 'P-9001',
+            'agency_id' => $otherAgency->id,
+            'assigned_user_id' => $otherManager->id,
+        ]);
+
+        $this->actingAs($this->manager)
+            ->get('/properties')
+            ->assertOk()
+            ->assertViewHas('archivedCount', 1);
+    }
+
     public function test_pagination_is_limited_to_twenty_and_reports_the_range(): void
     {
         $agency = $this->createAgency();

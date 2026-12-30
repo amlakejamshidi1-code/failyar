@@ -22,6 +22,12 @@
         </p>
     @endif
 
+    @if (session('view_merge_survivor'))
+        <p>
+            <a class="btn btn--secondary btn--sm" href="{{ route('customers.show', session('view_merge_survivor')) }}">مشاهدهٔ مشتری</a>
+        </p>
+    @endif
+
     <form class="filters" method="GET" action="{{ route('customers.index') }}">
         <div class="filters__row">
             <div class="filters__search">
@@ -63,6 +69,7 @@
             <label class="checkbox">
                 <input type="checkbox" name="archived" value="1" data-auto-submit @checked($filters->showArchived)>
                 <span>شامل آرشیوها</span>
+                <span class="checkbox__count">({{ \App\Support\Digits::toPersian($archivedCount) }})</span>
             </label>
 
             @php

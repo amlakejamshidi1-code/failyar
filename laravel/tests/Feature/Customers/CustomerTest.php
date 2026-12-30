@@ -711,6 +711,39 @@ class CustomerTest extends TestCase
     }
 
     /** @test */
+    public function test_archived_count_is_shown_next_to_the_archived_filter(): void
+    {
+        Customer::factory()->forAgency($this->agency->id)->owner()->create()->delete();
+        Customer::factory()->forAgency($this->agency->id)->owner()->create()->delete();
+
+        $this->actingAs($this->manager)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 2)
+            ->assertSee('شامل آرشیوها')
+            ->assertSee('(۲)');
+    }
+
+    /** @test */
+    public function test_archived_count_is_digits_persian_and_scoped(): void
+    {
+        Customer::factory()->forAgency($this->agency->id)->owner()
+            ->create(['assigned_user_id' => $this->agent2->id])->delete();
+        Customer::factory()->forAgency($this->otherAgency->id)->owner()->create()->delete();
+
+        $this->actingAs($this->agent1)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 0)
+            ->assertSee('(۰)');
+
+        $this->actingAs($this->manager)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertViewHas('archivedCount', 1);
+    }
+
+    /** @test */
     public function test_merge_requires_matching_phone(): void
     {
         $target = Customer::factory()->forAgency($this->agency->id)->owner()->create([

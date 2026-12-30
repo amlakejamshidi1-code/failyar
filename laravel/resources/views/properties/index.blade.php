@@ -108,6 +108,7 @@
                     <label class="checkbox">
                         <input type="checkbox" name="archived" value="1" @checked($filters->showArchived)>
                         <span>شامل آرشیوها</span>
+                        <span class="checkbox__count">({{ \App\Support\Digits::toPersian($archivedCount) }})</span>
                     </label>
 
                     @if ($amenityFilterGroups->isNotEmpty())
