@@ -13,6 +13,22 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-30 - شمارندهٔ آرشیو تقاضاها، اصلاح متن‌های تأیید و شواهد کد ERR-2026-004
+- **شناسه وظیفه یا خطا:** تسک Todoist «آزارهای UX ثبت‌شده از گام ۴» (`6jGM2274rMmG3FCx`) و «خطاهای باز و مسدودکننده» (`6jGJxcg68Vqf949Q`) — کامیت `bb36f7a`
+- **نوع تغییر:** UI / RTL / آزمون / مستندات (بدون migration، بدون پکیج)
+- **خلاصه:** (۱) `DemandController::index` شمارندهٔ `archivedCount` را با `Demand::onlyTrashed()->visibleTo($user)` می‌سازد؛ (۲) برچسب فیلتر تقاضاها به «شامل آرشیوها» یکدست شد و شمارنده با `Digits::toPersian` کنار آن آمد؛ (۳) متن `data-confirm` حذف مشتری و تقاضا به نام واقعی فیلتر («شامل آرشیوها») اصلاح شد؛ (۴) دو آزمون در `DemandRestoreTest` برای نمایش شمارنده و محدود بودن آن به آژانس/دامنهٔ دید؛ (۵) دو آزمون در `PropertyFilterTest` برای `q=سعادت` و `q=عادت` که کد ۲۰۰ و نبود افشا را تأیید می‌کنند؛ (۶) شاهد تأیید لایهٔ کد زیر ERR-2026-004 ثبت شد (جست‌وجوی `abort(403)` صفر، `PropertyFilters::apply()` از `LIKE` پارامتری با حذف `%`/`_` استفاده می‌کند).
+- **فایل‌های تغییرکرده:** `laravel/app/Http/Controllers/DemandController.php`، `laravel/resources/views/demands/index.blade.php`، `laravel/resources/views/demands/partials/_card.blade.php`، `laravel/resources/views/customers/show.blade.php`، `laravel/tests/Feature/Demands/DemandRestoreTest.php`، `laravel/tests/Feature/Properties/PropertyFilterTest.php`، `08_LOGS/ERRORS.md`
+- **آزمون یا شواهد:** `php artisan test` → ۶۶۰ پاس / ۲۵۵۳ assert، EXIT=0؛ `./vendor/bin/pint --dirty .` → PASS؛ بررسی مرورگر headless (۱۴۴۰ و ۳۹۰) روی صفحات `/demands` و `/demands?archived=1` → `overflow:false` و `consoleErrors:[]`؛ اسکریپت‌ها و پروفایل موقت مرورگر پس از بررسی حذف شدند.
+- **وضعیت:** انجام‌شده — درخت محلی کامیت شده، بدون push. ERR-2026-004 همچنان `Blocked` در لایهٔ هاست/WAF است.
+
+### 2026-12-30 - اصلاح مسیر ساخت آژانس تازه (مشتری صفر) در `agency:create`
+- **شناسه وظیفه یا خطا:** تسک Todoist «گام ۴ — آژانس خودت به‌عنوان مشتری صفر» (`6jGJxqgXfQXp4HVQ`) — کامیت `432fc14`
+- **نوع تغییر:** اصلاح باگ دستور کنسول + آزمون (بدون migration، بدون پکیج)
+- **خلاصه:** در `CreateAgency` وارد کردن `use App\Support\PhoneNumber` اضافه شد (پیش‌تر فراخوانی `PhoneNumber::normalize` بدون import باعث fatal می‌شد)؛ `agency_id` برای ۵ امکانات و ۵ برچسب پیش‌فرض با `forceFill(...)->save()` تنظیم شد چون در `$fillable` نیست و در `create()` دور ریخته می‌شد؛ `slug` لازم‌شده امکانات (`'slug' => $group`) اضافه شد. مسیر ساخت آژانس تازه + مدیر حالا کامل کار می‌کند.
+- **فایل‌های تغییرکرده:** `laravel/app/Console/Commands/CreateAgency.php`، `laravel/tests/Feature/Console/CreateAgencyCommandTest.php` (جدید)
+- **آزمون یا شواهد:** `php artisan test --filter=CreateAgencyCommandTest` → ۳ پاس / ۱۸ assert؛ `php artisan test` → ۶۶۰ پاس / ۲۵۵۳ assert، EXIT=0؛ `./vendor/bin/pint` روی دو فایل → PASS.
+- **وضعیت:** انجام‌شده — بخش کدنویسی‌شدنی تمام شد؛ «ورود دادهٔ واقعی آژانس» و «یک هفته استفادهٔ روزانه» کار فیزیکی مالک آژانس روی `failyar.ir` باقی می‌ماند.
+
 ### 2026-12-30 - نشان آرشیو، شمارندهٔ آرشیو و پیوند پس از ادغام مشتری
 - **شناسه وظیفه یا خطا:** TASK-020 / پنج عضو «چه چیزی اذیت کرد» (گام ۴) — کامیت `837b690`
 - **نوع تغییر:** قابلیت / UI / RTL / آزمون (بدون migration، بدون پکیج)
