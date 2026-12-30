@@ -2,12 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Amenity;
 use App\Models\Agency;
+use App\Models\Amenity;
+use App\Models\Tag;
 use App\Models\User;
 use App\Support\AmenityGroups;
-use App\Support\SortOrder;
-use App\Models\Tag;
+use App\Support\PhoneNumber;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -96,15 +96,18 @@ class CreateAgency extends Command
             $user->agency()->associate($agency);
             $user->save();
 
-            // Create default amenities for the new agency
+            // Create default amenities for the new agency.
+            // agency_id در Fillable نیست و در کنسول کاربری برای پرکردن خودکار نیست،
+            // پس با forceFill مقدار صریح گذاشته می‌شود.
             foreach (AmenityGroups::keys() as $group) {
-                Amenity::create([
+                $amenity = new Amenity([
                     'name' => AmenityGroups::label($group),
+                    'slug' => $group,
                     'group' => $group,
-                    'agency_id' => $agency->id,
                     'sort_order' => 0,
                     'is_active' => true,
                 ]);
+                $amenity->forceFill(['agency_id' => $agency->id])->save();
             }
 
             // Create default tags for the new agency
@@ -117,13 +120,13 @@ class CreateAgency extends Command
                 ['name' => 'رهن', 'slug' => 'rahn'],
             ];
             foreach ($defaultTags as $tagData) {
-                Tag::create([
+                $tag = new Tag([
                     'name' => $tagData['name'],
                     'slug' => $tagData['slug'],
-                    'agency_id' => $agency->id,
                     'sort_order' => 0,
                     'is_active' => true,
                 ]);
+                $tag->forceFill(['agency_id' => $agency->id])->save();
             }
 
             return [$agency, $user];
