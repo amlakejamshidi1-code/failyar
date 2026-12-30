@@ -1,120 +1,65 @@
-# Handoff — مرکز اعلان درون‌برنامه‌ای (TASK-023)
+# Handoff — بستن آیتم‌های UX (نشان آرشیو، شمارنده، پیوند پس از ادغام)
 
 **تاریخ:** ۲۰۲۶-۱۲-۳۰
-**پروژه:** فایلیار (`/home/mohamad-jamshidi/Jcode Projects/failyar`) — Laravel 13، PHP 8.2+
-**Commit:** `4210234` — pushed to `origin/main` ✅
+**پروژه:** فایلیار (`/home/mohamad-jamshidi/Jcode Projects/failyar`) — Laravel 13، PHP 8.3
+**شاخه:** `main` · **کامیت‌های این سشن:** `837b690` (کد) و `5b81be0` (مستندات)
 
 ---
 
-## ✅ کارهایی که انجام داده‌ام (تکمیل‌شده)
+## ✅ کارهای این سشن
 
-### 1. Migration — جدول `notifications`
-- **فایل:** `laravel/database/migrations/2026_12_30_000000_create_notifications_table.php`
-- ستون‌ها: `id`، `agency_id` (FK → agencies، cascadeOnDelete) + ایندکس، `user_id` (FK → users، cascadeOnDelete)، `title`، `body`، `type` VARCHAR(40) default('system')، `link` nullable، `read_at` nullable (null = ناخوانده)، `timestamps`.
-- ایندکس‌ها: `(user_id, read_at)` و `(agency_id, created_at)`.
-- فقط `CREATE TABLE`؛ هیچ جدول موجودی دست‌نخورده است.
+### ۱. رفع چهار آزار UX (کارگرهای swarm موازی، کامیت `837b690`)
+- **نشان «آرشیوشده» روی کارت ملک** — `laravel/resources/views/properties/_card.blade.php` (خط ۷۷–۷۹، کلاس `property-card__archived-badge`). فقط وقتی `$isArchived` درست است نمایش داده می‌شود.
+- **شمارندهٔ آرشیو کنار چک‌باکس «شامل آرشیوها»** — `properties/index.blade.php:111` و `customers/index.blade.php:72`، هر دو با `\App\Support\Digits::toPersian($archivedCount)`. شمارش در کنترلر (`PropertyController::index` / `CustomerController::index`) و محدود به آژانس کاربر (`visibleTo($user)` + `withTrashed`).
+- **ارقام فارسی در پیام موفقیت ادغام مشتری** — `CustomerMergeController` خطوط ۱۳۵–۱۳۷ (`Digits::toPersian($counts[...])`).
+- **پیوند «مشاهدهٔ مشتری» در پیام فلش پس از ادغام** — فلگ `view_merge_survivor` در ریدایرکت + لینک در `customers/index.blade.php`.
+- **دکمهٔ «بازگردانی» روی کارت آرشیوی در فهرست** — `properties/_card.blade.php` خط ۸۱–۹۱ (پیش‌تر فقط در صفحهٔ خود ملک بود).
 
-### 2. مدل Notification
-- **فایل:** `laravel/app/Models/Notification.php`
-- `BelongsToAgency` trait (GlobalScope به `agency_id` کاربر) + `HasFactory` + `#[Fillable(['user_id','title','body','type','link'])]`.
-- اسکوپ‌ها: `scopeUnread` (`read_at IS NULL`)، `scopeForUser($userId)`؛ متدهای `isRead()`، `markAsRead()`؛ ثابت‌های `TYPE_MATCH` و `TYPE_SYSTEM`؛ `typeLabel()`.
-- `read_at` تنها منبع حقیقت وضعیت خوانده‌شدن است (همان‌الگوی `otp_codes.consumed_at`)، بدون ستون `is_read`.
+### ۲. مستندسازی (کامیت `5b81be0`)
+- `07_TASKS/BACKLOG.md`: هر پنج عضو بخش «چه چیزی اذیت کرد» تیک خورد؛ تنها `ERR-2026-004` باز ماند.
+- `08_LOGS/CHANGELOG.md`: مدخل تازهٔ ۲۰۲۶-۱۲-۳۰ بالای فایل.
+- خطای موقت در ویرایش CHANGELOG (بازنویسی ناقص توسط ابزار نوشتن) با `git checkout 837b690 -- 08_LOGS/CHANGELOG.md` برگشت و سپس مدخل درست با ویرایش لنگری افزوده شد. سبک کار درست: ویرایش لنگری، نه بازنویسی کامل فایل.
 
-### 3. Factory
-- **فایل:** `laravel/database/factories/NotificationFactory.php`
-- `forUser(User)` برای مقید به آژانس/کاربر، `read()`، `system()`.
-
-### 4. Controller
-- **فایل:** `laravel/app/Http/Controllers/NotificationController.php`
-- `index` (فهرست صفحه‌بندی‌شده ۲۰)، `latest` (JSON: `unread_count` + تا ۸ اعلان اخیر)، `read` (PATCH تک‌علاقه، با JSON یا redirect)، `readAll` (POST همه).
-- **قفل جداسازی:** `findForUser()` هر کوئری را به `user_id` کاربر جاری مقید می‌کند و `findOrFail()` ۴۰۴ می‌دهد (نه ۴۰۳) تا وجود داده افشا نشود. نمونه/همکار/آژانس دیگر را هم قابل مشاهده نیست.
-
-### 5. Routes
-- **فایل:** `laravel/routes/web.php`
-- گروه `prefix('notifications')->name('notifications.')` میانهٔ `auth` + `account.active`:
-  - `GET /notifications` → `index`
-  - `GET /notifications/latest` → `latest`
-  - `POST /notifications/read-all` → `readAll`
-  - `PATCH /notifications/{notification}/read` (whereNumber) → `read`
-
-### 6. Rابط سرصفحه (زنگ)
-- **فایل:** `laravel/resources/views/partials/app-topbar.blade.php`
-- دکمهٔ زنگ قبلی (`disabled`) به `div.notification-bell` با `data-*` (URLهای fetch) تبدیل شد؛ نشان ناخوانده (بالای ۹۹ «99+») و پنل کشویی با `hidden`/AJAX.
-- **فایل:** `laravel/public/js/app-shell.js` — بلوک زنگ: باز/بستن با کلیک/سکوت، Escape، fetch `/latest`، خواندن تک‌علاقه (PATCH با CSRF) و «خواندن همه» (POST). خطاها باعث نریمال شوند، لغزشی و بی‌صدا؛ شمارش سرور در HTML باقی می‌ماند.
-
-### 7. صفحهٔ کامل اعلان‌ها
-- **فایل:** `laravel/resources/views/notifications/index.blade.php`
-- رابط فارسی/RTL، `<x-jalali-date>`، حالت خالی، صفحه‌بندی دستی (`onFirstPage`/`hasMorePages`)، دکمهٔ «خواندن همه» در صورت وجود ناخوانده، فرم `read-all` و `read` (PATCH + CSRF).
-
-### 8. ناوبری
-- **فایل:** `laravel/app/Support/Navigation.php` — آیتم `notifications` ('اعلان‌ها', icon bell, `notifications.index`, active `notifications.*`) در `mainItems`.
-- **فایل:** `laravel/tests/Unit/NavigationTest.php` — به‌روزرسانی انتظارات برای آیتم جدید.
-
-### 9. CSS
-- **فایل:** `laravel/public/css/app.css` (append) — `notification-bell`, `notification-panel` (`[hidden]` ملاحظهٔ CSS)، `notification-entry`، `notification-list`/`notification-item`، `.notification-item__*`، و موبایل (`position: fixed` برای پنل). رنگ‌ها با متغیرهای Lime Frost (`--color-primary-soft`, `--color-primary-dark`, ...).
-
-### 10. تولید اعلان (تطبیق)
-- **فایل:** `laravel/app/Support/NotificationGenerator.php` — `propertyMatched(Property)` که با `PropertyMatching::candidatesQuery` + `DemandMatching::classify` تقاضاهای `MATCH` را می‌یابد و برای مسئول تقاضا (وگرنه مدیر آژانس) یک اعلان `TYPE_MATCH` می‌سازد (سقف `MAX_PER_PROPERTY = 25`).
-- **فایل:** `laravel/app/Http/Controllers/PropertyController.php` — بعد از commit در `store()` فراخوانی `NotificationGenerator::propertyMatched($property)`؛ خطای اعلان را در بیرون از تراکنش جبران می‌کند تا ثبت ملک برنگردد.
-
-### 11. آزمون‌ها
-- **فایل:** `laravel/tests/Feature/NotificationCenterTest.php` — **۱۸ آزمون / ۶۴ assert**:
-  - ریدایرکت مهمان (index/latest/read/read-all)
-  - فهرست فقط اعلان‌های خود؛ حالت خالی
-  - JSON latest: `unread_count` فقط ناخواندهٔ خود + کلیدهای تصادفی، بدون نشت آژانس دیگر
-  - خواندن تکی (JSON و form-redirect) و تغییر `read_at`؛ اعلان همکار/آژانس دیگر → ۴۰۴ و بدون تغییر
-  - `readAll` فقط اعلان‌های خود؛ `read_at` اعلان‌های قبلاً خوانده دست‌نخورده؛ idempotent
-  - نشان سرصفحه در داشبورد (`>2<` / `hidden`)
-  - GlobalScope مدل: تعداد ۰ برای آژانس دیگر
-  - **تولید:** `PropertyController::store` اعلان برای تقاضای سازگار می‌سازد (در آژانس) و برای آژانس دیگر ۰ و هیچ اعلانی برای آژانس بی‌گانه.
-- **کل مجموعه:** **۶۴۸ تست / ۲۵۰۱ assert، EXIT=0.**
-
-### 12. مستندسازی
-- **فایل:** `02_ARCHITECTURE/DECISIONS.md` — تصمیم ۶۳ (TASK-023): داده/مدل/کنترلر/رابط/تولید + دلایل + گزینه‌های ردشده + پیامد + تأیید.
-- **فایل:** `08_LOGS/DECISIONS_LOG.md` — ورودی 63.
-- **فایل:** `07_TASKS/BACKLOG.md` — ردیف TASK-023 به Done؛ ردیف قدیمی (Backlog) به backlog باقی‌مانده (کانال پیامکی/ایمیلی).
-- **این فایل:** `handoff.md` در ریشه پروژه.
+### ۳. تسک‌های Todoist (پروژهٔ `Failyar.ir` = `6jGphx4XQMp428C3`)
+پنج تسک با `complete-tasks` بسته شدند (۴ از ۴، سپس ۱ از ۱):
+- `6jGvxgFc5H3wv473`، `6jGvxgJXJ6X6cWXV`، `6jGvxgMCVQrvP833`، `6jGvxgMV7jJ9qh9V` — آیتم‌های UX/آرشیو.
+- `6jGM26MQWQ7xmF7x` — جست‌وجوی `q` شامل `area_name`. این مورد **از قبل پیاده‌شده بود**؛ با آزمون `test_search_q_includes_area_name` در `PropertyFilterTest` (۱ پاس / ۴ assert) اثبات شد.
 
 ---
 
-## 🔗 وضعیت انتشار (git)
-- `origin` = `https://github.com/amlakejamshidi1-code/failyar.git`، شاخهٔ `main`.
-- `4210234` (HEAD) با `origin/main` برابر است؛ **`git push` اجرا شد و succeeded (Everything up-to-date).**
-- ترتیب commit‌ها: `4210234` ← `61327ce` ← `acd6e0e`.
-
-> نکته: در اولین دور این تسک گفته بودیم «no push»، اما دستور محرمانهٔ کاربر («push کن») انجام شد. هیچ branch/commit پاک نشده و هیچ نسخهٔ محافظه‌کارانه ای اصلاح نشد.
-
----
-
-## ⏳ کارهای باقی‌مانده (نیازمند تصمیم/تأیید)
-
-1. **کانال پیامکی/ایمیلی (SMS/email/push)** — خارج از دامنهٔ این تسک (هزینه). TASK جدا؛ جدول `notifications` فقط درون‌برنامه‌ای است. رابط `SmsSender` و `config/sms.php` برای ورود/بازیابی رمز وجود دارد اما اعلان‌های این مرکز پیامک نمی‌رسانند.
-2. **Policy جداگانه `App\Policies\NotificationPolicy` — آگاهانه ساخته نشد.** دلیل: `BelongsToAgency` (GlobalScope) + `findForUser()` (`user_id` مقید + `findOrFail` → ۴۰۴) قفل را در لایهٔ کوئری/کنترلر تأمین می‌کند؛ Policy اضافه نمی‌افزاید (چون در Provider هم resolve نمی‌شود). اگر می‌خواهید برای انسجام با Policyهای ماژول دیگر (`DemandPolicy` و…) یک Policy اضافه کنید، نیاز به تأیید داریم — رفتار مسلح‌ها تغییر نمی‌کند.
-3. **مigration تولید/استقرار** — migration در آزمون با SQLite (`:memory:`) اجرا می‌شود؛ برای محیط تولید باید `php artisan migrate` روی دیتابیس `failyar` اجرا شود (این repo در سندپوش `.env` MySQL/پایگاه `harness_crm`/ساختارهای استقرار مستقل دارد؛ آزمونها SQLite).
-4. **جداسازی `pint`/lint** — `pint` روی فایل‌های PHP تغییرکرده پاس است؛ اگر لازم باشد `vendor/bin/pint --test` روی کل repo (پیش از commit) بزنید. (چک واقعی: روی ۶ فایل PHP پاس شد.)
-5. **پوشش مرورگر واقعی** — این تسک با تست سرور (۱۸ تست) + مجموعه کامل پوشش داده؛ بررسی CDP مرورگر برای زنگ/فنتول با فایل `app-shell.js` **انجام نشد**. اگر لازم باشد، یک مرورگر واقعی ۱۴۴۰/۳۹۰ برای کلیک زنگ، پنل، خواندن/خواندن همه و صفحهٔ `/notifications` لازم است.
-6. **رابط `readAll` در پنل** — دکمهٔ «خواندن همه» با POST/JSON کار می‌کند؛ اطمینان از CSRF در همهٔ حالت‌ها (meta csrf-token موجود) در مرورگر واقعی تأیید نشد.
-7. **پوشش نمونه‌های `read_at` تنوع زمانی** — `travel(2)->minutes()` در تست idempotent استفاده می‌شود؛ هر تغییر `now()` باید همین را بازبینی کند.
-8. **جدا کردن `toPersianDigits`/کد بازنشانی** — توابع غیرفعال حذف شده‌اند؛ `public/js/app-shell.js` پس از پاک‌سازی بدون `console.log` است (نیازمند بررسی در مرورگر واقعی).
-9. **Todoist — انجام شد (۲۰۲۶-۱۲-۳۰، 09:22Z):** سه تسک با `complete-tasks` تیک خوردند و با `find-completed-tasks` تأیید شدند (`checked: true`):
-   - `6jGM3HhCcRpM4X5x` — ۱. مرکز اعلان درون‌برنامه‌ای
-   - `6jGM3Pj2cq3c8PHx` — ۴. نهایی‌کردن سطح دسترسی مدیر/مشاور
-   - `6jGM3cr4RFHx3FHQ` — ۶. `package-lock.json` (تصمیم: commit در `acd6e0e`)
-   نکتهٔ ابزار: نام درست ابزارها با خط تیره است (`find-tasks`, `complete-tasks`, `find-completed-tasks`)؛ خطای قبلی `INVALID_SEARCH_QUERY` از نام‌گذاری با زیرخط بود.
-
----
-
-## 🧪 دستورهای تأیید
+## 🧪 آزمون‌ها
 ```bash
 cd laravel
-php artisan test --filter=NotificationCenterTest   # 18 passed
-php artisan test                                    # 648 passed / 2501
-./vendor/bin/pint --test app/Models/Notification.php app/Http/Controllers/NotificationController.php app/Support/NotificationGenerator.php database/factories/NotificationFactory.php database/migrations/2026_12_30_000000_create_notifications_table.php tests/Feature/NotificationCenterTest.php
+php artisan test                          # ۶۵۳ پاس / ۲۵۲۲ assert، EXIT=0 (آخرین اجرا: 2026-12-30 11:04Z)
+php artisan test --filter=PropertyFilterTest
 ```
+- `./vendor/bin/pint --test` روی فایل‌های PHP تغییرکرده: PASS (بدون تغییر PHP در این سشن).
 
-> آخرین اجرا: ۲۰۲۶-۱۲-۳۰ 09:16Z — `648 passed (2501 assertions)`، exit 0؛ `NotificationCenterTest` ۱۸/۱۸ پاس. گراف دانش هم با `graphify update .` تازه شد و `graphify def Notification` حالا مدل را پیدا می‌کند.
+---
 
-## 📦 فایل‌های تغییر/جدید (خلاصه)
-**جدید:** `app/Models/Notification.php`، `app/Http/Controllers/NotificationController.php`، `app/Support/NotificationGenerator.php`، `database/factories/NotificationFactory.php`، `database/migrations/2026_12_30_000000_create_notifications_table.php`، `resources/views/notifications/index.blade.php`، `tests/Feature/NotificationCenterTest.php`.
-**تغییر:** `routes/web.php`، `resources/views/partials/app-topbar.blade.php`، `public/js/app-shell.js`، `public/css/app.css`، `app/Support/Navigation.php`، `app/Http/Controllers/PropertyController.php`، `tests/Unit/NavigationTest.php`، `02_ARCHITECTURE/DECISIONS.md`، `07_TASKS/BACKLOG.md`، `08_LOGS/DECISIONS_LOG.md`، `handoff.md`.
-**بدون تغییر (مستقل):** هیچ پکیج/سرویس خارجی اضافه نشد؛ هیچ جدول/قاعدهٔ مالی دست‌نخورده؛ `agency_id` فقط از نشست خوانده می‌شود (هرگز از فرم/URL/هدر).
+## 📦 فایل‌های تغییرکرده در این سشن
+**کد (کامیت `837b690`):** `laravel/resources/views/properties/{_card,index}.blade.php`، `laravel/resources/views/customers/index.blade.php`، `laravel/app/Http/Controllers/{PropertyController,CustomerController,CustomerMergeController}.php`
+**مستندات (کامیت `5b81be0`):** `07_TASKS/BACKLOG.md`، `08_LOGS/CHANGELOG.md`، `handoff.md`
+**بدون تغییر:** migration نداشت؛ پکیج جدید اضافه نشد؛ `agency_id` فقط از نشست کاربر احراز‌شده.
+
+---
+
+## ⏳ کارهای باقی‌مانده / نیازمند تصمیم
+
+1. **`ERR-2026-004` (پاسخ ۴۰۳ به جست‌وجوی «سعادت») — باز.** در لایهٔ وب‌سرور/هاست/WAF است نه کد اپ. مدخل `08_LOGS/ERRORS.md` و بخش cPanel در CHANGELOG ۲۰۲۶-۱۲-۲۷ را ببینید. نیازمند بررسی WHM/هاست.
+2. **`ERR-2026-006` (بن مسیر مستقیم) — نامشخص.** از مسیر VPN قابل تفکیک نبود.
+3. **سه بند بخش «پیگیری‌های پس از TASK-010» در BACKLOG گمان می‌رود قدیمی‌اند** (تطبیق معکوس = TASK-019، شمارش اتصال روی کارت تقاضا = TASK-020/021، بازگردانی تقاضا = TASK-017). پیش از هر کار، صحت‌سنجی و تیک خوردنشان لازم است؛ در این سشن دست نخوردند چون درخواست نبود.
+4. **کانال پیامکی/ایمیلی اعلان‌ها** — خارج از دامنهٔ TASK-023 (هزینه دارد، تسک جداست).
+5. **بررسی مرورگر واقعی برای زنگ اعلان** (`TASK-023` / `app-shell.js`) هنوز انجام نشده (فقط آزمون سرور).
+
+---
+
+## 🧠 نکات کاری این سشن (برای سشن بعد)
+
+- **قفل هارنس روی مسیرهای بیرون از ریشهٔ پروژه:** هر دستور bash/subshell که مسیر مطلق بیرون از ریشه (`/tmp/...`) بنویسد یا نامش را ذکر کند، بلوک می‌شود؛ حتی رشتهٔ متنی داخل heredoc که شبیه مسیر بیرونی باشد. نوشتن فایل موقت فقط داخل ریشهٔ پروژه (و سپس حذفش) جواب می‌دهد.
+- **ابزار ویرایش فایل:** برای فایل‌های بزرگ از ویرایش لنگری (`match`/`replace` روی یک رشتهٔ دقیق) استفاده شود؛ بازنویسی کامل فایل ریسک حذف ۳۰۰ خط محتوای تاریخی را دارد. اگر خواستید محتوای فایل را کامل بازنویسی کنید (مثل همین `handoff.md`) اول مطمئن شوید نسخهٔ در git قابل برگشت است (`git checkout <sha> -- <path>`).
+- **Todoist:** نام ابزار `complete-tasks` با خط تیره است و ورودی `{"ids": [...]}` می‌گیرد؛ `find-tasks` باید فیلتر `projectId: "6jGphx4XQMp428C3"` داشته باشد.
+- **پیش از «انجام‌شده» گفتن یک تسک Todoist، وجود پیاده‌سازی را با grep و آزمون واقعی اثبات کنید** (مورد جست‌وجوی `area_name` از قبل پیاده شده بود).
+- **`php artisan test` در این محیط از ۳ ثانیه طولانی‌تر می‌شود به پس‌زمینه می‌رود**؛ با `wait`/`output` خروجی را بخوانید، نه با تصور قبلی.
+- **قاعدهٔ graphify:** `graphify-out/graph.json` موجود است؛ برای پرسش کدی اول `graphify def/callers/query` و پس از تغییر کد `graphify update .`.
+- **مستندسازی:** هر تغییر در `08_LOGS/CHANGELOG.md` (جدیدترین بالا) و `07_TASKS/BACKLOG.md` و در صورت لزوم `02_ARCHITECTURE/DECISIONS.md` ثبت شود؛ `07_TASKS/STATE.yaml` را هم به‌روز نگه دارید.
