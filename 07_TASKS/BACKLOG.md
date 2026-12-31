@@ -69,6 +69,12 @@
 - [x] مرتب‌سازی کشیدنی (drag & drop) در تنظیمات — TASK-020 (کامیت `d4a9511`): `App\Support\SortOrder`، روت‌های `settings.amenities.sort`/`settings.tags.sort` و `public/js/settings-sort.js`؛ ۱۴ تست AmenitySettingsTest و ۱۱ تست TagSettingsTest پاس.
 - [x] جست‌وجوی متنی داخل گزینه‌های برچسب — TASK-020 (کامیت `d4a9511`): listbox با `role="listbox"` در `resources/views/components/tags-form.blade.php` و فیلتر زیررشته‌ای `indexOf(filter)` در `public/js/amenities-tags.js:139`.
 
+## موارد باز تازه (۲۰۲۶-۱۲-۳۱)
+
+- [ ] **۲۲ ایراد سبک از پیش‌موجود در `pint --test`** — `cd laravel && ./vendor/bin/pint --test` روی کل مخزن ۲۲ ایراد در فایل‌های دست‌نخوردهٔ این سشن نشان می‌دهد. قاعدهٔ پروژه `pint --dirty` است و فایل‌های تغییرکرده پاس هستند؛ این ایرادها باید در یک تغییر مستقل و بدون ارتباط با کار جاری رفع شوند.
+- [ ] **تناقض تصمیم ۳۲ با `agency:create`** — تصمیم ۳۲ می‌گوید «هیچ امکان یا برچسب پیش‌فرض سیستمی ساخته نمی‌شود»، ولی `CreateAgency` (کامیت `acd6e0e`) پنج امکان و پنج برچسب ثابت می‌سازد. یادداشت بازنگری در `02_ARCHITECTURE/DECISIONS.md` ثبت شد؛ کاربر باید یکی را انتخاب کند: جایگزینی تصمیم ۳۲ به‌نفع فهرست پیش‌فرض، یا حذف پیش‌فرض‌ها از `CreateAgency`.
+- [ ] **کپی فهرست امکانات/برچسب برای آژانس موجود** — فقط آژانس تازه فهرست پیش‌فرض می‌گیرد؛ برای آژانس موجود منویی/دکمه‌ای وجود ندارد.
+
 ## یادداشت‌های بسته‌شده
 
 - **package-lock.json (Todoist task 6 از «صفحهٔ عمومی و مستندات»):** بررسی `git status` (درخت کاری clean) و `git ls-files laravel/package-lock.json` نشان داد فایل در commit `acd6e0e` («feat: … generate package-lock.json») ردیابی شده و در شاخهٔ جاری هم tracked است؛ هیچ تغییر untracked یا unstaged باقی نمانده است. تصمیم «commit-worthy» (ردیابی در git) بر اساس تاریخچهٔ commit تأیید می‌شود — کاری برای انجام نیست. ثبت: ۲۰۲۶-۱۲-۳۰.
