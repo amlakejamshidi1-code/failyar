@@ -19,6 +19,9 @@ class Agency extends Model
 
     public const STATUS_INACTIVE = 'inactive';
 
+    /** نرخ پیش‌فرض تبدیل ودیعه به اجارهٔ معادل (درصد ماهانه، تصمیم ۶۴). */
+    public const DEFAULT_DEPOSIT_RENT_RATE = 3.00;
+
     /**
      * @return HasMany<User, $this>
      */
@@ -36,12 +39,21 @@ class Agency extends Model
     }
 
     /**
+     * @return HasMany<AgencyRateChange, $this>
+     */
+    public function rateChanges(): HasMany
+    {
+        return $this->hasMany(AgencyRateChange::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'property_code_seq' => 'integer',
+            'deposit_rent_rate' => 'float',
         ];
     }
 

@@ -21,6 +21,7 @@ class UpdateAgencyRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:1000'],
+            'deposit_rent_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 
@@ -28,10 +29,12 @@ class UpdateAgencyRequest extends FormRequest
     {
         $name = $this->input('name');
         $phone = $this->input('phone');
+        $rate = $this->input('deposit_rent_rate');
 
         $this->merge([
             'name' => is_string($name) ? trim((string) preg_replace('/\s+/u', ' ', $name)) : $name,
             'phone' => is_string($phone) ? trim(Digits::toLatin($phone)) : $phone,
+            'deposit_rent_rate' => is_string($rate) ? Digits::normalizeDecimal($rate) : $rate,
         ]);
     }
 
@@ -45,6 +48,9 @@ class UpdateAgencyRequest extends FormRequest
             'name.max' => 'نام آژانس حداکثر ۲۵۵ کاراکتر است.',
             'phone.max' => 'شمارهٔ تماس حداکثر ۲۰ کاراکتر است.',
             'address.max' => 'نشانی بیش از حد طولانی است (حداکثر ۱٬۰۰۰ کاراکتر).',
+            'deposit_rent_rate.numeric' => 'نرخ تبدیل باید عدد باشد.',
+            'deposit_rent_rate.min' => 'نرخ تبدیل نمی‌تواند منفی باشد.',
+            'deposit_rent_rate.max' => 'نرخ تبدیل حداکثر ۱۰۰ درصد است.',
         ];
     }
 
@@ -57,6 +63,7 @@ class UpdateAgencyRequest extends FormRequest
             'name' => 'نام آژانس',
             'phone' => 'شمارهٔ تماس',
             'address' => 'نشانی',
+            'deposit_rent_rate' => 'نرخ تبدیل ودیعه به اجاره',
         ];
     }
 }

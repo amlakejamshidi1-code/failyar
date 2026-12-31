@@ -88,4 +88,54 @@ class AgencySettingsTest extends TestCase
         $this->assertSame('نام من', $this->agency->refresh()->name);
         $this->assertSame('آژانس دیگر', $other->refresh()->name);
     }
+
+    public function test_manager_can_update_deposit_rent_rate(): void
+    {
+        $this->actingAs($this->manager)
+            ->put(route('settings.agency.update'), [
+                'name' => 'آژانس نمونه',
+                'deposit_rent_rate' => 5.50,
+            ])
+            ->assertRedirect(route('settings.agency.edit'))
+            ->assertSessionHas('status');
+
+        $this->agency->refresh();
+
+        $this->assertSame(5.50, $this->agency->deposit_rent_rate);
+        $this->assertCount(1, $this->agency->rateChanges);
+
+        $change = $this->agency->rateChanges->first();
+        $this->assertSame(3.00, $change->old_rate);
+        $this->assertSame(5.50, $change->new_rate);
+        $this->assertSame($this->manager->id, $change->changed_by_user_id);
+    }
+
+    public function test_unchanged_rate_does_not_record_history(): void
+    {
+        $this->actingAs($this->manager)
+            ->put(route('settings.agency.update'), [
+                'name' => 'آژانس نمونه',
+                'deposit_rent_rate' => 3.00,
+            ])
+            ->assertRedirect(route('settings.agency.edit'))
+            ->assertSessionHas('status');
+
+        $this->agency->refresh();
+
+        $this->assertSame(3.00, $this->agency->deposit_rent_rate);
+        $this->assertCount(0, $this->agency->rateChanges);
+    }
+
+    public function test_deposit_rent_rate_must_be_a_percentage(): void
+    {
+        $this->actingAs($this->manager)
+            ->put(route('settings.agency.update'), [
+                'name' => 'آژانس نمونه',
+                'deposit_rent_rate' => 150,
+            ])
+            ->assertSessionHasErrors('deposit_rent_rate');
+
+        $this->assertSame(3.00, (float) $this->agency->refresh()->deposit_rent_rate);
+        $this->assertCount(0, $this->agency->rateChanges);
+    }
 }

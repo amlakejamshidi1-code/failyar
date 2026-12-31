@@ -83,6 +83,26 @@
                 @enderror
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="deposit_rent_rate">درصد نرخ تبدیل ودیعه به اجاره</label>
+                <input
+                    class="form-input ltr @error('deposit_rent_rate') is-invalid @enderror"
+                    id="deposit_rent_rate"
+                    name="deposit_rent_rate"
+                    type="text"
+                    inputmode="decimal"
+                    value="{{ old('deposit_rent_rate', $agency->deposit_rent_rate ?? \App\Models\Agency::DEFAULT_DEPOSIT_RENT_RATE) }}"
+                    @error('deposit_rent_rate') aria-invalid="true" aria-describedby="deposit_rent_rate-error" @enderror
+                >
+                <p class="form-hint">
+                    اجارهٔ معادل هر ملک رهن، از درصد ماهانهٔ ودیعه محاسبه می‌شود (پیش‌فرض
+                    <span dir="ltr">۳</span>٪) و برای هر ملک به‌صورت تخمینی ثبت می‌شود.
+                </p>
+                @error('deposit_rent_rate')
+                    <p class="form-error" id="deposit_rent_rate-error">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="form-actions">
                 <button class="btn btn--primary" type="submit">ذخیرهٔ تغییرات</button>
             </div>

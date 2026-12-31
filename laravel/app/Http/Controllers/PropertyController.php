@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePropertyRequest;
 use App\Http\Requests\UpdatePropertyRequest;
+use App\Models\Agency;
 use App\Models\Amenity;
 use App\Models\Property;
 use App\Models\PropertyImage;
@@ -11,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\PropertyImageProcessor;
 use App\Support\AmenityTagOptions;
+use App\Support\DepositRentConverter;
 use App\Support\NotificationGenerator;
 use App\Support\PropertyCode;
 use App\Support\PropertyFilters;
@@ -86,6 +88,7 @@ class PropertyController extends Controller
             $property->code = PropertyCode::next($user->agency);
             $property->status = Property::STATUS_ACTIVE;
             $property->assigned_user_id = $data['assigned_user_id'] ?? $user->id;
+            $this->applyEquivalentRentSnapshot($property, $user);
             $property->save();
 
             $property->amenities()->sync($data['amenities'] ?? []);
@@ -142,6 +145,7 @@ class PropertyController extends Controller
             $property->assigned_user_id = $data['assigned_user_id']
                 ?? $property->assigned_user_id
                 ?? $user->id;
+            $this->applyEquivalentRentSnapshot($property, $user);
             $property->save();
 
             $property->amenities()->sync($data['amenities'] ?? []);
@@ -297,6 +301,32 @@ class PropertyController extends Controller
         }
 
         $session->put('property_image_pending', $pending);
+    }
+
+    /**
+     * Snapshot اجارهٔ معادل و نرخ به‌کاررفته روی ملک (تصمیم ۶۴).
+     *
+     * تغییر نرخ بعدی نباید محاسبهٔ فایل‌های قدیمی را بی‌صدا عوض کند؛ بنابراین
+     * مقدار اجارهٔ معادل و نرخ همان لحظه روی خود ملک ذخیره می‌شود. فقط برای رهن
+     * محاسبه می‌شود؛ ملک فروش مقادیر خالی می‌گیرد.
+     */
+    private function applyEquivalentRentSnapshot(Property $property, User $user): void
+    {
+        if ($property->isForSale()) {
+            $property->equivalent_rent = null;
+            $property->equivalent_rent_rate = null;
+
+            return;
+        }
+
+        $rate = (float) ($user->agency?->deposit_rent_rate ?? Agency::DEFAULT_DEPOSIT_RENT_RATE);
+
+        $property->equivalent_rent_rate = $rate;
+        $property->equivalent_rent = DepositRentConverter::fromProperty(
+            $property->deposit_amount !== null ? (int) $property->deposit_amount : null,
+            $property->monthly_rent !== null ? (int) $property->monthly_rent : null,
+            $rate,
+        );
     }
 
     /**

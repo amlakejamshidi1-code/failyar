@@ -13,6 +13,30 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-31 - پیاده‌سازی تصمیم ۶۴: اجارهٔ معادل (تخمینی) از ودیعه با نرخ ۳٪ آژانس و snapshot روی ملک (تسک ۸ Todoist)
+- **شناسه وظیفه یا خطا:** تسک Todoist `6jHGFh7gFF8v4c4V`
+- **نوع تغییر:** کد (Support/مدل/کنترلر/۲ ویو) + سه migration جدید + تست؛ بدون پکیج جدید
+- **خلاصه:** کلاس `App\Support\DepositRentConverter` (`calculate` و `fromProperty`؛ نرخ پیش‌فرض ۳٪، گردکردن half-up به ۱٬۰۰۰ تومان). migrationها: ستون `deposit_rent_rate` (decimal 5,2، پیش‌فرض 3.00) روی `agencies`؛ جدول `agency_rate_changes` (old_rate, new_rate, changed_by_user_id)؛ ستون‌های `equivalent_rent` و `equivalent_rent_rate` روی `properties`. مدل `AgencyRateChange` با `BelongsToAgency`؛ رابطهٔ `Agency::rateChanges()`؛ کاربر `Agency` ثابت `DEFAULT_DEPOSIT_RENT_RATE`. `PropertyController::store/update` با `applyEquivalentRentSnapshot` مقدار snapshot را ذخیره می‌کند (ملک فروش خالی). `Settings\AgencyController::update` با تغییر نرخ فقط در صورت تفاوت واقعی، ردیف تاریخچه می‌نویسد. فرم تنظیمات آژانس فیلد «درصد نرخ تبدیل ودیعه به اجاره» را گرفت (اعتبارسنجی `nullable|numeric|min:0|max:100` با نرمال‌سازی ارقام فارسی)؛ صفحهٔ نمایش ملک خط «اجارهٔ معادل (تخمینی)» را نشان می‌دهد. `BUSINESS_RULES.md` بند ۲ به‌روزرسانی شد (`تصمیم ۶۴`).
+- **فایل‌های تغییرکرده:** `laravel/app/Support/DepositRentConverter.php` (جدید)، `laravel/app/Models/AgencyRateChange.php` (جدید)، سه migration جدید `2026_12_31_000000/1/2...`، `Agency.php`، `Property.php`، `PropertyController.php`، `Settings/AgencyController.php`، `UpdateAgencyRequest.php`، `resources/views/settings/agency/edit.blade.php`، `resources/views/properties/show.blade.php`، `tests/Unit/DepositRentConverterTest.php` (۱۵ تست)، `tests/Feature/Settings/AgencySettingsTest.php` (+۳ تست)، `tests/Feature/Properties/PropertyCrudTest.php` (+۵ تست)
+- **آزمون یا شواهد:** `php artisan test --filter=DepositRentConverterTest` → **۱۵ پاس / ۱۸ assertion**؛ `--filter=AgencySettingsTest` → **۹ پاس / ۴۰ assertion**؛ `--filter=PropertyCrudTest` → **۱۵ پاس / ۷۰ assertion**؛ `php artisan test` (کل) → **۶۸۳ پاس / ۲۶۰۴ assertion، EXIT=0** (۲۰۲۶-۱۲-۳۱ ۱۰:۵۲ UTC)؛ `./vendor/bin/pint --dirty` → PASS (۱۳ فایل).
+- **وضعیت:** انجام‌شده — پیاده‌سازی کامل (به‌جز migration روی سرور که در چرخهٔ استقرار بعدی اجرا می‌شود).
+
+### 2026-12-31 - تصمیم ۶۵: ماندن روی هاست اشتراکی فعلی؛ مقصد آینده VPS آروان‌کلاد + چک‌لیست آمادگی مهاجرت (تسک ۹ Todoist)
+- **شناسه وظیفه یا خطا:** تسک Todoist `6jHGFh8jRMFGcXf3`
+- **نوع تغییر:** مستندات معماری / بک‌لاگ / چک‌لیست؛ بدون تغییر کد، migration، سرور یا سرویس جدید
+- **خلاصه:** کاربر تأیید کرد که فعلاً روی **هاست اشتراکی cPanel فعلی** (`failyar.ir`) می‌مانیم و **مهاجرت انجام نمی‌شود**. مقصد آینده **VPS آروان‌کلاد** و **لیارا** به‌عنوان جایگزین مدیریت‌شدهٔ آن است. هیچ فایل، migration یا سرویس جدیدی افزوده یا تغییر نیافته است؛ تمام تغییرات فقط مستنداتی‌اند. محرک‌های بازنگری/مهاجرت: (۱) رسیدن به چند آژانس فعال یا اولین مشتری پولی؛ (۲) برخورد دوباره با محدودیت‌های هاست اشتراکی (WAF/ModSecurity، نسخهٔ PHP، بکاپ، فضا).
+- **فایل‌های تغییرکرده:** `02_ARCHITECTURE/DECISIONS.md` (تصمیم ۶۵ + بند بسته‌شدهٔ موارد باز)، `08_LOGS/DECISIONS_LOG.md` (ردیف نمایه)، `07_TASKS/BACKLOG.md` (به‌روزرسانی بند پیگیری)، `06_DEPLOY/DEPLOY.md` (چک‌لیست آمادگی مهاجرت)، `memory.md` (ردیف تاریخ‌دار)، `handoff.md`
+- **آزمون یا شواهد:** `git status` نشان می‌دهد فایل‌های مستندات تغییر کرده‌اند؛ هیچ تستِ جدید یا کد اجرا نشده است.
+- **وضعیت:** انجام‌شده — تسک ۹ Todoist با برچسب `needs-decision` حذف و تیک خورد.
+
+### 2026-12-31 - تصمیم ۳۲ جایگزین شد: فهرست پیش‌فرض آژانس تازه رسمی است (تسک ۱۹ Todoist)
+- **شناسه وظیفه یا خطا:** تسک ۱۹ Todoist `6jHGFW7QMxQhXH6V` — بستن تناقض تصمیم ۳۲ با `CreateAgency`
+- **نوع تغییر:** مستندات معماری و بک‌لاگ؛ بدون تغییر کد، تست، migration، پکیج یا `.env`
+- **خلاصه:** کاربر گزینهٔ الف را تأیید کرد: تصمیم ۳۲ به‌نفع «فهرست پیش‌فرض رسمی آژانس تازه» جایگزین شد. هنگام `agency:create` برای همان آژانس ۵ امکان از `AmenityGroups::keys()` و ۵ برچسب ثابت (`فوری`، `ویژه`، `در حال مذاکره`، `اجاره`، `رهن`) با `agency_id` خود آژانس ساخته می‌شود؛ داده متعلق به خود آژانس است و مدیر می‌تواند در تنظیمات ویرایش/غیرفعال/حذف کند. یادداشت «بازنگری» قدیمی از متن تصمیم حذف و در بند «سابقه» ثبت شد. کد فعلی `CreateAgency` با این تصمیم هم‌خوان است و تغییری نکرد. بند باز «تناقض تصمیم ۳۲ با `agency:create`» از `07_TASKS/BACKLOG.md` حذف شد؛ بند باز «کپی فهرست برای آژانس موجود» دست‌نخورده ماند.
+- **فایل‌های تغییرکرده:** `02_ARCHITECTURE/DECISIONS.md` (متن تصمیم ۳۲)، `08_LOGS/DECISIONS_LOG.md` (ردیف نمایهٔ تصمیم ۳۲)، `07_TASKS/BACKLOG.md` (حذف بند باز تناقض + به‌روزرسانی بند پیگیری)، `handoff.md`، همین فایل
+- **آزمون یا شواهد:** `cd laravel && php artisan test --filter=CreateAgencyCommandTest` → **3 passed (18 assertions)، EXIT=0** (۲۰۲۶-۱۲-۳۱ ۱۰:۱۶ UTC). بررسی کد: `laravel/app/Console/Commands/CreateAgency.php` (ساخت ۵ امکان از `AmenityGroups::keys()` + ۵ برچسب با `forceFill(['agency_id' => $agency->id])`).
+- **وضعیت:** انجام‌شده — برچسب `needs-decision` از تسک ۱۹ برداشته و تسک تیک خورد.
+
 ### 2026-12-31 - رفع ERR-2026-004: استثنای WAF روی پارامتر `q` اعمال شد؛ جست‌وجوی فارسی دیگر ۴۰۳ نمی‌گیرد
 - **شناسه وظیفه یا خطا:** ERR-2026-004 (`08_LOGS/ERRORS.md`) — تسک Todoist `6jHGFgwGmX8jV6p3` (تسک ۳)
 - **نوع تغییر:** لاگ خطا / بازآزمایی زنده (بدون تغییر کد، migration، پکیج، `.env` یا تنظیمات هاست از سمت پروژه)

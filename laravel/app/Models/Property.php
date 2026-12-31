@@ -173,6 +173,14 @@ class Property extends Model
     }
 
     /**
+     * آیا اجارهٔ معادل ذخیره‌شده برای نمایش وجود دارد؟
+     */
+    public function hasEquivalentRent(): bool
+    {
+        return $this->equivalent_rent !== null;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -181,6 +189,8 @@ class Property extends Model
             'sale_price' => 'integer',
             'deposit_amount' => 'integer',
             'monthly_rent' => 'integer',
+            'equivalent_rent' => 'integer',
+            'equivalent_rent_rate' => 'float',
             'area_sqm' => 'decimal:2',
             'rooms' => 'integer',
             'floor' => 'integer',

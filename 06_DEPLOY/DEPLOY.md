@@ -154,6 +154,22 @@ mysql -N -B TARGET_DB -e "SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM migra
 
 ⚠️ تا اولین عکس واقعی ملک، `storage/app/private/properties` وجود ندارد و پشتیبان تصاویر ساخته نمی‌شود. این طبیعی است و با اولین آپلود خودش درست می‌شود.
 
+## چک‌لیست آمادگی مهاجرت (تصمیم ۶۵)
+
+> تصمیم ۶۵ (۲۰۲۶-۱۲-۳۱) فعلاً روی **هاست اشتراکی cPanel فعلی** می‌ماند و مهاجرت نمی‌کند. مقصد آینده **VPS آروان‌کلاد** است و **لیارا** به‌عنوان جایگزین مدیریت‌شدهٔ آن. این چک‌لیست فقط وقتی اجرا شود که یکی از محرک‌ها محقق شود: **چند آژانس فعال / اولین مشتری پولی**، یا **برخورد دوباره با محدودیت‌های هاست اشتراکی** (WAF/ModSecurity، نسخهٔ PHP، بکاپ، فضا). پیش از مهاجرت، همهٔ موارد زیر را جمع‌آوری/تأیید کن تا مهاجرت سریع و بدون کورس‌به‌کورس شدن باشد. در این لحظه هیچ سرویس جدیدی نمی‌خریم و هیچ تغییری روی سرور فعلی نمی‌دهیم.
+
+| # | موضوع | وضعیت/ارزیابی فعلی روی cPanel | اقدام در مهاجرت به VPS/لیارا |
+|---|---|---|---|
+| ۱ | نسخهٔ PHP/Laravel | Laravel 13؛ PHP 8.4 روی cPanel (پشتیبان 8.3). هدف نسخهٔ پروژه 8.3/8.4 است. | روی مقصد، PHP 8.3+ با افزونه‌های `gd, exif, mbstring, pdo_mysql, fileinfo, openssl, tokenizer, xml, curl, zip`؛ سازگاری Laravel 13 را تأیید کن. |
+| ۲ | MySQL | روی cPanel؛ دیتابیس با پیشوند حساب (مثل `failyar_app`). | در VPS/لیارا، MySQL 8 (یا MariaDB)؛ دیتابیس و کاربر را بساز و نسخهٔ `DB_*` در `.env` مقصد را تنظیم کن. |
+| ۳ | بکاپ دیتابیس و فایل‌ها | `php artisan backup:run --keep=7` → `storage/backups/db-*.sql.gz` + `images-*.tar.gz`؛ cron روزانه ۰۳:۳۰. | قبل از مهاجرت، یک بکاپ کامل از دیتابیس فعلی + `storage/app/private/properties` و `storage/backups` بگیر؛ روی مقصد بازیابی کن و با تست `failyar_restoretest` تأیید کن. |
+| ۴ | cron / queue | cron هر دقیقه `schedule:run`؛ `QUEUE_CONNECTION=sync` (بدون worker جدا؛ queue فقط جدول `jobs` را نگه می‌دارد). | روی مقصد cron `schedule:run` را ثبت کن؛ چون queue sync است نیازی به worker جدا نیست — ولی اگر بعداً queue واقعی فعال شود، `php artisan queue:work` را cron کنی. |
+| ۵ | env keys | الگو: `06_DEPLOY/env.production.example` (APP_*, FORCE_HTTPS/HSTS_*, DB_*, SESSION_*/AUTH_REMEMBER, CACHE_STORE=file, QUEUE_CONNECTION=sync, BROADCAST_CONNECTION=log, MAIL_*, SMS_*/SMSIR_*، `SMS_OTP_ENABLED=false`). | `.env` مقصد را از الگو بساز؛ `APP_KEY` تازه با `key:generate --force`؛ مقادیر `DB_*` و `SMSIR_API_KEY` را از سرور فعلی (محرمانه) بیاور ولی هرگز در مخزن/مستندات ننویس؛ `APP_URL` را روی مقصد تنظیم کن. |
+| ۶ | SSL | cPanel AutoSSL برای `failyar.ir` و `www`؛ اجبار HTTPS دو لایه (تصمیم ۴۵). | روی VPS: Let's Encrypt/ACME؛ روی لیارا: SSL مدیریت‌شده. مطمئن شو `/.well-known/` ریدایرکت نمی‌شود و HSTS به‌درستی فرستاده می‌شود. |
+| ۷ | DNS | نیم‌سرورهای فعلی `ns61/ns62.serverha.net`؛ A record روی هاست فعلی. | بعد از آماده‌شدن مقصد، recordهای A/CNAME (و نیم‌سرورها) در ایرنیک را به مقصد تازه اشاره کن؛ قبل از DNS، مقصد را با `curl -H 'Host: failyar.ir'` روی IP تازه تست کن تا بدون قطع سرویس جابه‌جا شود. |
+
+**قاعدهٔ ایمنی مهاجرت:** مهاجرت فقط بعد از تأیید کاربر، با بکاپ قبلی دیتابیس و فایل‌های هاست، و چک زندهٔ مقصد (`/`، `/login`، `/up`، `sitemap.xml`، `robots.txt` + لاگ خطا) انجام می‌شود؛ در صورت خرابی، بازگردانی از بکاپ + ثبت در `08_LOGS/ERRORS.md` + تسک Todoist.
+
 ## چیزی که هرگز نباید آپلود شود
 
 - `laravel/.env` محلی (تنظیمات محلی، `APP_KEY` محلی)

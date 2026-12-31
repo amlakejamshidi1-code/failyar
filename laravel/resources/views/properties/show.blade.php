@@ -71,6 +71,12 @@
                     <x-money :amount="$property->monthly_rent" />
                 </span>
             @endif
+            @if (! $property->isForSale() && $property->hasEquivalentRent())
+                <span class="detail-price__extra">
+                    اجارهٔ معادل (تخمینی):
+                    <x-money :amount="$property->equivalent_rent" />
+                </span>
+            @endif
         </div>
     </section>
 

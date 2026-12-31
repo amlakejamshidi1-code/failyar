@@ -205,4 +205,95 @@ class PropertyCrudTest extends TestCase
             ->assertSee('href="'.route('properties.index').'"', false)
             ->assertSee('aria-current="page"', false);
     }
+
+    public function test_rent_property_stores_equivalent_rent_snapshot(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $this->actingAs($manager)->post('/properties', $this->propertyPayload([
+            'deal_type' => 'rent',
+            'sale_price' => null,
+            'deposit_amount' => '۱۰۰,۰۰۰,۰۰۰',
+            'monthly_rent' => '۲,۰۰۰,۰۰۰',
+        ]))->assertRedirect();
+
+        $property = Property::query()->firstOrFail();
+
+        // ۳٪ از ۱۰۰ میلیون = ۳٬۰۰۰٬۰۰۰ + ۲٬۰۰۰٬۰۰۰ اجاره = ۵٬۰۰۰٬۰۰۰
+        $this->assertSame(5_000_000, $property->equivalent_rent);
+        $this->assertSame(3.0, $property->equivalent_rent_rate);
+    }
+
+    public function test_sale_property_has_no_equivalent_rent(): void
+    {
+        $manager = $this->createUser($this->createAgency(), ['role' => User::ROLE_MANAGER]);
+
+        $this->actingAs($manager)->post('/properties', $this->propertyPayload())->assertRedirect();
+
+        $property = Property::query()->firstOrFail();
+
+        $this->assertNull($property->equivalent_rent);
+        $this->assertNull($property->equivalent_rent_rate);
+    }
+
+    public function test_rent_property_uses_the_agency_rate(): void
+    {
+        $agency = $this->createAgency();
+        $agency->forceFill(['deposit_rent_rate' => 5.00])->save();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $this->actingAs($manager)->post('/properties', $this->propertyPayload([
+            'deal_type' => 'rent',
+            'sale_price' => null,
+            'deposit_amount' => '۱۰۰,۰۰۰,۰۰۰',
+            'monthly_rent' => null,
+        ]))->assertRedirect();
+
+        $property = Property::query()->firstOrFail();
+
+        $this->assertSame(5_000_000, $property->equivalent_rent);
+        $this->assertSame(5.0, $property->equivalent_rent_rate);
+    }
+
+    public function test_changing_agency_rate_does_not_alter_existing_property_snapshot(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $this->actingAs($manager)->post('/properties', $this->propertyPayload([
+            'deal_type' => 'rent',
+            'sale_price' => null,
+            'deposit_amount' => '۱۰۰,۰۰۰,۰۰۰',
+            'monthly_rent' => null,
+        ]))->assertRedirect();
+
+        $property = Property::query()->firstOrFail();
+        $this->assertSame(3_000_000, $property->equivalent_rent);
+
+        $agency->forceFill(['deposit_rent_rate' => 5.00])->save();
+
+        $this->assertSame(3_000_000, $property->refresh()->equivalent_rent);
+        $this->assertSame(3.0, $property->equivalent_rent_rate);
+    }
+
+    public function test_show_displays_equivalent_rent_title(): void
+    {
+        $agency = $this->createAgency();
+        $manager = $this->createUser($agency, ['role' => User::ROLE_MANAGER]);
+
+        $this->actingAs($manager)->post('/properties', $this->propertyPayload([
+            'deal_type' => 'rent',
+            'sale_price' => null,
+            'deposit_amount' => '۱۰۰,۰۰۰,۰۰۰',
+            'monthly_rent' => '۲,۰۰۰,۰۰۰',
+        ]))->assertRedirect();
+
+        $property = Property::query()->firstOrFail();
+
+        $this->actingAs($manager)
+            ->get(route('properties.show', $property))
+            ->assertOk()
+            ->assertSee('اجارهٔ معادل (تخمینی)');
+    }
 }
