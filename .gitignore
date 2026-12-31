@@ -63,3 +63,6 @@ install.log
 
 # خروجی تولیدشده توسط graphify (با هر git hook بازتولید می‌شود)
 graphify-out/
+
+# مسیری موقت کپچر اسکرین‌شات لندینگ
+.capture-tmp/

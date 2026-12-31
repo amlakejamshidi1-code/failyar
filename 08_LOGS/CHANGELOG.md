@@ -13,6 +13,14 @@
 
 ## قالب ثبت تغییر
 
+### 2026-12-31 - بازتولید چهار اسکرین‌شات لندینگ از پنل واقعی (تسک ۷ Todoist)
+- **شناسه وظیفه یا خطا:** تسک ۷ Todoist `6jHGFh4r8GV9fGj3` (بازتولید اسکرین‌شات‌های landing بعد از تغییرات UI)
+- **نوع تغییر:** رسانه — جایگزینی چهار تصویر `laravel/public/images/landing/*.webp`؛ بدون تغییر کد، migration یا پکیج
+- **خلاصه:** تصاویر قدیمی (مبنای `4de3f61`، ۲۰۲۶-۱۲-۳۰) بعد از سه کامیت کهنه شده بودند: `4210234` (زنگ اعلان در سرصفحه + آیتم «اعلان‌ها» در ناوبری)، `837b690` (CSS) و `bb36f7a` (شمارندهٔ آرشیو تقاضا و فیلتر جست‌وجو فارسی). با روش پایدار `memory.md` بخش ۶ دوباره تولید شد: سرور استایل‌خوردهٔ موقت با `php artisan serve` روی کپی SQLite موقت (`.capture-tmp/demo.sqlite`) با دادهٔ نمونه (۱ آژانس، ۲ کاربر، ۵ مشتری، ۶ فایل، ۴ تقاضا، ۲ پیگیری امروز)؛ ورود واقعی با فرم در Chrome 159 headless + CDP؛ کپچر تمام‌صفحهٔ استایل‌خوردهٔ ۴ صفحهٔ `/dashboard`، `/properties`، `/matching`، `/customers` با پهنای ۱۲۰۰ و top-crop به ابعاد دقیق blade (dashboard 1200×1240، properties 1200×1043، matching و customers 1200×833) و تبدیل WebP با کیفیت 82. بدون سرریز افقی: در ۱۲۰۰ همهٔ صفحات `scrollWidth==innerWidth` و در ۳۹۰ هم `390/390` برای داشبورد و فایل‌ها. فایل‌های موقت (`.capture-tmp/`) بعد از کپچر حذف و در `.gitignore` همگام شد.
+- **فایل‌های تغییرکرده:** `laravel/public/images/landing/dashboard.webp` (51,568 بایت)، `laravel/public/images/landing/properties.webp` (50,106)، `laravel/public/images/landing/matching.webp` (21,846)، `laravel/public/images/landing/customers.webp` (17,614)، `08_LOGS/CHANGELOG.md` (این مدخل)، `.gitignore` (اضافه‌شدن `.capture-tmp/`)
+- **آزمون یا شواهد:** `cd laravel && php artisan test --filter=LandingPageTest` → **8 passed (26 assertions)، EXIT=0**؛ ابعاد نهایی با `getimagesize` تأیید شد (۱۲۰۰×۱۲۴۰ / ۱۲۰۰×۱۰۴۳ / ۱۲۰۰×۸۳۳ / ۱۲۰۰×۸۳۳، همه webp).
+- **وضعیت:** انجام‌شده — تصویرهای landing با UI فعلی (زنگ اعلان و شمارنده‌های تازه) به‌روز شدند؛ تست سبز. تصویرها با رسیدن به شمارندهٔ ۵ تسک، در چرخهٔ بعدی استقرار به failyar.ir می‌روند.
+
 ### 2026-12-31 - بررسی زندهٔ مرکز اعلان: مسیرهای اعلان روی هاست فعال شدند (بستهٔ استقرار جاری) و رضایت محلی روی کپی DB ثبت شد
 - **شناسه وظیفه یا خطا:** تسک Todoist `6jHGFgxQfp83pG2V` (بررسی زندهٔ مرکز اعلان پس از استقرار)
 - **نوع تغییر:** مستندات / بازآزمایی (بدون تغییر کد، migration یا پکیج)
