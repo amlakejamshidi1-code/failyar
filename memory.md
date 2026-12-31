@@ -44,6 +44,7 @@
 - سرور کپچر PHP باید با `-t public` اجرا شود تا CSS/JS لود شود.
 - `Assets::url` از mtime برای cache-busting استفاده می‌کند؛ نیازی به تغییر Blade نیست.
 - با دموی کم-داده ردیف اضافه نساز؛ وضعیت فعلی UI را نشان بده.
+- **خط لولهٔ کپچر پایدار (۲۰۲۶-۱۲-۳۱، تسک ۷):** سرور استایل‌خوردهٔ موقت با `php artisan serve` (با `--no-reload` متغیرهای محیطی منتقل نمی‌شود؛ از `env VAR=... php artisan serve` استفاده کن) روی کپی SQLite موقت در `.capture-tmp/` با دادهٔ نمونهٔ seed؛ ورود واقعی با فرم در Chrome 159 headless + CDP (`--remote-debugging-port=9333`، اسکریپت `node` بدون وابستگی npm که از `WebSocket` داخلی Node 24 استفاده می‌کند)؛ کپچر تمام‌صفحهٔ `Page.captureScreenshot` با `captureBeyondViewport:true` و top-crop با ImageMagick به ابعاد blade و WebP q82. اسکریپت‌ها و DB موقت در `.capture-tmp/` (در `.gitignore`) ساخته و پس از کپچر حذف می‌شوند؛ `database/database.sqlite` دست‌نخورده می‌ماند.
 
 ## ۷. Gotchaها و ابزارها
 - **Todoist MCP:** نام ابزارها با خط تیره است نه زیرخط (`find-tasks`، `complete-tasks`، `find-completed-tasks`، `update-tasks`)؛ با `mcp(action=call, server=todoist, tool=...)`. `find-tasks` فیلتر `projectId` می‌گیرد نه `filterIdOrName`؛ صفحه‌بندی با `nextCursor`/`next_cursor`. `complete-tasks` آرایهٔ `ids` می‌گیرد.
