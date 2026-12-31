@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Support\BackupRetention;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
 /**
@@ -137,9 +136,19 @@ class BackupRun extends Command
         $process->setTimeout(600);
         $process->setEnv(['PATH' => '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin']);
 
+        // بدون run()، خواندن کد خروج یا خطا استثنا می‌دهد
+        // (Process must be started before calling getErrorOutput).
+        $stderr = '';
+
+        $process->run(function (string $type, string $buffer) use (&$stderr): void {
+            if ($type === Process::ERR) {
+                $stderr .= $buffer;
+            }
+        });
+
         if ($process->getExitCode() !== 0) {
             @unlink($target);
-            $this->error(trim($process->getErrorOutput()) ?: 'پشتیبان تصاویر شکست خورد.');
+            $this->error(trim($stderr) ?: 'پشتیبان تصاویر شکست خورد.');
 
             return null;
         }
@@ -167,7 +176,8 @@ class BackupRun extends Command
     }
 
     private function prune(string $dir, int $keep): void
-    {        foreach (['db-', 'images-'] as $prefix) {
+    {
+        foreach (['db-', 'images-'] as $prefix) {
             $files = array_values(array_filter(
                 glob("{$dir}/{$prefix}*.gz") ?: [],
                 'is_file'

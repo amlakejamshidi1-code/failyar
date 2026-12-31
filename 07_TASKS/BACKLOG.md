@@ -19,18 +19,18 @@
 | TASK-021 | امکانات و برچسب برای مشتری و تقاضا (گام ۹ آیتم ۳) | Done | TASK-021 (تصمیم ۵۸): چهار جدول pivot تازه `customer_amenity`، `customer_tag`، `demand_amenity`، `demand_tag` هم‌شکل `property_amenity`/`property_tag` (دو FK با cascadeOnDelete، کلید مرکب، بدون `agency_id`). روابط `BelongsToMany` با اسکوپ‌های `withAmenities`/`withTags`، اعتبارسنجی سقف ۵۰/۱۰ و `exists` محدود به آژانس و فعال، `sync` در ثبت/ویرایش، اجتماع در ادغام مشتری، فیلتر `amenities[]` (AND) و `tags[]` (OR) با چیپ در `/customers` و `/demands`، نمایش در صفحهٔ مشتری و کارت تقاضا (۳ برچسب + شمارش باقی + شمارش امکانات)، دو کامپوننت مشترک `x-amenities-form`/`x-tags-form` و `AmenityTagOptions`. ۵۹۳ تست / ۲۲۳۹ assert، EXIT=0؛ `pint` پاس؛ مرورگر واقعی ۱۴۴۰/۳۹۰ بدون سرریز و خطای کنسول (`overflow:false`, `consoleErrors:[]`). مستقر روی `failyar.ir` از ۲۰۲۶-۱۲-۲۲ (بستهٔ پنج‌وظیفه‌ای: ۵۹ فایل + ۵ migration از جمله ۴ جدول `CREATE TABLE`؛ `migrate:status` همه Ran). گزارش: `07_TASKS/REVIEW-TASK-021.md`. |
 | TASK-022 | دلیل بستن برای تقاضاهای بسته‌شده (گام ۹ آیتم ۶) | Done | TASK-022 (تصمیم ۵۹): ستون‌های nullable `close_reason`/`close_note` روی `demands` (بدون ایندکس/backfill)؛ دلیل اجباری از فهرست شش‌گانه + توضیح اختیاری (اجباری برای «سایر») با `CloseDemandRequest`؛ `reopen` هر دو را null می‌کند؛ روت جدا `PATCH /demands/{demand}/close-reason`؛ `<details>` روی کارت + نمایش روی کارت بسته و صفحهٔ تطبیق؛ `store/update` نمی‌نویسند. ۶۱۶ تست / ۲۳۴۳ assert، EXIT=0؛ `pint` پاس؛ مرورگر واقعی ۱۴۴۰/۳۹۰ بدون سرریز و خطای کنسول؛ `migrate:rollback --step=1` + `migrate` پاس. روی `failyar.ir` مستقر شد (۲۰۲۶-۱۲-۲۵؛ ۱۱ فایل + migration با فایل موقت، بکاپ و آزمون واقعی مرورگر). گزارش: `07_TASKS/REVIEW-TASK-022.md`. |
 | TASK-023 | مرکز اعلان درون‌برنامه‌ای (زنگ سرصفحه، جدول `notifications`، وضعیت خوانده‌شده) | Done | TASK-023 (تصمیم ۶۳): جدول `notifications` (agency_id/user_id با cascade، `type`، `link`، `read_at`)؛ `App\Models\Notification` با `BelongsToAgency` و `scopeUnread`/`scopeForUser`؛ `NotificationController` (index/latest/read/read-all) که همهٔ کوئری‌ها را به `user_id` کاربر جاری محدود می‌کند و اعلان کاربر/آژانس دیگر ۴۰۴ می‌دهد؛ زنگ سرصفحه فعال با نشان ناخوانده و پنل کشویی (fetch به `/notifications/latest`، خواندن تک‌تک و همه با CSRF)؛ صفحهٔ `/notifications` با صفحه‌بندی و حالت خالی؛ آیتم «اعلان‌ها» در ناوبری اصلی؛ `NotificationGenerator::propertyMatched()` پس از commit در `PropertyController::store` برای تقاضاهای سازگار (گیرنده: مسئول تقاضا، سپس مدیر، سقف ۲۵ در هر ملک). کانال پیامکی/ایمیلی خارج از دامنه (هزینه). ۱۸ آزمون تازه در `NotificationCenterTest`؛ کل مجموعه ۶۴۸ تست / ۲۵۰۰+ assert، EXIT=0؛ `pint` پاس. |
-| — | مرکز اعلان درون‌برنامه‌ای و اعلان پیامکی/ایمیلی | Backlog | بخش درون‌برنامه‌ای در TASK-023 انجام شد. باقی‌مانده: کانال پیامکی/ایمیلی هزینه دارد و وظیفهٔ جدا است. |
+| — | مرکز اعلان درون‌برنامه‌ای و اعلان پیامکی/ایمیلی | Backlog (فقط کانال‌ها) | بخش درون‌برنامه‌ای در TASK-023 (تصمیم ۶۳، کامیت `4210234`) انجام شد. باقی‌مانده: کانال پیامکی/ایمیلی هزینه دارد و وظیفهٔ جدا است. |
 | TASK-010 | ثبت و مدیریت تقاضاها + تطبیق ساده | Done | ۲۰۲۶-۱۲-۱۲ تکمیل شد؛ ۲۶۳ تست / ۹۸۶ assert پاس؛ بررسی مرورگر ۱۴۴۰/۳۹۰. یافته‌های بازبینی (غلبهٔ `[hidden]`، textarea یادداشت، آیتم غیرفعال «مشتریان»، قالب خلاصهٔ قیمت/متراژ، طرح کارت تطبیق، پوشش آزمون Policy) اصلاح شد. گزارش: `07_TASKS/REVIEW-TASK-010.md`. |
 | TASK-011 | پیگیری‌ها و تقویم شمسی | Done | ۲۰۲۶-۱۲-۱۲ تکمیل شد؛ گزارش: `07_TASKS/REVIEW-TASK-011.md` (PASS)؛ بررسی مرورگر ۱۴۴۰/۳۹۰ بدون خطا یا سرریز. پس از فعال‌سازی ۱۹ آزمون نادیده‌گرفته‌شدهٔ تقویم و رفع باگ نگاشت روز شمسی: ۳۱۳ تست / ۱۱۸۹ assert پاس. |
 | TASK-012 | مدیریت اعضای آژانس و تنظیمات آژانس | Done | ۲۰۲۶-۱۲-۱۲ تکمیل شد؛ ۲۹۴ تست / ۱۱۳۲ assert پاس (۲۲ تست جدید)؛ بررسی مرورگر ۱۴۴۰/۳۹۰ بدون سرریز یا خطای کنسول. افزودن کد ملی آژانس رد شد. گزارش: `07_TASKS/REVIEW-TASK-012.md`. |
 | TASK-013 | آزمون جداسازی داده آژانس‌ها (چندمستأجری) | Done | ۲۰۲۶-۱۲-۱۳ PASS پس از یک دور اصلاح؛ ۳۴۰ تست / ۱۲۴۲ assert، EXIT=0؛ گزارش: `07_TASKS/REVIEW-TASK-013.md`. |
-| — | بازگردانی (restore) تقاضای حذف‌شده از رابط کاربری | Done | TASK-017 — `archived=1` + `PATCH /demands/{demand}/restore`؛ کارت آرشیوشده فقط «بازگردانی» دارد. |
-| — | پیگیری تقاضای بسته‌شده و دلیل بستن | Backlog | در TASK-011 (پیگیری/تقویم) بررسی شود. |
+| — | بازگردانی (restore) تقاضای حذف‌شده از رابط کاربری | Done | TASK-017 (کامیت `a56e99f`) — `archived=1` + `PATCH /demands/{demand}/restore`؛ کارت آرشیوشده فقط «بازگردانی» دارد. |
+| — | پیگیری تقاضای بسته‌شده و دلیل بستن | Done | TASK-022 (تصمیم ۵۹، ۲۰۲۶-۱۲-۲۵) دلیل بستن را پوشش داد؛ `FollowUpController::demandOptions` و `StoreFollowUpRequest` تقاضای بسته را هم می‌پذیرند (فیلتر وضعیت ندارند). ۲۱ تست DemandCloseReasonTest و ۱۴ تست FollowUpTest پاس. |
 | TASK-014 | اجبار HTTPS و هدر HSTS | Done | ۲۰۲۶-۱۲-۱۵ کد؛ ۹ تست اختصاصی، ۳۴۹ تست کل. **زنده روی `failyar.ir`** — `https://failyar.ir/` هدر `strict-transport-security: max-age=31536000; includeSubDomains` می‌دهد و `http://` با ۳۰۱ به https می‌رود (بررسی ۲۰۲۶-۱۲-۱۷). جزئیات: `07_TASKS/TASK-014.md`. |
 | TASK-016 | ورود با کد پیامکی و بازیابی رمز با پیامک | Done | ۲۰۲۶-۱۲-۱۷ PASS دور ۱ پس از رفع یافتهٔ بحرانی F1 (تصاحب حساب با تعویض شماره بعد از تأیید کد)؛ ۴۷۲ تست / ۱۷۸۱ assert، EXIT=0؛ مستقر روی `failyar.ir` با `SMS_OTP_ENABLED=false`. گزارش: `07_TASKS/REVIEW-TASK-016.md`. |
 | — | بستن کانال زمان پاسخ در مسیر ارسال کد بازیابی | Done | یافتهٔ F2 بازبینی TASK-016: پاسخ شمارهٔ موجود ۲۷۱–۳۰۳ms و ناموجود ۴–۱۰ms (ارسال شبکه فقط برای شمارهٔ موجود). بسته شد — تصمیم ۶۱، ۲۰۲۶-۱۲-۳۰: تأخیر ساختگی `Sleep::for(DUMMY_SEND_DELAY_MS)->milliseconds()` (۲۰۰ms) فقط برای شمارهٔ ناموجود در `PasswordResetController::sendCode`؛ ۲ آزمون در `PasswordResetTest`؛ ۶۱۷ تست پاس. |
 | — | آزمون جریان کامل بازیابی رمز روی سرور با شمارهٔ واقعی | Backlog | منتظر خروج حساب sms.ir از سندباکس و تأیید قالب اختصاصی؛ بعد `SMS_OTP_ENABLED=true` و آزمون «کد → رمز تازه» روی `failyar.ir`. |
-| — | بازگردانی (restore) مشتری آرشیوشده از رابط کاربری | Done | TASK-017 — `archived=1` + `PATCH /customers/{customer}/restore`؛ پیام حذف صادق شد. |
+| — | بازگردانی (restore) مشتری آرشیوشده از رابط کاربری | Done | TASK-017 (کامیت `a56e99f`) — `archived=1` + `PATCH /customers/{customer}/restore`؛ پیام حذف صادق شد. |
 
 ## MVP
 
@@ -43,7 +43,7 @@
 - [x] پیاده‌سازی جست‌وجو و فیلتر ملک — TASK-006
 - [x] پیاده‌سازی ثبت و مدیریت مشتریان — TASK-009
 - [x] پیاده‌سازی ثبت و مدیریت تقاضاها — TASK-010 (تطبیق ساده هم انجام شد)
-- [ ] پیاده‌سازی تطبیق هوشمند/امتیازدهی و اعلان تطبیق تازه (پس از MVP)
+- [x] پیاده‌سازی تطبیق هوشمند/امتیازدهی و اعلان تطبیق تازه — تطبیق/امتیازدهی و تطبیق معکوس TASK-019 (کامیت `a9274cc`)؛ اعلان درون‌برنامه‌ای «ملک تازه مطابق تقاضا» TASK-023 (کامیت `4210234`، فقط درون‌برنامه‌ای؛ کانال SMS/email جدا و باز است).
 - [x] پیاده‌سازی پیگیری‌ها و تقویم — TASK-011
 - [x] آزمون جداسازی داده‌های آژانس‌ها با `agency_id` — TASK-013 (PASS)
 
@@ -57,17 +57,17 @@
 
 ## پیگیری‌های پس از TASK-010
 
-- [ ] تطبیق معکوس (از ملک به تقاضاهای سازگار) و اعلان «ملک جدید برای تقاضای شما».
-- [ ] نمایش تعداد اتصال‌ها روی کارت تقاضا در فهرست (اکنون فقط در صفحه تطبیق دیده می‌شود).
-- [ ] بازگردانی تقاضای حذف‌شده از رابط کاربری.
-- [ ] فیلتر «فقط تقاضاهای دارای ملک مطابق» در نمای کلی تطبیق، اگر فهرست بزرگ شد.
+- [x] تطبیق معکوس (از ملک به تقاضاهای سازگار) و اعلان «ملک جدید برای تقاضای شما» — TASK-019 (کامیت `a9274cc`: `GET /properties/{property}/matching`، امتیازدهی و نشان «ملک تازه»)؛ اعلان درون‌برنامه‌ای «ملک تازه مطابق تقاضا» TASK-023 (`NotificationGenerator::propertyMatched`). ۱۴ تست PropertyMatchingTest و ۱۸ تست NotificationCenterTest پاس.
+- [x] نمایش تعداد اتصال‌ها روی کارت تقاضا در فهرست — TASK-020 (کامیت `d4a9511`): `withCount('matches')` در `DemandController::index` و `CustomerController::show` و ردیف «اتصال» در `demands/partials/_card.blade.php`. ۲۰ تست DemandTest پاس.
+- [x] بازگردانی تقاضای حذف‌شده از رابط کاربری — TASK-017 (کامیت `a56e99f`): `archived=1` + `PATCH /demands/{demand}/restore`. ۱۴ تست DemandRestoreTest پاس.
+- [x] فیلتر «فقط تقاضاهای دارای ملک مطابق» در نمای کلی تطبیق — TASK-020 (کامیت `d4a9511`): پارامتر `compatible` در `MatchingOverviewController` فقط تقاضاهای دارای حداقل یک `match` را نگه می‌دارد؛ چک‌باکس در `matching/index.blade.php`. ۲۴ تست DemandMatchingTest پاس.
 
 ## پیگیری‌های پس از TASK-008
 
-- [ ] امکان‌ها و برچسب‌ها برای مشتری/تقاضا (در TASK-008 فقط ملک پوشش داده شد).
-- [ ] فهرست پیش‌فرض قابل‌کپی برای آژانس تازه، در صورت درخواست کاربر (تصمیم ۳۲ فعلاً پیش‌فرض سیستمی ندارد).
-- [ ] مرتب‌سازی کشیدنی (drag & drop) در تنظیمات، اگر دکمه‌های بالا/پایین کافی نبود.
-- [ ] جست‌وجوی متنی داخل گزینه‌های برچسب، اگر فهرست آژانس بزرگ شد.
+- [x] امکان‌ها و برچسب‌ها برای مشتری/تقاضا — TASK-021 (کامیت `695e3a9`): چهار جدول pivot و فیلترهای `amenities[]` (AND) و `tags[]` (OR)؛ ۱۵ تست CustomerAmenitiesTagsTest، ۱۳ تست DemandAmenitiesTagsTest و ۱۲ تست PropertyAmenitiesTagsTest پاس.
+- [x] فهرست پیش‌فرض آژانس تازه — `agency:create` از کامیت `acd6e0e` (اصلاح `432fc14`) پنج امکان و پنج برچسب پیش‌فرض می‌سازد؛ ۳ تست CreateAgencyCommandTest پاس. تصمیم ۳۲ («بدون مقدار پیش‌فرض سیستمی») با این پیاده‌سازی هم‌خوان نیست و باید در `DECISIONS.md` به‌روزرسانی/جایگزین شود؛ کپی فهرست برای آژانس موجود پیاده نشده است.
+- [x] مرتب‌سازی کشیدنی (drag & drop) در تنظیمات — TASK-020 (کامیت `d4a9511`): `App\Support\SortOrder`، روت‌های `settings.amenities.sort`/`settings.tags.sort` و `public/js/settings-sort.js`؛ ۱۴ تست AmenitySettingsTest و ۱۱ تست TagSettingsTest پاس.
+- [x] جست‌وجوی متنی داخل گزینه‌های برچسب — TASK-020 (کامیت `d4a9511`): listbox با `role="listbox"` در `resources/views/components/tags-form.blade.php` و فیلتر زیررشته‌ای `indexOf(filter)` در `public/js/amenities-tags.js:139`.
 
 ## یادداشت‌های بسته‌شده
 
