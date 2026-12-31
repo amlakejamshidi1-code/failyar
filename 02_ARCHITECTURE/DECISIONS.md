@@ -396,7 +396,7 @@
   4. ذخیرهٔ نرخ در جدول جداگانه `agency_rates` با تاریخ اثربخشی — پیچیده‌تر از نیاز MVP؛ ستون روی `agencies` و snapshot روی `properties` برای MVP کافی است.
 - **پیامد:**
   - Migration روی `agencies`: ستون `deposit_rent_rate` (decimal 5,2، پیش‌فرض 3.00).
-  - Migration جدید `create_agency_rate_changes_table`: agency_id, old_rate, new_rate, changed_by_user_id, changed_at.
+  - Migration جدید `create_agency_rate_changes_table`: agency_id, old_rate, new_rate, changed_by_user_id + `timestamps()` (تاریخ تغییر = `created_at`).
   - Migration روی `properties`: ستون‌های `equivalent_rent` (unsignedBigInteger nullable) و `equivalent_rent_rate` (decimal 5,2 nullable).
   - کلاس `App\Support\DepositRentConverter` با متد `calculate(int $deposit, ?float $rate = null): int` (گردکردن half-up به ۱٬۰۰۰) و تست واحد.
   - `Property` model: پرکردن `equivalent_rent` و `equivalent_rent_rate` در `store`/`update` (فقط برای `deal_type === rent`).
