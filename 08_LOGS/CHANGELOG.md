@@ -13,6 +13,17 @@
 
 ## قالب ثبت تغییر
 
+### 2027-01-01 - استقرار بستهٔ تصمیم ۶۴ روی failyar.ir (۱۷ فایل + ۳ migration + کش)
+- **شناسه وظیفه یا خطا:** چرخهٔ استقرار پس از رسیدن شمارنده به ۵/۵؛ درخواست کاربر «تغییرات را روی سایت failyar.ir مستقر کن»؛ مبنای کد `ce98998`
+- **نوع تغییر:** استقرار روی هاست + ۳ migration افزایشی (batch 6)؛ بدون تغییر مخرب جدول‌های موجود
+- **خلاصه:** ۱۷ فایل روی `/home/failyar/failyar` آپلود شد: ۸ فایل PHP (`DepositRentConverter.php` تازه، `AgencyRateChange.php` تازه، `Property.php`، `Agency.php`، `PropertyController.php`، `Settings/AgencyController.php`، `UpdateAgencyRequest.php` و `BackupRun.php` که رفع باگ هم‌راستا بود)، ۳ migration (`2026_12_31_000000/1/2`)، دو ویو (`properties/show.blade.php`، `settings/agency/edit.blade.php`) و ۴ تصویر `public/images/landing/*.webp`. ابزار `deploy-files.ts` به `CP_USER`/`CP_PASS` نیاز داشت و در این محیط قابل اجرا نبود؛ از CLI `cpanel file:upload` استفاده شد.
+- **آپلود:** ۱۷/۱۷ موفق؛ حجم چهار تصویر روی سرور دقیقاً برابر لوکال (۳۲٬۷۳۲ / ۵۴٬۳۳۲ / ۴۴٬۱۱۰ / ۵۲٬۹۵۰ بایت)؛ وجود `DepositRentConverter.php`، `AgencyRateChange.php`، هر ۳ migration و متن «تخمینی» در ویو نمایش ملک روی سرور تأیید شد.
+- **migrationها:** `backup:run --keep=7` (بکاپ `db-20270101-074412.sql.gz` + `images-20270101-074412.tar.gz`، `exit=0`) سپس `migrate --force` → سه migration در batch 6، همه `DONE`، `exit=0`؛ `migrate:status` همه `Ran`؛ `optimize:clear` → `config:cache` → `route:cache` → `view:cache`، همه `exit=0`.
+- **فایل‌های موقت:** دو رانر PHP توکن‌دار در `public/` که خود را `unlink` کردند؛ هر دو حالا ۴۰۴؛ کپی لوکال پاک شد.
+- **چک زنده (۲۰۲۷-۰۱-۰۱ ≈۰۷:۴۵ UTC):** `/` ۲۰۰، `/login` ۲۰۰، `/up` ۲۰۰، `/sitemap.xml` ۲۰۰، `/robots.txt` ۲۰۰؛ `/dashboard`، `/notifications`، `/settings/agency` هر سه ۳۰۲ به `/login`؛ چهار تصویر landing هر یک ۲۰۰ `image/webp`. لاگ `laravel-2027-01-01.log` خطای تازه‌ای بعد از استقرار ندارد.
+- **فایل‌های تغییرکرده:** `handoff.md` (بخش «وضعیت استقرار» و بازنشانی شمارنده)، همین فایل.
+- **وضعیت:** انجام‌شده — شمارندهٔ چرخه به ۰/۵ بازنشانی شد؛ بازآزمایی با نشست مدیر (فیلد نرخ تبدیل در `/settings/agency` و خط «اجارهٔ معادل (تخمینی)» در نمایش ملک رهن) باقی است.
+
 ### 2026-12-31 - پیاده‌سازی تصمیم ۶۴: اجارهٔ معادل (تخمینی) از ودیعه با نرخ ۳٪ آژانس و snapshot روی ملک (تسک ۸ Todoist)
 - **شناسه وظیفه یا خطا:** تسک Todoist `6jHGFh7gFF8v4c4V`
 - **نوع تغییر:** کد (Support/مدل/کنترلر/۲ ویو) + سه migration جدید + تست؛ بدون پکیج جدید

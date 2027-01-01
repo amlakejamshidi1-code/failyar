@@ -62,13 +62,17 @@
 - jcode را از ریشهٔ پروژه اجرا کن؛ حافظهٔ خودکار jcode در این ستاپ کار نمی‌کند.
 
 ## وضعیت استقرار
-- **آخرین کامیت مستترشده:** محتوای درخت کاری ۲۰۲۶-۱۲-۳۱ روی مبنای `762a609` (استقرار دستی فایل‌به‌فایل با `06_DEPLOY/server/deploy-files.ts`؛ کامیت این سشن بعد از استقرار ثبت شد، پس اختلاف commit-id با محتوای مستترشده وجود دارد و باید در استقرار بعدی هم‌گام شود).
-- **تغییرات در انتظار استقرار (چرخهٔ ۵/۵):** چهار تصویر `laravel/public/images/landing/*.webp` (تسک ۷) + `08_LOGS/CHANGELOG.md` + `.gitignore` + `memory.md` + بستن تسک‌های `8` (تصمیم ۶۴) و `9` (تصمیم ۶۵) — همه **کامیت‌شده** (`309fb89` + `ce98998`). فایل‌های کد جدید: `laravel/app/Support/DepositRentConverter.php` (جدید)، `laravel/app/Models/AgencyRateChange.php` (جدید)، سه migration جدید (`2026_12_31_000000_add_deposit_rent_rate_to_agencies_table`, `2026_12_31_000001_create_agency_rate_changes_table`, `2026_12_31_000002_add_equivalent_rent_to_properties_table`)، `Agency.php`، `Property.php`، `PropertyController.php`، `Settings/AgencyController.php`، `UpdateAgencyRequest.php`، `settings/agency/edit.blade.php`، `properties/show.blade.php`، دو فایل تست جدید (`tests/Unit/DepositRentConverterTest.php` + افزودن ۸ تست به `PropertyCrudTest` و `AgencySettingsTest`)، و `DepositRentConverterTest.php`. تا deploy، روی هاست نیستند.
-- **شمارندهٔ چرخه:** ۵ از ۵ تسک تکمیل‌شده از آخرین استقرار (تسک ۵: ERR-2026-006؛ تسک ۲: بررسی مرکز اعلان؛ تسک ۷: بازتولید اسکرین‌شت‌های landing؛ تسک ۳: رفع ERR-2026-004؛ **تسک ۱۹: جایگزینی تصمیم ۳۲**). طبق `AGENTS.md` چرخهٔ استقرار بعدی سر رسیده است و این سشن (تصمیم ۶۴ پیاده‌سازی + تصمیم ۶۵) بایستد: deploy فایل‌های تغییرکرده و اجرای سه migration جدید روی دیتابیس واقعی.
-- **آخرین چک زنده (۲۰۲۶-۱۲-۳۱، ۰۱:۰۷ UTC):** بدون ورود. `/` ۲۰۰، `/login` ۲۰۰، `/up` ۲۰۰، `/sitemap.xml` ۲۰۰، `/robots.txt` ۲۰۰، `/notifications` ۳۰۲ به `/login`. `public/css/app.css` با نسخه‌گذاری `v=` و با کش‌های بازسازی‌شده (`config:cache`، `route:cache`، `view:cache`) سرو می‌شود.
-- **وضعیت deploy این بسته:** بایستد (چرخهٔ ۵/۵) اما در این محیط اجرا نشد؛ `06_DEPLOY/server/deploy-files.ts` نیاز به `CP_USER` و `CP_PASS` دارد و این رمزها در محیط جاری در دسترس نیستند. پس سه migration جدید و فایل‌های کد تغییرکرده هنوز روی هاست نیستند؛ پس از فراهم شدن رمزها، اجرا و بازآزمایی زنده لازم است.
-- **migration روی سرور:** `2026_12_30_000000_create_notifications_table` اجرا شد (batch 5)؛ جدول `notifications` موجود است.
-- **بازآزمایی باقی‌مانده:** باز کردن `/notifications` با نشست مدیر و مرورگر واقعی (تسک در جریان «مرکز اعلان — بررسی زنده»).
+- **آخرین استقرار:** ۲۰۲۷-۰۱-۰۱ (≈۰۷:۴۲–۰۷:۴۵ UTC) روی `failyar.ir`؛ کد روی `ce98998` هم‌گام است.
+- **روش:** چون `deploy-files.ts` به `CP_USER`/`CP_PASS` نیاز دارد و رمزها در این محیط در دسترس نبودند، از CLI `cpanel` استفاده شد: `cpanel file:upload laravel/<path> failyar/<dir> 1` (مسیر مقصد نسبی به خانه است: `failyar` = `/home/failyar/failyar`). ۱۷ فایل آپلود شد: ۸ فایل PHP، ۳ migration، ۲ ویو، ۴ تصویر landing. فایل‌های تست آپلود نشدند.
+- **باگ هم‌راستا:** `app/Console/Commands/BackupRun.php` (رفع `Process must be started before calling getErrorOutput()`) هم از `762a609` تغییر کرده بود و آپلود شد.
+- **migration روی سرور (batch 6):** `2026_12_31_000000_add_deposit_rent_rate_to_agencies_table` (۶۱ms)، `2026_12_31_000001_create_agency_rate_changes_table` (۱۳۹ms)، `2026_12_31_000002_add_equivalent_rent_to_properties_table` (۹۵ms)؛ هر سه `DONE`، `exit=0`، `migrate:status` همه `Ran`.
+- **بکاپ پیش از migration:** `db-20270101-074412.sql.gz` + `images-20270101-074412.tar.gz` (۷ نسخه نگه‌داری، `exit=0`).
+- **کش‌ها:** `optimize:clear` → `config:cache` → `route:cache` → `view:cache`، همه `exit=0`.
+- **اجرا روی سرور:** دو فایل PHP موقت توکن‌دار در `public/` (طبق مسیر مستند `DEPLOY.md`) که پس از اجرا خود را `unlink` می‌کنند؛ هر دو حالا ۲۰۲۴ می‌دهند (حذف شدند) و کپی لوکالشان هم پاک شد.
+- **چک زنده (۲۰۲۷-۰۱-۰۱ ≈۰۷:۴۵ UTC):** `/` ۲۰۰ (۲۸٬۶۵۸B)، `/login` ۲۰۰ (۱۵٬۲۹۹B)، `/up` ۲۰۰ (۱٬۸۲۹B)، `/sitemap.xml` ۲۰۰، `/robots.txt` ۲۰۰؛ `/dashboard`، `/notifications`، `/settings/agency` هر سه ۳۰۲ به `/login`. چهار تصویر landing همه ۲۰۰ `image/webp` با حجم دقیقاً برابر لوکال (۵۴٬۳۳۲ / ۵۲٬۹۵۰ / ۳۲٬۷۳۲ / ۴۴٬۱۱۰).
+- **لاگ خطا:** `storage/logs/laravel-2027-01-01.log` فقط دو خط قدیمی دارد (۰۰:۰۰:۰۲ و ۰۳:۳۰:۰۲، باگ `BackupRun.php` پیش از آپلود)؛ در بازهٔ پس از استقرار خطایی نیست.
+- **شمارندهٔ چرخه پس از این استقرار:** ۰ از ۵ (بازنشانی).
+- **بازآزمایی باقی‌مانده:** باز کردن `/notifications` و `/settings/agency` (فیلد نرخ تبدیل) با نشست مدیر و مرورگر واقعی، و آزمون ذخیرهٔ نرخ + ثبت یک ملک رهن روی سرور.
 
 
 ## وضعیت Todoist
